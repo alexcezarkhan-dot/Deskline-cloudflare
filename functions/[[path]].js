@@ -63,6 +63,16 @@ export const onRequest = async (context) => {
     return toResponse(await handler(event, context));
   } catch (err) {
     console.error(`${path} failed:`, err && err.stack ? err.stack : err);
+    // A broken page route falls back to the static page. The client-side JS
+    // fetches its own data, so a visitor never sees an error screen — the
+    // render handlers are an optimisation, not the only way to get content.
+    if (PAGE_ROUTES[path]) {
+      try {
+        return await context.next();
+      } catch (fallbackErr) {
+        console.error(`${path} static fallback failed:`, fallbackErr);
+      }
+    }
     return new Response(
       JSON.stringify({ error: "Internal error", detail: err && err.message ? err.message : String(err) }),
       { status: 500, headers: { "content-type": "application/json" } }

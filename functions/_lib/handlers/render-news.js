@@ -108,11 +108,11 @@ export async function handler (event, context) {
     if (!assetRes.ok) throw new Error(`static asset returned ${assetRes.status}`);
     htmlContent = await assetRes.text();
   } catch (err) {
-    // This must not break the site — the page can still be built
-    // client-side, so fail with a clear status rather than a redirect
-    // loop (the old Netlify fallback redirected to /news.html, which
-    // is the very route this function now serves).
-    return { statusCode: 500, body: "News page temporarily unavailable." };
+    // A missing asset must not become an error screen: fall through to the
+    // normal asset pipeline, which serves news.html exactly as it would
+    // have without this function. (The old Netlify fallback redirected to
+    // /news.html — the very route this function now serves — so it looped.)
+    return context.next();
   }
 
   let realContentHtml = "";
