@@ -4,7 +4,7 @@
    each page's inline auth script looks for it. */
 (function(){
   var DEFAULT_URL = 'https://odlyvhxhktdjrydpkmta.supabase.co';
-  var DEFAULT_KEY = 'sb_publishable_zTpEf6S1XsS4JgPpjpXTFg_7atZZvFu';
+  var DEFAULT_KEY = 'sb_publishable_8mQirQVDHgBFP63rsVrPgw_43dWQv07';
 
   var script = document.currentScript;
   var prefix = '';
