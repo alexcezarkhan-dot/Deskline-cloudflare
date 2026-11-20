@@ -36,16 +36,20 @@ export async function handler (event, context) {
     const supabaseUrl = supabaseBase();
     const anonKey = process.env.SUPABASE_ANON_KEY;
     if (supabaseUrl && anonKey) {
+      // Bounded to today: `order=event_date.asc&limit=200` returns the
+      // oldest rows of the 90-day bulk load, which never include today.
+      const dayStart = new Date();
+      dayStart.setUTCHours(0, 0, 0, 0);
+      const from = dayStart.toISOString().slice(0, 10);
+      const to = new Date(dayStart.getTime() + 86400000).toISOString().slice(0, 10);
       const res = await fetch(
-        `${supabaseUrl}/rest/v1/cached_calendar_events?select=*&order=event_date.asc&limit=200`,
+        `${supabaseUrl}/rest/v1/cached_calendar_events?select=*&event_date=gte.${from}&event_date=lt.${to}&order=event_date.asc&limit=100`,
         { headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` } }
       );
       const rows = await res.json();
 
       if (Array.isArray(rows) && rows.length) {
-        const today = new Date().toDateString();
-        const todayEvents = rows.filter((e) => new Date(e.event_date).toDateString() === today).slice(0, 30);
-        realContentHtml = todayEvents.map((e) => `
+        realContentHtml = rows.slice(0, 30).map((e) => `
           <div class="ssr-cal-row">
             <span>${escapeHtml(e.currency || e.country)}</span>
             <span>${escapeHtml(e.event)}</span>
