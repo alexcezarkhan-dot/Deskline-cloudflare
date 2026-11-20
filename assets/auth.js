@@ -57,8 +57,8 @@
         '</button>' +
         '<p class="auth-error" id="authError" role="alert" hidden></p>' +
         '<p class="auth-legal">By continuing, you agree to our ' +
-          '<a href="' + prefix + 'legal/terms.html">Terms of Service</a> and ' +
-          '<a href="' + prefix + 'legal/privacy-policy.html">Privacy Policy</a>.</p>' +
+          '<a href="' + prefix + 'legal/terms">Terms of Service</a> and ' +
+          '<a href="' + prefix + 'legal/privacy-policy">Privacy Policy</a>.</p>' +
         '<p class="auth-switch"><span id="authSwitchText">New to DeskTerminal?</span> ' +
           '<button type="button" class="auth-switch-btn" id="authSwitchBtn">Create an account</button></p>' +
       '</div>';

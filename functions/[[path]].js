@@ -42,8 +42,8 @@ const API_ROUTES = {
 // These two pages are rendered server-side before the browser's JS runs,
 // replacing what netlify.toml used to do with status-200 rewrites.
 const PAGE_ROUTES = {
-  "/news.html": renderNews.handler,
-  "/calendar.html": renderCalendar.handler,
+  "/news": renderNews.handler,
+  "/calendar": renderCalendar.handler,
 };
 
 export const onRequest = async (context) => {
