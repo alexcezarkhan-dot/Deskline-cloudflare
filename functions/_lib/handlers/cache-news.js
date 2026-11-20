@@ -192,8 +192,10 @@ function isDuplicate(a, b) {
   return overlap >= 0.18;
 }
 
+import { supabaseBase } from "../supabase.js";
+
 export async function handler (event) {
-  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseUrl = supabaseBase();
   const serviceKey = process.env.SUPABASE_SERVICE_KEY;
   if (!supabaseUrl || !serviceKey) {
     return { statusCode: 500, body: JSON.stringify({ error: "Supabase service credentials not configured." }) };

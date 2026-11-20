@@ -94,8 +94,10 @@ function renderRow(r) {
       </div>`;
 }
 
+import { supabaseBase } from "../supabase.js";
+
 export async function handler (event, context) {
-  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseUrl = supabaseBase();
   const anonKey = process.env.SUPABASE_ANON_KEY;
 
   let htmlContent;

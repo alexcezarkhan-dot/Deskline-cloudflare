@@ -55,8 +55,10 @@ async function fetchGoldPrice(apiKey) {
   }
 }
 
+import { supabaseBase } from "../supabase.js";
+
 export async function handler () {
-  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseUrl = supabaseBase();
   const serviceKey = process.env.SUPABASE_SERVICE_KEY;
   const fcsKey = process.env.FCS_API_KEY;
 

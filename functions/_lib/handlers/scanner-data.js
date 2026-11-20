@@ -171,6 +171,8 @@ function buildFromSnapshots(rows) {
   return { pairs, strength: buildStrength(usdChange) };
 }
 
+import { supabaseBase } from "../supabase.js";
+
 export async function handler () {
   const intradayResults = await Promise.allSettled(CODES.map((code) => fetchIntradayCandles(code)));
   const intraday = {};
@@ -195,13 +197,13 @@ export async function handler () {
     return json(200, { pairs, strength: buildStrength(usdChange), window: "6h" });
   }
 
-  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseUrl = supabaseBase();
   const anonKey = process.env.SUPABASE_ANON_KEY;
   if (!supabaseUrl || !anonKey) {
     return json(500, { error: "Market Scanner isn't configured yet on this site." });
   }
 
-  const target = `${supabaseUrl.replace(/\/+$/, "")}/rest/v1/scanner_snapshots?select=*&order=snapshot_at.asc&limit=2000`;
+  const target = `${supabaseUrl}/rest/v1/scanner_snapshots?select=*&order=snapshot_at.asc&limit=2000`;
 
   try {
     const res = await fetch(target, {

@@ -25,7 +25,7 @@ function clean(value) {
 }
 
 async function storeInSupabase(fields) {
-  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseUrl = supabaseBase();
   const serviceKey = process.env.SUPABASE_SERVICE_KEY;
   if (!supabaseUrl || !serviceKey) throw new Error("Supabase credentials not configured");
 
@@ -87,6 +87,8 @@ async function sendEmailAlert(fields) {
   }
   return { sent: true };
 }
+
+import { supabaseBase } from "../supabase.js";
 
 export async function handler(event) {
   if (event.httpMethod !== "POST") {

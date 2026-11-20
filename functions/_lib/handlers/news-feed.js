@@ -6,8 +6,10 @@
 // per-visitor, and this function is genuinely fast since it's just one
 // database read.
 
+import { supabaseBase } from "../supabase.js";
+
 export async function handler (event) {
-  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseUrl = supabaseBase();
   const anonKey = process.env.SUPABASE_ANON_KEY;
   if (!supabaseUrl || !anonKey) {
     return {
@@ -19,7 +21,7 @@ export async function handler (event) {
   const filterParam = (event.queryStringParameters && event.queryStringParameters.filter) || "";
   const keywords = filterParam.split(",").map((k) => k.trim().toLowerCase()).filter(Boolean);
 
-  const target = `${supabaseUrl.replace(/\/+$/, "")}/rest/v1/cached_news?select=*&order=pub_date.desc.nullslast&limit=100`;
+  const target = `${supabaseUrl}/rest/v1/cached_news?select=*&order=pub_date.desc.nullslast&limit=100`;
 
   try {
     const res = await fetch(target, {

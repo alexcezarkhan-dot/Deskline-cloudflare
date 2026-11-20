@@ -19,6 +19,8 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
+import { supabaseBase } from "../supabase.js";
+
 export async function handler (event, context) {
   let htmlContent;
   try {
@@ -31,7 +33,7 @@ export async function handler (event, context) {
 
   let realContentHtml = "";
   try {
-    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseUrl = supabaseBase();
     const anonKey = process.env.SUPABASE_ANON_KEY;
     if (supabaseUrl && anonKey) {
       const res = await fetch(

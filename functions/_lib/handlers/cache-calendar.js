@@ -8,8 +8,10 @@
 // hitting Trading Economics on every single request — cutting real
 // Netlify function compute and bandwidth on every Calendar page view.
 
+import { supabaseBase } from "../supabase.js";
+
 export async function handler () {
-  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseUrl = supabaseBase();
   const serviceKey = process.env.SUPABASE_SERVICE_KEY;
   const apiKey = process.env.TE_API_KEY || "guest:guest";
 

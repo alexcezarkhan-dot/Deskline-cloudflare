@@ -12,8 +12,10 @@
 // "actuals" checker (see check-todays-actuals.js) handles the small,
 // ongoing job of filling in results as events actually happen.
 
+import { supabaseBase } from "../supabase.js";
+
 export async function handler () {
-  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseUrl = supabaseBase();
   const serviceKey = process.env.SUPABASE_SERVICE_KEY;
   const apiKey = process.env.TE_API_KEY || "guest:guest";
 
