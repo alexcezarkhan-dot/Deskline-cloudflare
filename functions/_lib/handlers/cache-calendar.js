@@ -26,9 +26,13 @@ export async function handler () {
 
     const events = await fetchFormattedEvents(from, to);
 
-    const rows = events
-      .filter((e) => e.date && e.event)
-      .map((e) => ({
+    // TradingView repeats a release when it is revised. Postgres rejects a
+    // whole upsert batch that touches the same unique key twice (21000),
+    // so keep only the last version of each event.
+    const byKey = new Map();
+    for (const e of events) {
+      if (!e.date || !e.event) continue;
+      const row = {
         event_date: e.date,
         country: e.country || null,
         currency: e.currency || null,
@@ -41,7 +45,10 @@ export async function handler () {
         source: e.source || null,
         source_url: e.sourceUrl || null,
         reference: e.reference || null,
-      }));
+      };
+      byKey.set(`${row.event_date}|${row.event}|${row.currency}`, row);
+    }
+    const rows = [...byKey.values()];
 
     const headers = {
       "Content-Type": "application/json",
