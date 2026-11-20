@@ -14,7 +14,10 @@ export async function handler (event) {
   }
 
   try {
-    const url = `https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=${limit}`;
+    // api.binance.com answers Cloudflare's egress IPs with an HTML block
+    // page; .vision is Binance's own public market-data mirror and is
+    // reachable from Workers.
+    const url = `https://data-api.binance.vision/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=${limit}`;
     const res = await fetch(url);
     const raw = await res.json();
 
