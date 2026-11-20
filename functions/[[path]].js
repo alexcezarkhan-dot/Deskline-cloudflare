@@ -46,20 +46,8 @@ const PAGE_ROUTES = {
   "/calendar.html": renderCalendar.handler,
 };
 
-const CANONICAL_HOST = "deskterminal.com";
-
 export const onRequest = async (context) => {
   const url = new URL(context.request.url);
-
-  if (url.hostname === `www.${CANONICAL_HOST}`) {
-    url.hostname = CANONICAL_HOST;
-    // 308 keeps the method and body, so form posts to www still reach the
-    // apex handler instead of being downgraded to GET.
-    const method = context.request.method;
-    const status = method === "GET" || method === "HEAD" ? 301 : 308;
-    return Response.redirect(url.toString(), status);
-  }
-
   const path = url.pathname;
 
   let handler = PAGE_ROUTES[path];
