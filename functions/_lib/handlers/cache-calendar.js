@@ -1,48 +1,46 @@
-// DeskTerminal Calendar Cache — the ONE function that actually calls
-// Trading Economics live.
+// DeskTerminal Calendar Cache — keeps today's events in Supabase.
 // -----------------------------------------------------------------------
-// Same real fix as cache-news.js: runs on a schedule, never triggered by
-// a visitor's browser. Fetches the live calendar once, writes it into
-// Supabase, and deletes events more than 2 days old. econ-calendar.js
-// and render-calendar.js both read from this shared cache instead of
-// hitting Trading Economics on every single request — cutting real
-// Netlify function compute and bandwidth on every Calendar page view.
+// Runs on a schedule, never triggered by a visitor's browser. Writes the
+// events into Supabase so render-calendar.js can pre-render today's rows.
+//
+// The source is TradingView's economic calendar — the same feed the
+// Calendar page reads live. Trading Economics' free `guest:guest` key was
+// retired and returns 410, so every run of the old version failed.
 
 import { supabaseBase } from "../supabase.js";
+import { fetchFormattedEvents } from "./econ-calendar.js";
 
 export async function handler () {
   const supabaseUrl = supabaseBase();
   const serviceKey = process.env.SUPABASE_SERVICE_KEY;
-  const apiKey = process.env.TE_API_KEY || "guest:guest";
 
   if (!supabaseUrl || !serviceKey) {
     return { statusCode: 500, body: JSON.stringify({ error: "Supabase service credentials not configured." }) };
   }
 
   try {
-    const url = `https://api.tradingeconomics.com/calendar?c=${encodeURIComponent(apiKey)}&f=json`;
-    const response = await fetch(url);
-    const data = await response.json();
+    const dayStart = new Date();
+    dayStart.setUTCHours(0, 0, 0, 0);
+    const from = dayStart.toISOString();
+    const to = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000 - 1).toISOString();
 
-    if (!Array.isArray(data)) {
-      return { statusCode: 502, body: JSON.stringify({ error: "Unexpected response from calendar provider." }) };
-    }
+    const events = await fetchFormattedEvents(from, to);
 
-    const rows = data
-      .filter((e) => e.Date && e.Event)
+    const rows = events
+      .filter((e) => e.date && e.event)
       .map((e) => ({
-        event_date: e.Date,
-        country: e.Country || null,
-        currency: e.Currency || null,
-        event: e.Event,
-        category: e.Category || null,
-        actual: e.Actual || null,
-        forecast: e.Forecast || null,
-        previous: e.Previous || null,
-        importance: typeof e.Importance === "number" ? e.Importance : null,
-        source: e.Source || null,
-        source_url: e.SourceURL || null,
-        reference: e.Reference || null,
+        event_date: e.date,
+        country: e.country || null,
+        currency: e.currency || null,
+        event: e.event,
+        category: e.category || null,
+        actual: e.actual || null,
+        forecast: e.forecast || null,
+        previous: e.previous || null,
+        importance: typeof e.importance === "number" ? e.importance : null,
+        source: e.source || null,
+        source_url: e.sourceUrl || null,
+        reference: e.reference || null,
       }));
 
     const headers = {
@@ -65,13 +63,14 @@ export async function handler () {
     // Note: the event-history feature reads its own year of data
     // separately via event-history.js, not from this short-lived cache.
     const cutoff = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
-    await fetch(`${supabaseUrl}/rest/v1/cached_calendar_events?fetched_at=lt.${encodeURIComponent(cutoff)}`, {
+    const del = await fetch(`${supabaseUrl}/rest/v1/cached_calendar_events?fetched_at=lt.${encodeURIComponent(cutoff)}`, {
       method: "DELETE", headers,
     });
+    const deleteStatus = del.ok ? "ok" : `${del.status} ${(await del.text()).slice(0, 200)}`;
 
     return {
       statusCode: 200,
-      body: JSON.stringify({ fetched: rows.length, write: writeStatus }),
+      body: JSON.stringify({ fetched: rows.length, write: writeStatus, delete: deleteStatus }),
     };
   } catch (err) {
     return { statusCode: 500, body: JSON.stringify({ error: err.message }) };

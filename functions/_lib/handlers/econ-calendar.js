@@ -121,6 +121,42 @@ async function fetchInstitutionalEvents(fromISO, toISO) {
   return results;
 }
 
+// Shared with cache-calendar.js so the cached rows use exactly the values
+// the calendar page renders.
+export async function fetchFormattedEvents(startISO, toISO) {
+  const rawEvents = await fetchInstitutionalEvents(startISO, toISO);
+  const majors = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF', 'NZD', 'CNY'];
+
+  return rawEvents
+    .filter(e => {
+      // Include all major currencies, plus any high/medium impact events of other currencies
+      if (majors.includes(e.currency)) return true;
+      return e.importance >= 0;
+    })
+    .map(e => ({
+      date: e.date,
+      country: COUNTRY_MAP[e.country] || e.country,
+      currency: e.currency,
+      event: e.title,
+      category: CATEGORY_MAP[e.category] || 'General',
+      importance: e.importance === 1 ? 3 : e.importance === 0 ? 2 : 1,
+      actual: formatEventValue(e.actual, e.unit, e.scale),
+      forecast: formatEventValue(e.forecast, e.unit, e.scale),
+      previous: formatEventValue(e.previous, e.unit, e.scale),
+      actualRaw: e.actualRaw,
+      forecastRaw: e.forecastRaw,
+      previousRaw: e.previousRaw,
+      source: e.source || 'Official Statistical Office',
+      sourceUrl: e.source_url || null,
+      comment: e.comment || null,
+      unit: e.unit || '',
+      scale: e.scale || '',
+      period: e.period || '',
+      reference: e.referenceDate ? e.referenceDate.slice(0, 7) : e.date.slice(0, 7)
+    }))
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+}
+
 // Fallback schedule generator for dates far in the future (>60 days)
 const DAILY_SCHEDULE_BLUEPRINTS = {
   1: [
@@ -241,14 +277,19 @@ export async function handler (event) {
   const edgeKey = new Request(event.rawUrl || 'https://calendar.internal/api/econ-calendar');
   if (edge && !wantsLive) {
     const hit = await edge.match(edgeKey);
-    if (hit) return hit;
+    if (hit) {
+      const copy = new Response(hit.body, hit);
+      copy.headers.set('X-Edge', 'hit');
+      return copy;
+    }
   }
 
   const send = async (payload, source, cacheable) => {
     const headers = {
       'Content-Type': 'application/json',
       'Cache-Control': 'public, max-age=180',
-      'X-Data-Source': source
+      'X-Data-Source': source,
+      'X-Edge': edge ? 'miss' : 'off'
     };
     const body = JSON.stringify(payload);
     if (!edge || !cacheable) return { statusCode: 200, headers, body };
@@ -266,47 +307,10 @@ export async function handler (event) {
   }
 
   try {
-    const rawEvents = await fetchInstitutionalEvents(startISO, toISO);
-    const majors = ['USD', 'EUR', 'GBP', 'JPY', 'AUD', 'CAD', 'CHF', 'NZD', 'CNY'];
-
-    // Map into clean DeskTerminal schema
-    const formatted = rawEvents
-      .filter(e => {
-        // Include all major currencies, plus any high/medium impact events of other currencies
-        if (majors.includes(e.currency)) return true;
-        return e.importance >= 0;
-      })
-      .map(e => {
-        const country = COUNTRY_MAP[e.country] || e.country;
-        const category = CATEGORY_MAP[e.category] || 'General';
-        const importance = e.importance === 1 ? 3 : e.importance === 0 ? 2 : 1;
-
-        return {
-          date: e.date,
-          country: country,
-          currency: e.currency,
-          event: e.title,
-          category: category,
-          importance: importance,
-          actual: formatEventValue(e.actual, e.unit, e.scale),
-          forecast: formatEventValue(e.forecast, e.unit, e.scale),
-          previous: formatEventValue(e.previous, e.unit, e.scale),
-          actualRaw: e.actualRaw,
-          forecastRaw: e.forecastRaw,
-          previousRaw: e.previousRaw,
-          source: e.source || 'Official Statistical Office',
-          sourceUrl: e.source_url || null,
-          comment: e.comment || null,
-          unit: e.unit || '',
-          scale: e.scale || '',
-          period: e.period || '',
-          reference: e.referenceDate ? e.referenceDate.slice(0, 7) : e.date.slice(0, 7)
-        };
-      });
+    const formatted = await fetchFormattedEvents(startISO, toISO);
 
     // If API returned events for this period, store in cache and return
     if (formatted.length > 0) {
-      formatted.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
       cache.set(cacheKey, { time: Date.now(), data: formatted });
 
       return send({
