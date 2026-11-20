@@ -201,14 +201,25 @@ export async function handler () {
     return json(500, { error: "Market Scanner isn't configured yet on this site." });
   }
 
+  const target = `${supabaseUrl.replace(/\/+$/, "")}/rest/v1/scanner_snapshots?select=*&order=snapshot_at.asc&limit=2000`;
+
   try {
-    const res = await fetch(
-      `${supabaseUrl}/rest/v1/scanner_snapshots?select=*&order=snapshot_at.asc&limit=2000`,
-      { headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` } }
-    );
-    const rows = await res.json();
-    if (!Array.isArray(rows) || !rows.length) {
-      return json(502, { error: "No snapshot data collected yet — check back shortly." });
+    const res = await fetch(target, {
+      headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+    });
+    const raw = await res.text();
+    let rows = null;
+    try {
+      rows = JSON.parse(raw);
+    } catch {
+      rows = null;
+    }
+    if (!res.ok || !Array.isArray(rows) || !rows.length) {
+      return json(502, {
+        error: "No snapshot data collected yet — check back shortly.",
+        upstream: `${res.status} ${raw.slice(0, 200)}`,
+        target,
+      });
     }
     const built = buildFromSnapshots(rows);
     if (!built.pairs.length) {

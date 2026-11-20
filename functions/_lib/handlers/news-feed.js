@@ -19,16 +19,37 @@ export async function handler (event) {
   const filterParam = (event.queryStringParameters && event.queryStringParameters.filter) || "";
   const keywords = filterParam.split(",").map((k) => k.trim().toLowerCase()).filter(Boolean);
 
+  const target = `${supabaseUrl.replace(/\/+$/, "")}/rest/v1/cached_news?select=*&order=pub_date.desc.nullslast&limit=100`;
+
   try {
-    const res = await fetch(
-      `${supabaseUrl}/rest/v1/cached_news?select=*&order=pub_date.desc.nullslast&limit=100`,
-      { headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` } }
-    );
-    const rows = await res.json();
+    const res = await fetch(target, {
+      headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+    });
+    const raw = await res.text();
+    if (!res.ok) {
+      return {
+        statusCode: 502,
+        body: JSON.stringify({
+          error: "Unexpected response from news cache.",
+          upstream: `${res.status} ${raw.slice(0, 200)}`,
+          target,
+        }),
+      };
+    }
+    let rows;
+    try {
+      rows = JSON.parse(raw);
+    } catch {
+      rows = null;
+    }
     if (!Array.isArray(rows)) {
       return {
         statusCode: 502,
-        body: JSON.stringify({ error: "Unexpected response from news cache." }),
+        body: JSON.stringify({
+          error: "Unexpected response from news cache.",
+          upstream: `non-array body: ${raw.slice(0, 200)}`,
+          target,
+        }),
       };
     }
 
