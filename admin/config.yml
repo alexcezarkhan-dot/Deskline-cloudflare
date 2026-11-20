@@ -1,7 +1,7 @@
 backend:
   name: github
   # Must match the GitHub repo this Cloudflare folder is pushed to.
-  repo: alexcezarkhan-dot/deskterminal-cloudflare
+  repo: alexcezarkhan-dot/Deskline-cloudflare
   branch: main
   # The OAuth Worker in worker/ — replace with its real workers.dev URL
   # (or a custom domain) after deploying it.
