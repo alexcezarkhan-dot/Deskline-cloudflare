@@ -17,6 +17,7 @@ import * as renderNews from "./_lib/handlers/render-news.js";
 import * as replayDataForex from "./_lib/handlers/replay-data-forex.js";
 import * as replayData from "./_lib/handlers/replay-data.js";
 import * as scannerData from "./_lib/handlers/scanner-data.js";
+import * as timezone from "./_lib/handlers/timezone.js";
 
 const API_ROUTES = {
   "bulk-load-calendar": bulkLoadCalendar.handler,
@@ -37,6 +38,7 @@ const API_ROUTES = {
   "replay-data-forex": replayDataForex.handler,
   "replay-data": replayData.handler,
   "scanner-data": scannerData.handler,
+  "timezone": timezone.handler,
 };
 
 // These two pages are rendered server-side before the browser's JS runs,

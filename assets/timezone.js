@@ -1,11 +1,17 @@
 /* Site-wide display timezone.
-   Follows the visitor's apparent location (IP, so a VPN changes it), re-checks
-   at most once a minute, and falls back to the cached/device zone if the lookup
-   fails. Every Date#toLocale* call on the site inherits the zone from here. */
+   Follows the visitor's apparent location (their IP, so a VPN changes it).
+   Cloudflare resolves that zone on the edge (/api/timezone) — the same value
+   the calendar is seeded with, so page and server can't disagree. A cached
+   zone paints instantly and is re-checked in the background on every visit,
+   so switching location corrects the page instead of pinning the old zone.
+   Every Date#toLocale* call on the site inherits the zone from here. */
 (function(){
   var KEY = 'dt_tz_v1';
-  var RECHECK = 60 * 1000;
+  var VISIBILITY_RECHECK = 60 * 1000;
+  var TIMEOUT = 2500;
   var state = { tz: '', src: 'device' };
+  var checking = null;
+  var checkedAt = 0;
 
   function deviceTz(){
     try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e){ return ''; }
@@ -31,6 +37,7 @@
     state.tz = pinned; state.src = 'ip';
   } else if(cached){
     state.tz = cached.tz; state.src = 'ip';
+    checkedAt = cached.at || 0;
   }
 
   function setZone(tz, src){
@@ -42,26 +49,61 @@
     }
   }
 
+  function fetchZone(url, pick){
+    var opts = { cache: 'no-store', credentials: 'same-origin' };
+    if(typeof AbortSignal !== 'undefined' && AbortSignal.timeout) opts.signal = AbortSignal.timeout(TIMEOUT);
+    return fetch(url, opts)
+      .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function(d){
+        var tz = pick(d);
+        if(!validTz(tz)) throw new Error('no zone');
+        return tz;
+      });
+  }
+
+  function revalidate(){
+    if(checking) return checking;
+    checking = fetchZone('/api/timezone', function(d){ return d && d.timezone; })
+      .catch(function(){
+        // Same-origin lookup unavailable (e.g. the edge route is down):
+        // fall back to a public IP lookup rather than the device clock,
+        // which knows nothing about a VPN.
+        return fetchZone('https://ipwho.is/?fields=success,timezone', function(d){
+          return d && d.success !== false && d.timezone && d.timezone.id;
+        });
+      })
+      .then(function(tz){
+        checkedAt = Date.now();
+        try { localStorage.setItem(KEY, JSON.stringify({ tz: tz, at: checkedAt })); } catch(e){}
+        setZone(tz, 'ip');
+        return tz;
+      })
+      .catch(function(){ return state.tz; })
+      .then(function(tz){
+        checking = null;
+        return tz;
+      });
+    return checking;
+  }
+
   var ready;
   if(pinned){
     ready = Promise.resolve(state.tz);
-  } else if(cached && Date.now() - cached.at < RECHECK){
+  } else if(cached){
+    // Paint the cached zone now, then confirm it — a visitor who just
+    // switched VPN must not keep the old zone for the whole visit.
     ready = Promise.resolve(state.tz);
+    revalidate();
   } else {
-    ready = fetch('https://ipwho.is/?fields=success,timezone', {
-      signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(2500) : undefined
-    })
-      .then(function(r){ return r.json(); })
-      .then(function(d){
-        var tz = d && d.success !== false && d.timezone && d.timezone.id;
-        if(tz && validTz(tz)){
-          try { localStorage.setItem(KEY, JSON.stringify({ tz: tz, at: Date.now() })); } catch(e){}
-          setZone(tz, 'ip');
-        }
-        return state.tz;
-      })
-      .catch(function(){ return state.tz; });
+    ready = revalidate();
   }
+
+  // A tab left open while the visitor switches location corrects itself
+  // when they come back, without polling while hidden.
+  document.addEventListener('visibilitychange', function(){
+    if(!pinned && document.visibilityState === 'visible' && Date.now() - checkedAt > VISIBILITY_RECHECK) revalidate();
+  });
+  window.addEventListener('online', function(){ if(!pinned) revalidate(); });
 
   /* ---------- formatting: default every locale call to the chosen zone ---------- */
   function withZone(options){
