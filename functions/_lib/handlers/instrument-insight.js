@@ -53,7 +53,7 @@ Day low: ${dayLow || 'unknown'}
 Recent headlines: ${Array.isArray(recentHeadlines) && recentHeadlines.length ? recentHeadlines.slice(0,5).join(' | ') : 'none provided'}`;
 
   try {
-    const { text: rawText } = await callAIWithFallback(systemPrompt, userContent, []);
+    const { text: rawText } = await callAIWithFallback(systemPrompt, userContent, [], { maxTokens: 1000 });
     let text = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/, "");
 
     let parsed;

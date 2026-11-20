@@ -54,7 +54,10 @@ export async function handler (event) {
   }
 
   try {
-    const { text: rawText, provider } = await callAIWithFallback(systemPrompt, userContent, history);
+    const { text: rawText, provider } = await callAIWithFallback(
+      systemPrompt, userContent, history,
+      { maxTokens: isStructured ? 1000 : 300 }
+    );
 
     if (isStructured) {
       let cleaned = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/, "");

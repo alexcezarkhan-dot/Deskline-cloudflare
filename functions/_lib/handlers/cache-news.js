@@ -45,7 +45,7 @@ async function classifyHeadlines(items) {
       return `${idx}. ${item.title}${desc}`;
     }).join("\n");
     try {
-      const { text } = await callAIWithFallback(NEWS_IMPACT_PROMPT, question, []);
+      const { text } = await callAIWithFallback(NEWS_IMPACT_PROMPT, question, [], { maxTokens: 1200 });
       const cleaned = text.replace(/^```json\s*/i, "").replace(/```\s*$/, "");
       const parsed = JSON.parse(cleaned);
       (parsed.results || []).forEach((r) => {
