@@ -46,7 +46,7 @@ export async function handler (event) {
     return {
       statusCode: 500,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ error: "Could not load replay data." }),
+      body: JSON.stringify({ error: "Could not load replay data.", detail: err && err.message }),
     };
   }
 };
