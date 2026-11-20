@@ -294,6 +294,26 @@ export async function handler (event) {
     // are already visible to real visitors the moment they're saved
     // above, not blocked waiting on this step.
     const toClassifyThisRun = genuinelyNew.slice(0, 20);
+
+    // Anything cached while the AI chain was down still has impact = null
+    // and will never count as "genuinely new" again, so it would stay
+    // untagged until it expired. Fill any remaining slots from those rows.
+    const spareSlots = 20 - toClassifyThisRun.length;
+    if (spareSlots > 0) {
+      const pendingRes = await fetch(
+        `${supabaseUrl}/rest/v1/cached_news?select=title,link,description&impact=is.null&order=pub_date.desc&limit=${spareSlots}`,
+        { headers }
+      );
+      const pendingRows = await pendingRes.json();
+      if (Array.isArray(pendingRows)) {
+        const queuedLinks = new Set(deduped.map((item) => item.link));
+        for (const row of pendingRows) {
+          if (queuedLinks.has(row.link)) continue;
+          toClassifyThisRun.push({ title: row.title, link: row.link, description: row.description });
+        }
+      }
+    }
+
     let newlyClassifiedCount = 0;
     if (toClassifyThisRun.length) {
       const classifications = await classifyHeadlines(toClassifyThisRun);
