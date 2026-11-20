@@ -52,10 +52,12 @@ export async function handler () {
       "Prefer": "resolution=merge-duplicates",
     };
 
+    let writeStatus = "skipped";
     if (rows.length) {
-      await fetch(`${supabaseUrl}/rest/v1/cached_calendar_events?on_conflict=event_date,event,currency`, {
+      const ins = await fetch(`${supabaseUrl}/rest/v1/cached_calendar_events?on_conflict=event_date,event,currency`, {
         method: "POST", headers, body: JSON.stringify(rows),
       });
+      writeStatus = ins.ok ? "ok" : `${ins.status} ${(await ins.text()).slice(0, 200)}`;
     }
 
     // Real 2-day expiry, same pattern as News — keeps recent history
@@ -69,7 +71,7 @@ export async function handler () {
 
     return {
       statusCode: 200,
-      body: JSON.stringify({ fetched: rows.length }),
+      body: JSON.stringify({ fetched: rows.length, write: writeStatus }),
     };
   } catch (err) {
     return { statusCode: 500, body: JSON.stringify({ error: err.message }) };

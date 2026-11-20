@@ -279,7 +279,10 @@ export async function handler (event) {
 
     let writeStatus = "skipped";
     if (rows.length) {
-      const ins = await fetch(`${supabaseUrl}/rest/v1/cached_news`, {
+      // `resolution=ignore-duplicates` alone resolves conflicts on the
+      // primary key; without on_conflict=link a re-seen headline aborts the
+      // whole batch with 23505 and NOTHING is inserted.
+      const ins = await fetch(`${supabaseUrl}/rest/v1/cached_news?on_conflict=link`, {
         method: "POST", headers, body: JSON.stringify(rows),
       });
       writeStatus = ins.ok ? "ok" : `${ins.status} ${(await ins.text()).slice(0, 200)}`;
