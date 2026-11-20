@@ -65,10 +65,10 @@ function formatEventValue(num, unit, scale) {
   return str;
 }
 
-async function fetchInstitutionalEvents(fromISO, toISO) {
+async function fetchRange(fromISO, toISO) {
   const url = `https://economic-calendar.tradingview.com/events?from=${encodeURIComponent(fromISO)}&to=${encodeURIComponent(toISO)}`;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
+  const timer = setTimeout(() => controller.abort(), 12000);
   try {
     const res = await fetch(url, {
       headers: {
@@ -84,6 +84,41 @@ async function fetchInstitutionalEvents(fromISO, toISO) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+// A 28-day response is ~1.6 MB. Cloudflare's egress pulls that from
+// TradingView at roughly 25 KB/s, so one request per range took 40-60 s
+// from a Worker (4 s from Netlify). Single-day responses are ~55 KB each
+// and are fetched concurrently, which keeps the whole payload down to a
+// few seconds.
+const DAY_MS = 24 * 60 * 60 * 1000;
+// Workers keep at most 6 outbound connections in flight per invocation.
+const MAX_PARALLEL = 6;
+
+async function fetchInstitutionalEvents(fromISO, toISO) {
+  const start = Date.parse(fromISO);
+  const end = Date.parse(toISO);
+  const days = Math.max(1, Math.ceil((end - start + 1) / DAY_MS));
+
+  const slices = [];
+  for (let i = 0; i < days; i++) {
+    const sliceStart = start + i * DAY_MS;
+    slices.push([sliceStart, Math.min(end, sliceStart + DAY_MS - 1)]);
+  }
+
+  const results = [];
+  for (let i = 0; i < slices.length; i += MAX_PARALLEL) {
+    const batch = slices.slice(i, i + MAX_PARALLEL);
+    const settled = await Promise.allSettled(
+      batch.map(([a, b]) => fetchRange(new Date(a).toISOString(), new Date(b).toISOString()))
+    );
+    // One day failing shouldn't cost the visitor the other 27.
+    for (const s of settled) {
+      if (s.status === "fulfilled") results.push(...s.value);
+    }
+  }
+  if (!results.length) throw new Error("TradingView returned no events for any day in the range");
+  return results;
 }
 
 // Fallback schedule generator for dates far in the future (>60 days)
