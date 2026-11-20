@@ -234,20 +234,35 @@ export async function handler (event) {
   const cacheKey = `${startISO}_${toISO}`;
   const cached = cache.get(cacheKey);
 
-  if (!wantsLive && cached && (Date.now() - cached.time < CACHE_TTL_MS)) {
-    return {
-      statusCode: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'public, max-age=30',
-        'X-Data-Source': 'Institutional Cache'
-      },
-      body: JSON.stringify({
-        events: cached.data,
-        serverTime: now.toISOString(),
-        count: cached.data.length
-      })
+  // Workers memory is per-isolate, so the Map above rarely survives a
+  // request. The edge cache is shared per colo and is what actually keeps
+  // the 1.6 MB payload off the slow TradingView path between page loads.
+  const edge = typeof caches !== 'undefined' ? caches.default : null;
+  const edgeKey = new Request(event.rawUrl || 'https://calendar.internal/api/econ-calendar');
+  if (edge && !wantsLive) {
+    const hit = await edge.match(edgeKey);
+    if (hit) return hit;
+  }
+
+  const send = async (payload, source, cacheable) => {
+    const headers = {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'public, max-age=180',
+      'X-Data-Source': source
     };
+    const body = JSON.stringify(payload);
+    if (!edge || !cacheable) return { statusCode: 200, headers, body };
+    const response = new Response(body, { status: 200, headers });
+    await edge.put(edgeKey, response.clone());
+    return response;
+  };
+
+  if (!wantsLive && cached && (Date.now() - cached.time < CACHE_TTL_MS)) {
+    return send({
+      events: cached.data,
+      serverTime: now.toISOString(),
+      count: cached.data.length
+    }, 'Institutional Cache', true);
   }
 
   try {
@@ -294,19 +309,11 @@ export async function handler (event) {
       formatted.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
       cache.set(cacheKey, { time: Date.now(), data: formatted });
 
-      return {
-        statusCode: 200,
-        headers: {
-          'Content-Type': 'application/json',
-          'Cache-Control': 'public, max-age=30',
-          'X-Data-Source': 'Live Institutional Feed'
-        },
-        body: JSON.stringify({
-          events: formatted,
-          serverTime: now.toISOString(),
-          count: formatted.length
-        })
-      };
+      return send({
+        events: formatted,
+        serverTime: now.toISOString(),
+        count: formatted.length
+      }, 'Live Institutional Feed', true);
     }
   } catch (err) {
     console.error('Error fetching institutional events:', err.message);
