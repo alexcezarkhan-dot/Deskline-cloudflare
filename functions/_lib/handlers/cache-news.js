@@ -277,10 +277,12 @@ export async function handler (event) {
       impact: null, currency: null, effect: null,
     }));
 
+    let writeStatus = "skipped";
     if (rows.length) {
-      await fetch(`${supabaseUrl}/rest/v1/cached_news`, {
+      const ins = await fetch(`${supabaseUrl}/rest/v1/cached_news`, {
         method: "POST", headers, body: JSON.stringify(rows),
       });
+      writeStatus = ins.ok ? "ok" : `${ins.status} ${(await ins.text()).slice(0, 200)}`;
     }
 
     // Now classify — capped to one real batch (20 items) per run,
@@ -305,13 +307,14 @@ export async function handler (event) {
 
     // Real 2-day expiry — delete anything older than 2 days, every run.
     const cutoff = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
-    await fetch(`${supabaseUrl}/rest/v1/cached_news?fetched_at=lt.${encodeURIComponent(cutoff)}`, {
+    const del = await fetch(`${supabaseUrl}/rest/v1/cached_news?fetched_at=lt.${encodeURIComponent(cutoff)}`, {
       method: "DELETE", headers,
     });
+    const deleteStatus = del.ok ? "ok" : `${del.status} ${(await del.text()).slice(0, 200)}`;
 
     return {
       statusCode: 200,
-      body: JSON.stringify({ fetched: allItems.length, newOrUpdated: rows.length, newlyClassified: newlyClassifiedCount, backlogRemaining: Math.max(0, genuinelyNew.length - toClassifyThisRun.length) }),
+      body: JSON.stringify({ fetched: allItems.length, newOrUpdated: rows.length, newlyClassified: newlyClassifiedCount, backlogRemaining: Math.max(0, genuinelyNew.length - toClassifyThisRun.length), write: writeStatus, delete: deleteStatus }),
     };
   } catch (err) {
     return { statusCode: 500, body: JSON.stringify({ error: err.message }) };
