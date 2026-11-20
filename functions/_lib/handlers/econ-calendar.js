@@ -277,19 +277,14 @@ export async function handler (event) {
   const edgeKey = new Request(event.rawUrl || 'https://calendar.internal/api/econ-calendar');
   if (edge && !wantsLive) {
     const hit = await edge.match(edgeKey);
-    if (hit) {
-      const copy = new Response(hit.body, hit);
-      copy.headers.set('X-Edge', 'hit');
-      return copy;
-    }
+    if (hit) return hit;
   }
 
   const send = async (payload, source, cacheable) => {
     const headers = {
       'Content-Type': 'application/json',
       'Cache-Control': 'public, max-age=180',
-      'X-Data-Source': source,
-      'X-Edge': edge ? 'miss' : 'off'
+      'X-Data-Source': source
     };
     const body = JSON.stringify(payload);
     if (!edge || !cacheable) return { statusCode: 200, headers, body };

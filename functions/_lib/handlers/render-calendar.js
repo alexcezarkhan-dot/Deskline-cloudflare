@@ -32,7 +32,6 @@ export async function handler (event, context) {
   }
 
   let realContentHtml = "";
-  let ssrDebug = "not attempted";
   try {
     const supabaseUrl = supabaseBase();
     const anonKey = process.env.SUPABASE_ANON_KEY;
@@ -49,10 +48,6 @@ export async function handler (event, context) {
       );
       const rows = await res.json();
 
-      if (!res.ok) ssrDebug = `upstream ${res.status}: ${JSON.stringify(rows).slice(0, 160)}`;
-      else if (!Array.isArray(rows)) ssrDebug = `non-array: ${JSON.stringify(rows).slice(0, 160)}`;
-      else ssrDebug = `rows ${rows.length}`;
-
       if (Array.isArray(rows) && rows.length) {
         realContentHtml = rows.slice(0, 30).map((e) => `
           <div class="ssr-cal-row">
@@ -68,7 +63,7 @@ export async function handler (event, context) {
     // A failed cache read here should never break the page — it just
     // means this specific request falls back to the client-side JS
     // path only, exactly like before this feature existed.
-    ssrDebug = `threw: ${err && err.message}`;
+    console.warn("Calendar SSR cache read failed:", err && err.message);
   }
 
   if (realContentHtml) {
@@ -83,7 +78,6 @@ export async function handler (event, context) {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "public, max-age=60",
-      "X-Cal-Ssr": ssrDebug.replace(/[\r\n"]+/g, " ").slice(0, 200),
     },
     body: htmlContent,
   };
