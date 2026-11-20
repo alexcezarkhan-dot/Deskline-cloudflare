@@ -1,7 +1,9 @@
-// DeskTerminal Calendar Cache — keeps today's events in Supabase.
+// DeskTerminal Calendar Cache — keeps recent events in Supabase.
 // -----------------------------------------------------------------------
 // Runs on a schedule, never triggered by a visitor's browser. Writes the
-// events into Supabase so render-calendar.js can pre-render today's rows.
+// events into Supabase so render-calendar.js can seed the Calendar page
+// with real rows, so it draws on the first frame instead of waiting for
+// an API round-trip.
 //
 // The source is TradingView's economic calendar — the same feed the
 // Calendar page reads live. Trading Economics' free `guest:guest` key was
@@ -19,10 +21,13 @@ export async function handler () {
   }
 
   try {
+    // Three UTC days, not one. "Today" for a visitor in UTC+5 or UTC-8
+    // starts before the UTC day does, so a single-day pull left the first
+    // hours of their calendar missing from the pre-rendered page.
     const dayStart = new Date();
     dayStart.setUTCHours(0, 0, 0, 0);
-    const from = dayStart.toISOString();
-    const to = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000 - 1).toISOString();
+    const from = new Date(dayStart.getTime() - 24 * 60 * 60 * 1000).toISOString();
+    const to = new Date(dayStart.getTime() + 2 * 24 * 60 * 60 * 1000 - 1).toISOString();
 
     const events = await fetchFormattedEvents(from, to);
 
@@ -30,6 +35,7 @@ export async function handler () {
     // whole upsert batch that touches the same unique key twice (21000),
     // so keep only the last version of each event.
     const byKey = new Map();
+    const fetchedAt = new Date().toISOString();
     for (const e of events) {
       if (!e.date || !e.event) continue;
       const row = {
@@ -45,6 +51,10 @@ export async function handler () {
         source: e.source || null,
         source_url: e.sourceUrl || null,
         reference: e.reference || null,
+        // Refreshed on every upsert: the 2-day cleanup below measures how
+        // long ago a row was last seen, not when it was first written —
+        // otherwise an event still being updated would be deleted mid-life.
+        fetched_at: fetchedAt,
       };
       byKey.set(`${row.event_date}|${row.event}|${row.currency}`, row);
     }

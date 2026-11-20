@@ -1468,9 +1468,16 @@ setInterval(() => { updateClock(); }, 1000);
 
 let lastCalendarFetchTime = null;
 
-async function loadCalendarData(useLive = false, customQuery = ''){
+async function loadCalendarData(useLive = false, customQuery = '', opts = {}){
   const bodyEl = document.getElementById('calendarBody');
-  bodyEl.innerHTML = '<div class="cal-status">Loading calendar…</div>';
+  const sigBefore = opts.silent ? viewSignature() : '';
+  // Never wipe rows that are already on screen — that blanking is exactly
+  // what made the calendar look slow. Only show the loading state when
+  // nothing is displayed yet, or when the visitor jumped to a range that
+  // has no data loaded (they should see that it is fetching).
+  if(opts.blank || (!opts.silent && !bodyEl.querySelector('.event-row'))){
+    bodyEl.innerHTML = '<div class="cal-status">Loading calendar…</div>';
+  }
   try{
     let url = '/api/econ-calendar';
     const qParts = [];
@@ -1481,7 +1488,9 @@ async function loadCalendarData(useLive = false, customQuery = ''){
     const res = await fetch(url);
     const data = await res.json();
     if(data.error || !data.events){
-      bodyEl.innerHTML = '<div class="cal-status">Calendar is not available right now — it may not be set up on this site yet.</div>';
+      if(!bodyEl.querySelector('.event-row')){
+        bodyEl.innerHTML = '<div class="cal-status">Calendar is not available right now — please try again shortly.</div>';
+      }
       return;
     }
     const incoming = data.events.filter(e => e.date && e.event);
@@ -1492,18 +1501,26 @@ async function loadCalendarData(useLive = false, customQuery = ''){
     allEvents.sort((a,b) => new Date(a.date) - new Date(b.date));
     lastCalendarFetchTime = new Date();
     populateCountryFilter();
-    renderCalendar();
+    // A background refresh that changed nothing visible must not re-render,
+    // or it would throw away the visitor's scroll position and open rows.
+    if(!opts.silent || viewSignature() !== sigBefore) renderCalendar();
   } catch(e){
-    bodyEl.innerHTML = '<div class="cal-status">Could not load calendar data. Please try again shortly.</div>';
+    if(!bodyEl.querySelector('.event-row')){
+      bodyEl.innerHTML = '<div class="cal-status">Could not load calendar data. Please try again shortly.</div>';
+    }
   }
 }
 
 function populateCountryFilter(){
   const sel = document.getElementById('countryFilter');
+  const previous = activeCountry;
   const countries = [...new Set(allEvents.map(e => e.country).filter(Boolean))].sort();
   sel.innerHTML = '<option value="">All countries</option>' +
     countries.map(c => `<option value="${c}">${c}</option>`).join('');
-  sel.addEventListener('change', () => { activeCountry = sel.value; renderCalendar(); });
+  if(previous && countries.includes(previous)) sel.value = previous;
+  // onchange, not addEventListener: this runs on every refresh and the
+  // listeners used to pile up one per call.
+  sel.onchange = () => { activeCountry = sel.value; renderCalendar(); };
 }
 
 document.getElementById('searchFilter').addEventListener('input', (e) => {
@@ -1558,11 +1575,8 @@ function impactClass(level){
   return level === 3 ? 'high' : level === 2 ? 'med' : 'low';
 }
 
-function renderCalendar(){
-  const bodyEl = document.getElementById('calendarBody');
-  const statusEl = document.getElementById('filterStatus');
-
-  const filtered = allEvents.filter(e => {
+function filteredEvents(){
+  return allEvents.filter(e => {
     if(!activeImpacts.has(e.importance)) return false;
     if(activeCountry && e.country !== activeCountry) return false;
     if(searchQuery && !e.event.toLowerCase().includes(searchQuery)) return false;
@@ -1572,6 +1586,21 @@ function renderCalendar(){
     }
     return true;
   });
+}
+
+// Cheap fingerprint of what is currently on screen, so a background
+// refresh can merge new data without disturbing the rendered view.
+function viewSignature(){
+  return filteredEvents()
+    .map(e => `${e.date}|${e.event}|${e.currency}|${e.actual||''}|${e.forecast||''}|${e.previous||''}`)
+    .join('\n');
+}
+
+function renderCalendar(){
+  const bodyEl = document.getElementById('calendarBody');
+  const statusEl = document.getElementById('filterStatus');
+
+  const filtered = filteredEvents();
 
   statusEl.textContent = `${filtered.length} events`;
 
@@ -1810,7 +1839,11 @@ function startFastPoll(){
   fastPollAttempts = 0;
   fastPollTimer = setInterval(() => {
     fastPollAttempts++;
-    loadCalendarData(true); // bypass the cache — this is the one case where a few minutes of staleness would defeat the point
+    // Only today can hold an imminent release, so one day is enough. The
+    // old full-window live pull bypassed the edge cache and cost ~1 MB
+    // every 10 seconds.
+    const liveDay = DTTime.dateKey(new Date());
+    loadCalendarData(true, `start=${liveDay}&end=${liveDay}`); // live=true bypasses the cache — staleness would defeat the point here
     // Give up after ~3 minutes (18 × 10s) if the actual value still hasn't
     // appeared in the data source yet — falls back to the normal refresh cycle.
     if(fastPollAttempts >= 18){
@@ -2280,12 +2313,6 @@ async function loadTickerTape(){
 loadTickerTape();
 setInterval(loadTickerTape, 60 * 1000);
 
-loadCalendarData();
-
-// Auto-refresh every 3 minutes, matching the server-side cache window
-// (econ-calendar.js), so actual/forecast values stay current through the day.
-setInterval(loadCalendarData, 3 * 60 * 1000);
-
 /* ---------------- Mini calendar (inside the Date range modal) ---------------- */
 const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const today = new Date();
@@ -2399,7 +2426,7 @@ async function applyDateFilter(start, end){
     if(!hasEventsInRange){
       const startStr = DTTime.dateKey(start);
       const endStr = DTTime.dateKey(end);
-      await loadCalendarData(false, `start=${startStr}&end=${endStr}`);
+      await loadCalendarData(false, `start=${startStr}&end=${endStr}`, { blank: true });
       return;
     }
   }
@@ -2570,8 +2597,55 @@ renderQuickNavDesktop();
 
 renderMiniCal();
 renderNavDropdown();
-// Default view: today only, matching the active "Today" quick-nav / nav item
+
+// The server ships today's events as window.__CAL_SEED__ (see
+// render-calendar.js), so the default view draws on the first frame
+// instead of waiting for an API round-trip. allEvents owns the data from
+// here on, so drop the global.
+let calendarSeeded = false;
+{
+  const calSeed = window.__CAL_SEED__;
+  try { delete window.__CAL_SEED__; } catch(e){ window.__CAL_SEED__ = undefined; }
+  if(calSeed && Array.isArray(calSeed.events)){
+    const seeded = calSeed.events.filter(e => e.date && e.event);
+    if(seeded.length){
+      allEvents = seeded.sort((a,b) => new Date(a.date) - new Date(b.date));
+      lastCalendarFetchTime = calSeed.fetchedAt ? new Date(calSeed.fetchedAt) : new Date();
+      populateCountryFilter();
+      calendarSeeded = true;
+    }
+  }
+}
+
+// Default view: today only, matching the active "Today" quick-nav / nav item.
+// With a seed this is a synchronous render — no request at all. Without one
+// it fetches today's range only, never the full 29-day window.
 applyDateFilter(startOfDay(today), endOfDay(today));
+
+// The seed can be a few minutes old, so reconcile once against the live
+// feed. Silent: it merges in and only re-renders if a row actually changed.
+if(calendarSeeded){
+  loadCalendarData(false, `start=${DTTime.dateKey(startOfDay(today))}&end=${DTTime.dateKey(endOfDay(today))}`, { silent: true });
+}
+
+// Refresh only what is on screen. The old timer re-pulled the whole 29-day
+// window (~1 MB) every 3 minutes for a view showing a handful of rows.
+setInterval(() => {
+  if(dateRangeStart && dateRangeEnd){
+    loadCalendarData(false, `start=${DTTime.dateKey(dateRangeStart)}&end=${DTTime.dateKey(dateRangeEnd)}`, { silent: true });
+  } else {
+    loadCalendarData(false, '', { silent: true });
+  }
+}, 3 * 60 * 1000);
+
+// Load the wider window once the page is idle: it makes Date-range jumps
+// instant and warms the shared edge cache for the next visitor, without
+// ever sitting on the critical path.
+function preloadWiderRange(){
+  loadCalendarData(false, '', { silent: true });
+}
+if('requestIdleCallback' in window) requestIdleCallback(preloadWiderRange, { timeout: 3000 });
+else setTimeout(preloadWiderRange, 1500);
 
 // If the IP timezone lookup resolves after first paint, move the page to that zone
 window.addEventListener('dt:timezonechange', () => {
