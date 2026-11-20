@@ -237,7 +237,7 @@
 
   .form-grid{
     display:grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px,1fr));
+    grid-template-columns: minmax(0,1fr) 44px minmax(0,1fr);
     gap:1rem;
   }
   .field label{
@@ -257,6 +257,11 @@
   }
   .field input:focus, .field select:focus{ border-color:var(--gold); }
   .field.wide{ grid-column: 1 / -1; }
+  @media (max-width: 640px){
+    /* three narrow columns leave ~70px for the currency name — stack instead */
+    .form-grid{ grid-template-columns: minmax(0,1fr); }
+    .form-grid > .field:nth-child(3){ justify-self:center; }
+  }
 
   .swap-btn{
     width:38px; height:38px; border-radius:50%;
@@ -274,6 +279,8 @@
   .quick-amounts button:hover{ border-color:var(--gold); color:var(--gold); }
 
   /* ---------------- Currency dropdown (closed by default, search on expand) ---------------- */
+  /* site.css gives .panel overflow:hidden, which clips the open list at the card edge */
+  #tab-currency .panel{ overflow: visible; }
   .currency-dropdown-wrap{ position:relative; }
   .currency-dropdown-btn{
     width:100%; display:flex; align-items:center; justify-content:space-between;
@@ -282,21 +289,31 @@
     cursor:pointer; text-align:left;
   }
   .currency-dropdown-btn:hover{ border-color:var(--gold); }
-  .currency-dropdown-btn .dd-arrow{ color:var(--dim); font-size:0.75rem; margin-left:.5rem; }
+  .currency-dropdown-btn .dd-arrow{ color:var(--dim); font-size:0.75rem; margin-left:.5rem; flex-shrink:0; }
+  #cur-from-display, #cur-to-display{ min-width:0; overflow:hidden; }
+  #cur-from-display > span, #cur-to-display > span{
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
   .currency-dropdown-panel{
-    display:none; position:absolute; top: calc(100% + 6px); left:0; right:0; z-index:20;
+    display:none; position:absolute; top: calc(100% + 6px); left:0; right:0; z-index:60;
+    min-width:240px;
     background: var(--panel); border:1px solid var(--line-soft); border-radius:6px;
     box-shadow: 0 12px 32px rgba(0,0,0,0.5); overflow:hidden;
   }
+  #cur-to-panel{ left:auto; right:0; }
   .currency-dropdown-panel.open{ display:block; }
   .currency-dropdown-search{
     width:100%; background: var(--panel-2); border:none; border-bottom:1px solid var(--line-soft);
     padding:.7rem .8rem; color:var(--ink); font-family:Arial,Helvetica,sans-serif; font-size:0.875rem;
     outline:none;
   }
-  .currency-dropdown-list{ max-height:240px; overflow-y:auto; }
+  .currency-dropdown-list{ max-height:min(280px, 50vh); overflow-y:auto; }
   .currency-dropdown-list .instrument-result-item{
     padding:.6rem .8rem; cursor:pointer; font-size:0.875rem; border-bottom:1px solid var(--line-soft);
+    justify-content:flex-start;
+  }
+  .currency-dropdown-list .instrument-result-item > span{
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   .currency-dropdown-list .instrument-result-item:last-child{ border-bottom:none; }
   .currency-dropdown-list .instrument-result-item:hover{ background: var(--panel-2); color:var(--gold); }
@@ -1159,11 +1176,13 @@ const CURRENCY_TO_COUNTRY = {
 };
 function flagUrlFor(code){
   const country = CURRENCY_TO_COUNTRY[code];
-  return country ? `https://flagcdn.com/24x24/${country}.png` : null;
+  // flagcdn has no 24x24 variant (it 404s); w40 is a real size and stays
+  // sharp in the 20px circle on HiDPI screens.
+  return country ? `https://flagcdn.com/w40/${country}.png` : null;
 }
 function flagHtmlFor(code){
   const url = flagUrlFor(code);
-  return url ? `<img class="currency-flag" src="${url}" alt="" loading="lazy">` : `<span class="currency-flag currency-flag-blank"></span>`;
+  return url ? `<img class="currency-flag" src="${url}" alt="" loading="lazy" decoding="async">` : `<span class="currency-flag currency-flag-blank"></span>`;
 }
 
 // Populated once live rates load — genuinely every currency the free API
@@ -1193,7 +1212,7 @@ function setupCurrencyPicker(btnId, panelId, searchId, resultsId, displayId, def
     resultsEl.querySelectorAll('.instrument-result-item').forEach(row => {
       row.addEventListener('click', () => {
         selected = row.dataset.code;
-        displayEl.textContent = labelFor(selected);
+        displayEl.innerHTML = flagHtmlFor(selected) + `<span>${labelFor(selected)}</span>`;
         closePanel();
         onSelect(selected);
       });
