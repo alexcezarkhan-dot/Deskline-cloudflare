@@ -152,10 +152,6 @@ export async function handler(event) {
   return {
     statusCode: 200,
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      ok: true,
-      emailed: email.sent,
-      emailError: email.sent ? undefined : email.reason,
-    }),
+    body: JSON.stringify({ ok: true, emailed: email.sent }),
   };
 }
