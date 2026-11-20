@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1G086VGN7W"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-1G086VGN7W');
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home | DeskTerminal</title>
+<meta name="description" content="Your trading day at a glance: live forex session times, today's key economic events, and the latest market news — all in one dashboard on DeskTerminal.">
+<meta name="keywords" content="forex trading sessions, forex market hours, today's economic events, forex news today, trading session times, London New York session overlap">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="DeskTerminal">
+<meta name="theme-color" content="#0E1116">
+<link rel="canonical" href="https://deskterminal.com/index.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DeskTerminal">
+<meta property="og:title" content="DeskTerminal — Trading Sessions, Today's Events & Latest Market News">
+<meta property="og:description" content="Your trading day at a glance: live forex session times, today's key economic events, and the latest market news — all in one dashboard.">
+<meta property="og:url" content="https://deskterminal.com/index.html">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="DeskTerminal — Trading Sessions, Events & News | DeskTerminal">
+<meta name="twitter:description" content="Your trading day at a glance: live forex session times, today's key economic events, and the latest market news.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "DeskTerminal — Trading Sessions, Today's Events & Latest Market News",
+  "description": "Your trading day at a glance: live forex session times, today's key economic events, and the latest market news.",
+  "url": "https://deskterminal.com/index.html",
+  "isPartOf": { "@type": "WebSite", "name": "DeskTerminal", "url": "https://deskterminal.com/" },
+  "breadcrumb": {
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://deskterminal.com/index.html" }
+    ]
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is DeskTerminal?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A free, real-time markets platform covering forex, gold and silver, crypto, and major stock indices — combining live prices, an economic calendar, breaking financial news, and a set of practical trading tools in one place, without requiring an account to use most of it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What are the trading sessions shown on the homepage?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The four major forex trading sessions — Sydney, Tokyo, London, and New York — shown against the current time, so you can see which markets are genuinely open right now and where session overlaps create the highest typical liquidity."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the Market Scanner?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A real currency strength ranking, computed from price snapshots we collect ourselves across the major pairs — showing at a glance which currencies are genuinely strengthening or weakening against the basket right now, not a static or estimated figure."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need to create an account to use DeskTerminal?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No — live prices, the calendar, news, and every calculator tool work without signing in. An account is only needed for optional features like saving a personal watchlist or submitting a news story."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is DeskTerminal free to use?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, completely free — no subscription, no paywall on the core tools and data."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How is DeskTerminal different from Forex Factory or Investing.com?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "DeskTerminal is newer and smaller, but built with AI woven directly into the experience — automatic news impact classification, an AI assistant explaining market moves, and AI-generated analysis on every instrument page — alongside the same core tools traders expect from an established platform."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is DeskAi?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "DeskTerminal's built-in AI assistant, available across the site to explain price moves, market context, and specific tools in plain language — genuinely useful as a starting point for understanding what's happening, though never a substitute for your own research or financial advice."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  :root{
+    --bg:#0E1116;
+    --panel:#151A22;
+    --panel-2:#12161D;
+    --line:rgba(232,177,92,0.14);
+    --line-soft:rgba(255,255,255,0.08);
+    --ink:#EDEFF3;
+    --dim:#7C8598;
+    --gold:#E8B15C;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{ background:var(--bg); color:var(--ink); font-family:Arial,Helvetica,sans-serif; min-height:100vh; }
+  .mono{ font-family:Arial,Helvetica,sans-serif; }
+
+  /* ---------------- Nav ---------------- */
+  nav{
+    display:flex; justify-content:space-between; align-items:center;
+    padding: 1.2rem 6vw;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .wordmark{ font-size:1.25rem; font-weight:700; letter-spacing:0; }
+  .wordmark span{ color:var(--gold); }
+  .wordmark-wrap{ display:flex; align-items:center; gap:.6rem; }
+  .wordmark-bar{ width:4px; height:22px; background:var(--gold); border-radius:2px; flex-shrink:0; }
+  .navlinks{ display:flex; gap:1.8rem; font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; letter-spacing:0; }
+  .navlinks a{ color:var(--dim); text-decoration:none; transition:color .15s, background-color .15s; display:flex; align-items:center; gap:.4rem; padding:.3rem .6rem; border-radius:4px; }
+  .navlinks a:hover{ color:#1a1206; background-color:var(--gold); }
+  .navlinks a.active{ color:var(--gold); }
+  .nav-icon{ width:15px; height:15px; flex-shrink:0; }
+  .nav-right{ display:flex; align-items:center; gap:1.2rem; }
+  .nav-clock{ font-size:0.875rem; color:var(--dim); white-space:nowrap; }
+
+  .mobile-subnav{
+    display:none;
+    overflow-x:auto; white-space:nowrap;
+    background:var(--panel-2); border-bottom:1px solid var(--line-soft);
+    -ms-overflow-style:none; scrollbar-width:none;
+  }
+  .mobile-subnav::-webkit-scrollbar{ display:none; }
+  .mobile-subnav a{
+    display:inline-block; padding:.65rem .9rem;
+    font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; color:var(--dim);
+    text-decoration:none; border-bottom:2px solid transparent;
+  }
+  .mobile-subnav a.active{ color:var(--gold); border-bottom-color:var(--gold); }
+
+  @media (max-width:970px){
+    .navlinks{ display:none; }
+    .nav-clock{ display:none; }
+    .mobile-subnav{ display:flex; }
+  }
+
+  /* ---------------- Ticker tape ---------------- */
+  .tape-holder{ border-bottom:1px solid var(--line-soft); background:var(--panel-2); overflow:hidden; white-space:nowrap; padding:.7rem 0; }
+  .custom-tape-track{ display:inline-block; animation: scrollTape 42s linear infinite; }
+  @media (prefers-reduced-motion: reduce){ .custom-tape-track{ animation:none; } }
+  @keyframes scrollTape{ from{ transform: translateX(0); } to{ transform: translateX(-50%); } }
+  .tape-chip{
+    display:inline-flex; align-items:center; gap:.5rem;
+    font-family:Arial,Helvetica,sans-serif; font-size:0.875rem;
+    padding: 0 1.4rem;
+    border:none; border-right:1px solid var(--line-soft);
+    background:transparent; color:var(--ink);
+    cursor:pointer;
+  }
+  .tape-chip:hover{ color:var(--gold); }
+  .tape-star{ margin-left:.35rem; color:var(--line-soft); font-size:0.875rem; }
+  .tape-star.starred{ color:var(--gold); }
+  .tape-star:hover{ color:var(--gold); }
+  .tape-icon-img{ width:18px; height:18px; border-radius:50%; object-fit:cover; flex-shrink:0; }
+  .tape-flagpair{ display:inline-flex; align-items:center; position:relative; width:22px; height:16px; flex-shrink:0; }
+  .tape-flag{ width:16px; height:12px; border-radius:2px; object-fit:cover; box-shadow:0 0 0 1px var(--panel-2); }
+  .tape-flag-2{ position:absolute; left:8px; top:4px; }
+  .tape-badge{
+    width:18px; height:18px; border-radius:50%;
+    display:inline-flex; align-items:center; justify-content:center;
+    font-size:.52rem; font-weight:800; color:rgba(26,19,5,0.75); flex-shrink:0;
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.5), inset 0 -1px 2px rgba(0,0,0,0.25);
+  }
+  .tape-chip .sym{ color:var(--dim); }
+  .tape-chip .chg.up{ color:#4ADE80; }
+  .tape-chip .chg.down{ color:#FB6B5B; }
+
+  /* ---------------- Page head ---------------- */
+  /* ---------------- Home dashboard (date, sessions, mini previews) ---------------- */
+  /* ---------------- Market Scanner (dense majors table) ---------------- */
+  .scanner-section{ padding: 1.4rem 6vw 0; }
+  .scanner-head{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:1rem; margin-bottom:.7rem;
+  }
+  .scanner-title{ font-size:1.1rem; font-weight:700; color:var(--ink); }
+  .scanner-sub{ font-family:Arial,Helvetica,sans-serif; font-size:.68rem; font-weight:400; color:var(--dim); margin-left:.6rem; }
+
+  .scanner-table-wrap{
+    background:var(--panel); border:1px solid var(--line-soft); border-radius:8px;
+    overflow-x:auto; margin-bottom:1rem;
+  }
+  .scanner-table{ border-collapse:collapse; width:100%; min-width:800px; table-layout:fixed; }
+  .scanner-table th, .scanner-table td{
+    border:1px solid var(--line-soft);
+    padding:.3rem .4rem;
+    font-size:.72rem; text-align:center;
+    overflow:hidden; white-space:nowrap;
+  }
+  .scanner-table thead th{ padding:.42rem .25rem .38rem; background:var(--panel-2); }
+  .scanner-pair-link{
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    text-decoration:none;
+  }
+  .scanner-pair-pill{
+    padding:.16rem .6rem;
+    font-family:Arial,Helvetica,sans-serif; font-size:.72rem; font-weight:700;
+    color:var(--ink); background:var(--panel);
+    border:1px solid var(--line); border-radius:3px;
+    transition:color .15s, background-color .15s, border-color .15s;
+  }
+  .scanner-pair-link:hover .scanner-pair-pill{ color:#1a1206; background:var(--gold); border-color:var(--gold); }
+  .scanner-pair-caret{ width:0; height:0; border-left:4px solid transparent; border-right:4px solid transparent; }
+  .scanner-pair-caret.up{ border-bottom:5px solid #4ADE80; }
+  .scanner-pair-caret.down{ border-top:5px solid #FB6B5B; }
+  .scanner-pair-caret.up.closed{ border-bottom-color:#9CA3AF; }
+  .scanner-pair-caret.down.closed{ border-top-color:#9CA3AF; }
+  .scanner-cell-link{ display:block; color:inherit; text-decoration:none; }
+  .scanner-cell-link:hover{ color:var(--gold); }
+  .scanner-rowlabel{
+    width:118px; text-align:left; font-weight:400;
+    font-family:Arial,Helvetica,sans-serif; font-size:.62rem;
+    color:var(--dim); background:var(--panel-2);
+    padding-left:.7rem;
+  }
+  .scanner-table td.mono{ font-family:Arial,Helvetica,sans-serif; }
+  .scanner-table td.up{ color:#4ADE80; }
+  .scanner-table td.down{ color:#FB6B5B; }
+  .scanner-candle-svg{ display:block; margin:0 auto; width:100%; max-width:138px; height:auto; }
+  .scanner-loading{ padding:1rem; text-align:left; }
+
+  .strength-btn{
+    display:inline-flex; align-items:center; gap:.55rem;
+    background: linear-gradient(180deg, #1C2430 0%, #151B23 100%);
+    border:1px solid rgba(232,177,92,0.30);
+    border-radius:8px;
+    padding:.5rem .85rem;
+    color:var(--ink); cursor:pointer;
+    font-family:inherit; text-align:left;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.05);
+    transition: border-color .15s, background .15s, box-shadow .15s;
+  }
+  .strength-btn:hover{
+    border-color:rgba(232,177,92,0.55);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.07);
+  }
+  .strength-btn:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+  .strength-btn[aria-expanded="true"]{
+    border-color:rgba(232,177,92,0.65);
+    background: linear-gradient(180deg, rgba(232,177,92,0.14) 0%, #151B23 100%);
+  }
+  .strength-btn-dot{
+    width:7px; height:7px; border-radius:50%; flex-shrink:0;
+    background:var(--gold); box-shadow:0 0 9px rgba(232,177,92,0.85);
+  }
+  .strength-btn-label{ font-size:.78rem; font-weight:700; color:var(--ink); white-space:nowrap; }
+  .strength-btn-sub{
+    font-family:Arial,Helvetica,sans-serif; font-size:.68rem; font-weight:400;
+    color:var(--dim); white-space:nowrap;
+    padding-left:.55rem; border-left:1px solid var(--line-soft);
+  }
+  .strength-arrow{ color:var(--gold); font-size:.7rem; transition:transform .15s; }
+  .strength-btn[aria-expanded="true"] .strength-arrow{ transform:rotate(180deg); }
+  .strength-body{
+    display:none;
+    background:var(--panel); border:1px solid var(--line-soft); border-radius:8px;
+    padding:1rem 1.2rem .9rem;
+    margin-bottom:1.4rem;
+  }
+  .strength-body.open{ display:block; }
+  @media (max-width: 600px){
+    .scanner-head{ flex-wrap:wrap; gap:.55rem; }
+    .strength-btn{ width:100%; }
+    .strength-btn .strength-arrow{ margin-left:auto; }
+  }
+  .strength-row{ display:grid; grid-template-columns:44px 130px 1fr 55px 64px; align-items:center; gap:.6rem; padding:.3rem 0; }
+  .strength-head{
+    font-family:Arial,Helvetica,sans-serif; font-size:.58rem; letter-spacing:0;
+    text-transform:none; color:var(--dim);
+    padding:.1rem 0 .45rem; border-bottom:1px solid var(--line-soft); margin-bottom:.25rem;
+  }
+  .strength-head span:nth-child(4), .strength-head span:nth-child(5){ text-align:right; }
+  .strength-code{ font-family:Arial,Helvetica,sans-serif; font-size:.72rem; color:var(--ink); }
+  .strength-name{ font-size:.72rem; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .strength-track{ height:6px; background:var(--panel-2); border-radius:3px; overflow:hidden; }
+  .strength-fill{ height:100%; border-radius:3px; }
+  .strength-fill.up{ background:#4ADE80; }
+  .strength-fill.down{ background:#FB6B5B; }
+  .strength-score{ font-family:Arial,Helvetica,sans-serif; font-size:.68rem; text-align:right; }
+  .strength-score.up{ color:#4ADE80; }
+  .strength-score.down{ color:#FB6B5B; }
+  .strength-pct{ font-family:Arial,Helvetica,sans-serif; font-size:.68rem; text-align:right; }
+  .strength-pct.up{ color:#4ADE80; }
+  .strength-pct.down{ color:#FB6B5B; }
+  .strength-empty{ font-family:Arial,Helvetica,sans-serif; font-size:0.8rem; color:var(--dim); }
+
+  footer{
+    text-align:center;
+    padding: 1.8rem;
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:0.75rem;
+    color: var(--dim);
+    border-top:1px solid var(--line-soft);
+  }
+  footer a{ color:var(--gold); text-decoration:none; }
+
+  .home-dashboard{ padding: 1.4rem 6vw 0; }
+  .home-date{
+    font-size:1rem; letter-spacing:0; text-transform:none; color:var(--gold);
+    margin-bottom:1rem;
+  }
+  .sessions-widget{
+    background: linear-gradient(180deg, #1A212C 0%, #141A22 100%);
+    border:1px solid rgba(232,177,92,0.24);
+    border-radius:12px;
+    padding:1.35rem 1.5rem 1.2rem;
+    margin-bottom:1rem;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+  .sessions-head{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:.55rem;
+  }
+  .sessions-title{ font-size:1.13rem; font-weight:700; color:var(--ink); letter-spacing:0; }
+  .section-rule{
+    position:relative; height:1px; background:var(--line-soft);
+    margin:0 0 .8rem;
+  }
+  .section-rule::before{
+    content:""; position:absolute; left:0; top:-.5px; height:2px; width:46px;
+    background:linear-gradient(90deg, var(--gold), rgba(232,177,92,0));
+    border-radius:2px;
+  }
+  .sessions-live{
+    display:inline-flex; align-items:center; gap:.4rem;
+    font-family:Arial,Helvetica,sans-serif; font-size:0.75rem;
+    color:#4ADE80; background:rgba(74,222,128,0.08);
+    border:1px solid rgba(74,222,128,0.22);
+    padding:.22rem .55rem; border-radius:999px;
+  }
+  .sessions-live-dot{
+    width:7px; height:7px; border-radius:50%; background:#4ADE80;
+    box-shadow:0 0 8px rgba(74,222,128,0.85);
+  }
+  .sessions-live.closed{
+    color:#9AA3B5; background:rgba(255,255,255,0.05);
+    border-color:rgba(255,255,255,0.14);
+  }
+  .sessions-live.closed .sessions-live-dot{
+    background:#8A93A6; box-shadow:none;
+  }
+  .sessions-widget.is-closed{
+    border-color:rgba(255,255,255,0.14);
+  }
+  .sessions-widget.is-closed .session-block.open{
+    background: rgba(255,255,255,0.07);
+    color:#8A93A6;
+    border-color:rgba(255,255,255,0.08);
+    box-shadow:none;
+  }
+  .sessions-widget.is-closed .sessions-now-line{
+    background: linear-gradient(180deg, #A4ACBC, #6E7788);
+    box-shadow: 0 0 8px rgba(138,147,166,0.45);
+  }
+  .sessions-now-tag.closed{ background:#8A93A6; box-shadow:0 4px 10px rgba(0,0,0,0.35); }
+  .sessions-bar-wrap{ position:relative; padding-top:1.15rem; }
+  .sessions-bar{
+    position:relative; height:168px;
+    background:
+      repeating-linear-gradient(180deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 42px),
+      repeating-linear-gradient(90deg, transparent 0, transparent calc(8.333% - 1px), rgba(255,255,255,0.035) calc(8.333% - 1px), rgba(255,255,255,0.035) 8.333%),
+      linear-gradient(180deg, #10151C, #0B0F15);
+    border:1px solid rgba(255,255,255,0.07);
+    border-radius:8px;
+    overflow:hidden;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), inset 0 0 0 1px rgba(0,0,0,0.25);
+  }
+  .session-block{
+    position:absolute; height:32px; border-radius:7px;
+    display:flex; flex-direction:column; justify-content:center; padding:0 10px; white-space:nowrap; overflow:hidden;
+    transition: box-shadow .2s, border-color .2s, background .2s;
+  }
+  .session-name{ font-size:0.875rem; font-weight:700; line-height:1.25; }
+  .session-local{ font-size:0.75rem; line-height:1.25; opacity:.88; }
+  .session-block.open{
+    background: linear-gradient(90deg, rgba(74,222,128,0.42), rgba(74,222,128,0.16));
+    color:#B8F5CC;
+    border:1px solid rgba(74,222,128,0.5);
+    box-shadow: 0 0 16px rgba(74,222,128,0.22), inset 0 1px 0 rgba(255,255,255,0.16);
+  }
+  .session-block.closed{
+    background: rgba(255,255,255,0.07);
+    color:#8A93A6;
+    border:1px solid rgba(255,255,255,0.08);
+  }
+  .sessions-now-line{
+    position:absolute; top:0; bottom:0; width:2px;
+    background: linear-gradient(180deg, #FB6B5B, #E8B15C);
+    box-shadow: 0 0 10px rgba(251,107,91,0.55);
+    z-index:2;
+  }
+  .sessions-now-tag{
+    position:absolute; top:0; transform:translateX(-50%);
+    font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; font-weight:700;
+    letter-spacing:0; color:#1A1305;
+    background:#FB6B5B; padding:.12rem .38rem; border-radius:4px;
+    box-shadow: 0 4px 10px rgba(251,107,91,0.35);
+    z-index:3; pointer-events:none;
+  }
+  .sessions-hours{
+    position:relative; height:1rem;
+    font-size:0.75rem; color:var(--dim); margin-top:.55rem; letter-spacing:0;
+  }
+  .sessions-hours span{
+    position:absolute; top:0; transform:translateX(-50%);
+    white-space:nowrap;
+  }
+  .sessions-hours span:first-child{ transform:none; }
+  .sessions-hours span:last-child{ transform:translateX(-100%); }
+  .sessions-summary{
+    display:flex; justify-content:space-between; align-items:baseline;
+    flex-wrap:wrap; gap:.3rem 1rem;
+    margin-top:.55rem;
+    font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim);
+  }
+  .sessions-summary #sessionsSummary{ color:var(--ink); }
+  .sessions-tz{
+    font-size:0.6875rem; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--dim); opacity:.75;
+  }
+  @media (max-width: 600px){
+    .sessions-widget{ padding:1.1rem 1rem 1rem; }
+  }
+  .sn-short{ display:none; }
+  @media (max-width: 480px){
+    .session-local{ display:none; }
+    .session-name{ font-size:.8rem; }
+    .sessions-tz{ display:none; }
+  }
+  @media (max-width: 360px){
+    .session-block{ padding:0 7px; }
+    .session-name{ font-size:.72rem; }
+    .sn-full{ display:none; }
+    .sn-short{ display:inline; }
+  }
+  .home-grid{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.4rem; }
+  @media (max-width:700px){ .home-grid{ grid-template-columns:1fr; } }
+  .home-card{ background:var(--panel); border:1px solid var(--line-soft); border-radius:8px; padding:1rem 1.2rem; }
+  .home-card-title{
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:1.13rem; font-weight:700; color:var(--ink); margin-bottom:.55rem;
+  }
+  .home-card-title a{ font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; color:var(--gold); text-decoration:none; font-weight:400; }
+  .home-card-loading{ font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; color:var(--dim); }
+  .home-preview-row{
+    display:flex; justify-content:space-between; gap:.6rem;
+    padding:.45rem 0; border-bottom:1px solid var(--line-soft); font-size:0.875rem;
+  }
+  .home-preview-row:last-child{ border-bottom:none; }
+  .home-preview-meta{ font-family:Arial,Helvetica,sans-serif; color:var(--dim); flex-shrink:0; white-space:nowrap; }
+  .home-preview-text{ color:var(--ink); text-align:right; }
+
+  /* Latest News list: headline, then source + time ago + read link */
+  .home-news-item{ padding:.55rem 0; border-bottom:1px solid var(--line-soft); }
+  .home-news-item:last-child{ border-bottom:none; }
+  .home-news-headline{ display:block; font-size:0.9rem; font-weight:600; line-height:1.35; color:var(--ink); text-decoration:none; }
+  .home-news-headline:hover{ color:var(--gold); text-decoration:underline; }
+  .home-news-meta{
+    display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .6rem;
+    margin-top:.25rem; font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim);
+  }
+  .home-news-meta .sep{ opacity:.5; }
+  .home-news-read{ color:var(--gold); text-decoration:none; }
+  .home-news-read:hover{ text-decoration:underline; }
+
+  .home-event-head,
+  .home-event-row{
+    display:grid;
+    grid-template-columns: 72px 1fr 58px 10px 58px;
+    gap:.35rem;
+    align-items:center;
+    font-size:0.875rem;
+  }
+  .home-event-head{
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:0.75rem;
+    letter-spacing:0;
+    text-transform:none;
+    color:var(--dim);
+    padding:.2rem 0 .45rem;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .home-event-head span:nth-child(3),
+  .home-event-head span:nth-child(5),
+  .home-event-row .home-ev-val{ text-align:right; }
+  .home-event-row{
+    padding:.45rem .45rem .45rem .55rem;
+    margin:0 -.45rem;
+    border-bottom:1px solid var(--line-soft);
+    border-left:3.5px solid transparent;
+  }
+  .home-event-row:last-child{ border-bottom:none; }
+  .home-ev-time{ font-family:Arial,Helvetica,sans-serif; color:var(--dim); white-space:nowrap; }
+  .home-ev-name{
+    color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;
+  }
+  .home-ev-val{ font-family:Arial,Helvetica,sans-serif; color:var(--dim); }
+  .home-ev-val.actual-up{ color:#4ADE80; }
+  .home-ev-val.actual-down{ color:#FB6B5B; }
+  .home-ev-gap{ display:block; }
+  .home-event-row.up-next{
+    background: rgba(74, 222, 128, 0.04);
+    border-left: 3.5px solid #4ADE80;
+    box-shadow: inset 2px 0 8px rgba(74, 222, 128, 0.03);
+    border-radius:4px;
+  }
+  .home-event-row.up-next .home-ev-time{
+    color:#4ADE80;
+    font-weight:700;
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+  }
+  .home-event-row.up-next .home-ev-time::before{
+    content:'▶';
+    font-size:0.75rem;
+    color:#4ADE80;
+    animation: pulsePlay 1.6s infinite ease-in-out;
+  }
+  @keyframes pulsePlay{
+    0%, 100%{ opacity:0.55; transform:scale(0.9); }
+    50%{ opacity:1; transform:scale(1.15); filter:drop-shadow(0 0 2px rgba(74,222,128,0.8)); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .home-event-row.up-next .home-ev-time::before{ animation:none; }
+  }
+  @media (max-width:700px){
+    .home-event-head,
+    .home-event-row{ grid-template-columns: 64px 1fr 50px 6px 50px; font-size:0.75rem; }
+  }
+
+  .deskai-toggle-wrap{
+    position: fixed;
+    right: 24px; bottom: 24px;
+    z-index: 999;
+    display:flex; flex-direction:column; align-items:center; gap:.55rem;
+  }
+  .deskai-toggle{
+    width: 62px; height: 62px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #FFD98E, var(--gold) 45%, #B9803A);
+    border: none;
+    cursor: pointer;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.4);
+    transition: transform .18s ease;
+    padding:0;
+    animation: deskaiPulseRing 2.8s ease-out infinite;
+  }
+  .deskai-toggle:hover{ transform: scale(1.08); }
+  .deskai-toggle:hover .deskai-spark{ animation: deskaiShimmer .6s ease-in-out; }
+  .deskai-spark{ width:27px; height:27px; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.25)); }
+  .deskai-toggle-label{
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:0.75rem;
+    letter-spacing:0;
+    color: var(--gold);
+    background: var(--panel);
+    border:1px solid var(--line-soft);
+    padding:.28rem .65rem;
+    border-radius:12px;
+    white-space:nowrap;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+  }
+
+  .deskai-panel{
+    position: fixed;
+    right: 24px; bottom: 118px;
+    z-index: 999;
+    width: 370px;
+    max-width: calc(100vw - 32px);
+    height: 540px;
+    max-height: calc(100vh - 140px);
+    background: var(--panel);
+    border: 1px solid rgba(232,177,92,0.25);
+    border-radius: 18px;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(0,0,0,0.2);
+  }
+  .deskai-panel.open{
+    display:flex;
+    animation: deskaiPanelIn .22s cubic-bezier(.2,.9,.3,1.2);
+  }
+
+  .deskai-header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 1rem 1.15rem;
+    border-bottom: 1px solid rgba(232,177,92,0.18);
+    background: linear-gradient(135deg, rgba(232,177,92,0.14), rgba(232,177,92,0.02));
+  }
+  .deskai-header-title{ display:flex; align-items:center; gap:.65rem; }
+  .deskai-header-title .mark{
+    width:32px; height:32px; border-radius:50%;
+    background: linear-gradient(145deg, #FFD98E, var(--gold) 45%, #B9803A);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.4);
+    flex-shrink:0;
+  }
+  .deskai-header-title .mark svg{ width:16px; height:16px; }
+  .deskai-header-title span{ font-weight:700; font-size:0.875rem; letter-spacing:0; }
+  .deskai-header-sub{
+    font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim);
+    display:flex; align-items:center; gap:.35rem; margin-top:.1rem;
+  }
+  .deskai-header-sub .live-dot{
+    width:6px; height:6px; border-radius:50%; background:#4ADE80;
+    box-shadow: 0 0 6px rgba(74,222,128,0.7);
+  }
+  .deskai-close{
+    background:transparent; border:none; color:var(--dim); cursor:pointer; font-size:1.1rem;
+    line-height:1; padding:.3rem; border-radius:6px;
+  }
+  .deskai-close:hover{ color:var(--ink); background:rgba(255,255,255,0.06); }
+
+  .deskai-messages{
+    flex:1;
+    overflow-y:auto;
+    padding: 1.1rem 1.1rem;
+    display:flex; flex-direction:column; gap:.9rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(232,177,92,0.35) transparent;
+  }
+  .deskai-messages::-webkit-scrollbar{ width:5px; }
+  .deskai-messages::-webkit-scrollbar-thumb{ background: rgba(232,177,92,0.3); border-radius:3px; }
+
+  .deskai-row{ display:flex; gap:.55rem; align-items:flex-end; }
+  .deskai-row.user{ flex-direction:row-reverse; }
+  .deskai-avatar{
+    width:24px; height:24px; border-radius:50%;
+    background: linear-gradient(145deg, #FFD98E, var(--gold) 45%, #B9803A);
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .deskai-avatar svg{ width:12px; height:12px; }
+
+  .deskai-msg{
+    max-width: 76%;
+    padding: .68rem .9rem;
+    border-radius: 14px;
+    font-size:0.875rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+  }
+  .deskai-msg.user{
+    background: linear-gradient(135deg, #FFD98E, var(--gold));
+    color: #1A1305;
+    font-weight:500;
+    border-bottom-right-radius:4px;
+  }
+  .deskai-msg.assistant{
+    background: var(--panel-2);
+    border: 1px solid var(--line-soft);
+    color: #E4E7EE;
+    border-bottom-left-radius:4px;
+  }
+  .deskai-msg.err{
+    background: rgba(251,107,91,0.1);
+    border: 1px solid rgba(251,107,91,0.3);
+    color: #FB6B5B;
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:0.875rem;
+    border-bottom-left-radius:4px;
+  }
+
+  .deskai-thinking-row{ display:flex; gap:.55rem; align-items:center; }
+  .deskai-thinking-bubble{
+    background: var(--panel-2);
+    border: 1px solid var(--line-soft);
+    border-radius: 14px;
+    border-bottom-left-radius:4px;
+    padding: .75rem 1rem;
+    display:flex; gap:4px; align-items:center;
+  }
+  .deskai-thinking-bubble span{
+    width:6px; height:6px; border-radius:50%;
+    background: var(--gold);
+    animation: deskaiBounce 1.1s ease-in-out infinite;
+  }
+  .deskai-thinking-bubble span:nth-child(2){ animation-delay:.15s; }
+  .deskai-thinking-bubble span:nth-child(3){ animation-delay:.3s; }
+
+  .deskai-welcome{
+    font-size:0.875rem; color:var(--dim); line-height:1.65; padding: .1rem .1rem 0;
+  }
+  .deskai-quick{
+    display:flex; flex-wrap:wrap; gap:.45rem; padding: 0 1.1rem 1rem;
+  }
+  .deskai-quick button{
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:0.75rem;
+    background: rgba(232,177,92,0.06);
+    border:1px solid rgba(232,177,92,0.25);
+    color:var(--gold);
+    padding:.4rem .75rem;
+    border-radius:20px;
+    cursor:pointer;
+    transition: background .15s, transform .15s;
+  }
+  .deskai-quick button:hover{ background: rgba(232,177,92,0.16); transform: translateY(-1px); }
+
+  .deskai-input-row{
+    display:flex; gap:.55rem; align-items:center;
+    padding: .85rem .9rem;
+    border-top:1px solid var(--line-soft);
+    background: var(--panel-2);
+  }
+  .deskai-input{
+    flex:1;
+    background: var(--panel);
+    border:1px solid var(--line-soft);
+    border-radius:22px;
+    padding:.65rem 1rem;
+    color:var(--ink);
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:0.875rem;
+    outline:none;
+    transition: border-color .15s;
+  }
+  .deskai-input:focus{ border-color:var(--gold); }
+  .deskai-send{
+    background: linear-gradient(145deg, #FFD98E, var(--gold) 60%, #B9803A);
+    border:none;
+    border-radius:50%;
+    width:38px; height:38px;
+    color:#1A1305;
+    font-weight:700;
+    cursor:pointer;
+    flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    transition: transform .15s;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.4);
+  }
+  .deskai-send:hover{ transform: scale(1.08); }
+  .deskai-send svg{ width:16px; height:16px; }
+
+  @media (max-width: 480px){
+    .deskai-panel{ right:16px; left:16px; width:auto; bottom:108px; }
+    .deskai-toggle-wrap{ right:16px; bottom:16px; }
+  }
+  /* ---------------- Hamburger + nav drawer ---------------- */
+  .nav-left{ display:flex; align-items:center; gap:.9rem; }
+  .hamburger-btn{
+    background:transparent; border:1px solid var(--line-soft); border-radius:5px;
+    width:34px; height:34px; cursor:pointer; flex-shrink:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  }
+  .hamburger-btn span{ width:16px; height:2px; background:var(--dim); border-radius:1px; transition: background .15s; }
+  .hamburger-btn:hover{ border-color:var(--gold); }
+  .hamburger-btn:hover span{ background:var(--gold); }
+
+  .nav-drawer-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,0.55);
+    z-index:1000; display:none;
+  }
+  .nav-drawer-overlay.open{ display:block; }
+  .nav-drawer{
+    position:fixed; top:0; left:0; bottom:0;
+    width:280px; max-width:82vw;
+    background:var(--panel); border-right:1px solid var(--line-soft);
+    z-index:1001;
+    transform: translateX(-100%);
+    transition: transform .25s ease;
+    display:flex; flex-direction:column;
+  }
+  .nav-drawer.open{ transform: translateX(0); }
+  .nav-drawer-header{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:1.2rem 1.3rem; border-bottom:1px solid var(--line-soft);
+  }
+  .drawer-close{ background:transparent; border:none; color:var(--dim); font-size:1.2rem; cursor:pointer; line-height:1; }
+  .drawer-close:hover{ color:var(--ink); }
+  .nav-drawer-links{ display:flex; flex-direction:column; padding:.6rem 0; }
+  .nav-drawer-links a{
+    padding:.85rem 1.3rem;
+    font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; letter-spacing:0;
+    color:var(--dim); text-decoration:none;
+    border-left:2px solid transparent;
+  }
+  .nav-drawer-links a:hover{ color:var(--ink); background:var(--panel-2); }
+  .nav-drawer-links a.active{ color:var(--gold); border-left-color:var(--gold); background:var(--panel-2); }
+  .nav-drawer-note{
+    margin-top:auto;
+    padding:1rem 1.3rem;
+    font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim);
+    border-top:1px solid var(--line-soft);
+  }
+
+
+  /* ---------------- Auth: login/signup + profile ---------------- */
+  .auth-slot{ display:flex; align-items:center; gap:.6rem; margin-left:1.4rem; }
+  .auth-btn{
+    font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; font-weight:600;
+    padding:.32rem .65rem; border-radius:4px; cursor:pointer;
+    border:1px solid var(--line-soft); background:transparent; color:var(--dim);
+  }
+  .auth-btn:hover{ border-color:var(--gold); color:var(--gold); }
+  .auth-btn.primary{
+    background: linear-gradient(145deg, #FFD98E, var(--gold) 60%, #B9803A);
+    border:none; color:#1A1305;
+  }
+  .auth-btn.primary:hover{ opacity:.92; }
+
+  .auth-avatar-btn{
+    width:34px; height:34px; border-radius:50%; overflow:hidden;
+    border:1px solid var(--line-soft); cursor:pointer; background:var(--panel-2);
+    display:flex; align-items:center; justify-content:center; padding:0;
+  }
+  .auth-avatar-btn img{ width:100%; height:100%; object-fit:cover; }
+  .auth-avatar-btn .initial{ font-family:Arial,Helvetica,sans-serif; font-weight:700; color:var(--gold); font-size:0.875rem; }
+
+  .auth-modal-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:1100; display:none;
+    align-items:center; justify-content:center;
+  }
+  .auth-modal-overlay.open{ display:flex; }
+  .auth-modal{
+    width:340px; max-width:90vw;
+    background:var(--panel); border:1px solid var(--line-soft); border-radius:12px;
+    padding:1.8rem; position:relative;
+  }
+  .auth-modal-close{
+    position:absolute; top:.9rem; right:.9rem;
+    background:transparent; border:none; color:var(--dim); font-size:1.1rem; cursor:pointer;
+  }
+  .auth-modal-close:hover{ color:var(--ink); }
+  .auth-modal h2{ font-size:1.1rem; font-weight:700; margin-bottom:.4rem; }
+  .auth-modal p{ font-size:0.875rem; color:var(--dim); margin-bottom:1.4rem; line-height:1.5; }
+  .auth-provider-btn{
+    width:100%; display:flex; align-items:center; justify-content:center; gap:.6rem;
+    padding:.75rem; border-radius:6px; border:1px solid var(--line-soft);
+    background:var(--panel-2); color:var(--ink);
+    font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; font-weight:500;
+    cursor:pointer; margin-bottom:.7rem;
+  }
+  .auth-provider-btn:hover{ border-color:var(--gold); }
+  .auth-provider-btn svg{ width:18px; height:18px; flex-shrink:0; }
+  .auth-modal-note{
+    font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim);
+    margin-top:1rem; line-height:1.6; text-align:center;
+  }
+
+  .profile-dropdown{
+    position:fixed; top:64px; right:6vw; z-index:1090;
+    width:300px; background:var(--panel); border:1px solid var(--line-soft);
+    border-radius:10px; box-shadow:0 12px 32px rgba(0,0,0,0.5);
+    display:none; overflow:hidden;
+  }
+  .profile-dropdown.open{ display:block; }
+  .profile-header{
+    display:flex; align-items:center; gap:.8rem;
+    padding:1.1rem; border-bottom:1px solid var(--line-soft); background:var(--panel-2);
+  }
+  .profile-header img{ width:44px; height:44px; border-radius:50%; object-fit:cover; }
+  .profile-header .initial{
+    width:44px; height:44px; border-radius:50%; background:var(--panel);
+    display:flex; align-items:center; justify-content:center;
+    font-family:Arial,Helvetica,sans-serif; font-weight:700; color:var(--gold); font-size:1.1rem;
+  }
+  .profile-header-name{ font-weight:600; font-size:0.875rem; }
+  .profile-header-email{ font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim); margin-top:.15rem; }
+
+  .profile-fields{ padding:.9rem 1.1rem; display:flex; flex-direction:column; gap:.6rem; }
+  .profile-field{ display:flex; justify-content:space-between; gap:.6rem; }
+  .profile-field-label{
+    font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; letter-spacing:0;
+    text-transform:none; color:var(--dim); flex-shrink:0;
+  }
+  .profile-field-value{ font-size:0.875rem; color:var(--ink); text-align:right; word-break:break-word; }
+  .profile-field-value.mono{ font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; }
+  .profile-field-clickable{ cursor:pointer; }
+  .profile-field-clickable:hover .profile-field-label{ color:var(--gold); }
+  .watchlist-chips{ display:flex; flex-wrap:wrap; gap:.4rem; padding:.2rem 0 .3rem; }
+  .watchlist-chip{
+    display:inline-flex; align-items:center; gap:.35rem;
+    background:var(--panel-2); border:1px solid var(--line-soft); border-radius:5px;
+    padding:.3rem .5rem; font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--ink);
+  }
+  .watchlist-chip-remove{
+    background:transparent; border:none; color:var(--dim); cursor:pointer; font-size:0.875rem; padding:0; line-height:1;
+  }
+  .watchlist-chip-remove:hover{ color:#FB6B5B; }
+  .watchlist-empty{
+    font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim);
+    padding:.4rem 0; line-height:1.5;
+  }
+
+  .profile-actions{ padding:.7rem 1.1rem 1.1rem; border-top:1px solid var(--line-soft); }
+  .profile-signout{
+    width:100%; padding:.6rem; border-radius:6px; border:1px solid rgba(251,107,91,0.35);
+    background:rgba(251,107,91,0.08); color:#FB6B5B;
+    font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; font-weight:600; cursor:pointer;
+  }
+  .profile-signout:hover{ background:rgba(251,107,91,0.15); }
+
+  @media (max-width: 600px){
+    .auth-slot .auth-btn-label{ display:none; }
+    .profile-dropdown{ right:4vw; left:4vw; width:auto; }
+  }
+
+</style>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/timezone.js"></script>
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5547231211085295"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+
+<nav>
+  <div class="nav-left">
+    <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+    <a class="wordmark-wrap" href="index.html" aria-label="DeskTerminal home">
+      <span class="wordmark-bar"></span>
+      <span class="wordmark">Desk<span>Terminal</span></span>
+    </a>
+  </div>
+  <div class="navlinks">
+    <a href="index.html" class="active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Home</a>
+    <a href="market.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 3 3 5-5"/></svg>Market</a>
+    <a href="calendar.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Economic Calendar</a>
+    <a href="news.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h13a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg>News</a>
+    <a href="forex-tools.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h2M8 15h2M12 15h2M16 15h2"/></svg>Forex Tools</a>
+  <a href="brokers/index.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M4 21V9l8-6 8 6v12M9 21v-6h6v6"/></svg>Brokers</a>
+  </div>
+  <div class="nav-right">
+    <span class="nav-clock mono" id="navClock"></span>
+    <div class="auth-slot" id="authSlot">
+    <button class="auth-btn" id="loginBtn">Sign in</button>
+    <button class="auth-btn primary" id="signupBtn">Sign up</button>
+</div>
+  </div>
+</nav>
+
+<div class="mobile-subnav" id="mobileSubnav">
+  <a href="index.html" class="active">Home</a>
+  <a href="market.html">Market</a>
+  <a href="news.html">News</a>
+  <a href="calendar.html">Calendar</a>
+  <a href="forex-tools.html">Forex Tools</a>
+  <a href="brokers/index.html">Brokers</a>
+</div>
+
+<div class="nav-drawer-overlay" id="navOverlay"></div>
+<div class="nav-drawer" id="navDrawer">
+  <div class="nav-drawer-header">
+    <a class="wordmark" href="index.html" aria-label="DeskTerminal home">Desk<span>Terminal</span></a>
+    <button class="drawer-close" id="drawerClose">✕</button>
+  </div>
+  <div class="nav-drawer-links">
+    <a href="index.html" class="active">Home</a>
+    <a href="market.html">Market</a>
+    <a href="instruments.html">Instruments</a>
+    <a href="forex-tools.html">Forex Tools</a>
+    <a href="journal.html">Trading Journal</a>
+    <a href="news.html">News</a>
+    <a href="calendar.html">Economic Calendar</a>
+    <a href="opinion/index.html">Opinion</a>
+    <a href="academy/index.html">Academy</a>
+    <a href="brokers/index.html">Brokers</a>
+  </div>
+  <div class="nav-drawer-note">DESKTERMINAL · FULL SITE MENU</div>
+</div>
+
+<div class="scanner-section">
+  <div class="scanner-head">
+    <div class="scanner-title">Market Scanner <span class="scanner-sub" id="scannerSub">Majors · last 6 hr</span></div>
+    <button class="strength-btn" id="strengthToggle" type="button" aria-expanded="false" aria-controls="strengthBody">
+      <span class="strength-btn-dot" aria-hidden="true"></span>
+      <span class="strength-btn-label">Currency Strength</span>
+      <span class="strength-btn-sub" id="strengthTitle">Last 6 hr</span>
+      <span class="strength-arrow" id="strengthArrow" aria-hidden="true">▾</span>
+    </button>
+  </div>
+  <div class="scanner-table-wrap">
+    <table class="scanner-table" id="scannerTable">
+      <tbody>
+        <tr><td class="home-card-loading scanner-loading">Loading market scanner…</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="strength-body" id="strengthBody"></div>
+</div>
+
+<div class="home-dashboard">
+  <div class="home-date mono" id="homeDate"></div>
+
+  <div class="home-grid">
+    <div class="home-card">
+      <div class="home-card-title">Today's Events <a href="calendar.html">More →</a></div>
+      <div class="section-rule" aria-hidden="true"></div>
+      <div id="homeCalendarPreview" class="home-card-loading">Loading today's events…</div>
+    </div>
+    <div class="home-card">
+      <div class="home-card-title">Latest News <a href="news.html">More →</a></div>
+      <div class="section-rule" aria-hidden="true"></div>
+      <div id="homeNewsPreview" class="home-card-loading">Loading latest headlines…</div>
+    </div>
+  </div>
+
+  <div class="sessions-widget" id="sessionsWidget">
+    <div class="sessions-head">
+      <div class="sessions-title">Sessions</div>
+      <div class="sessions-live" id="sessionsStatus" role="status" aria-live="polite"><span class="sessions-live-dot"></span><span id="sessionsStatusText">Market open</span></div>
+    </div>
+    <div class="section-rule" aria-hidden="true"></div>
+    <div class="sessions-bar-wrap">
+      <div class="sessions-bar" id="sessionsBar">
+        <div class="sessions-now-line" id="sessionsNowLine"></div>
+      </div>
+    </div>
+    <div class="sessions-hours mono" id="sessionsHours"></div>
+    <div class="sessions-summary">
+      <span id="sessionsSummary">—</span>
+      <span class="sessions-tz">UTC · DST-aware</span>
+    </div>
+  </div>
+</div>
+
+<section class="seo-content" style="max-width:900px; margin:2rem auto; padding:0 1.2rem;">
+  <h1>DeskTerminal — Live Forex, Gold, Crypto, and Indices</h1>
+  <p>A real-time trading dashboard covering forex, gold and silver, crypto, and major stock indices — live prices, today's economic events, breaking market news, and a Market Scanner showing real currency strength, all in one place, free.</p>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <h3>What is DeskTerminal?</h3>
+  <p>A free, real-time markets platform covering forex, gold and silver, crypto, and major stock indices — combining live prices, an economic calendar, breaking financial news, and a set of practical trading tools in one place, without requiring an account to use most of it.</p>
+
+  <h3>What are the trading sessions shown on the homepage?</h3>
+  <p>The four major forex trading sessions — Sydney, Tokyo, London, and New York — shown against the current time, so you can see which markets are genuinely open right now and where session overlaps create the highest typical liquidity.</p>
+
+  <h3>What is the Market Scanner?</h3>
+  <p>A real currency strength ranking, computed from price snapshots we collect ourselves across the major pairs — showing at a glance which currencies are genuinely strengthening or weakening against the basket right now, not a static or estimated figure.</p>
+
+  <h3>Do I need to create an account to use DeskTerminal?</h3>
+  <p>No — live prices, the calendar, news, and every calculator tool work without signing in. An account is only needed for optional features like saving a personal watchlist or submitting a news story.</p>
+
+  <h3>Is DeskTerminal free to use?</h3>
+  <p>Yes, completely free — no subscription, no paywall on the core tools and data.</p>
+
+  <h3>How is DeskTerminal different from Forex Factory or Investing.com?</h3>
+  <p>DeskTerminal is newer and smaller, but built with AI woven directly into the experience — automatic news impact classification, an AI assistant explaining market moves, and AI-generated analysis on every instrument page — alongside the same core tools traders expect from an established platform.</p>
+
+  <h3>What is DeskAi?</h3>
+  <p>DeskTerminal's built-in AI assistant, available across the site to explain price moves, market context, and specific tools in plain language — genuinely useful as a starting point for understanding what's happening, though never a substitute for your own research or financial advice.</p>
+</section>
+
+
+<footer>
+  Prices for information only — not financial advice.<br>
+  <a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="legal/privacy-policy.html">Privacy</a> · <a href="legal/terms.html">Terms</a>
+</footer>
+
+<script>
+function updateNavClock(){
+  const el = document.getElementById('navClock');
+  if(!el) return;
+  el.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+}
+updateNavClock();
+setInterval(updateNavClock, 1000);
+
+/* ---------------- Market Scanner (real data, box-grid layout) ---------------- */
+// Escapes HTML special characters before inserting external text (news
+// headlines, economic event names) into the page.
+function escapeHtml(str){
+  if(str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function fmtScannerPrice(n){
+  return Number(n).toLocaleString(undefined, { minimumFractionDigits: n < 10 ? 5 : 2, maximumFractionDigits: n < 10 ? 5 : 2 });
+}
+
+// FX week: opens Sunday 17:00 New York, closes Friday 17:00 New York.
+// Those instants are resolved through the NY timezone so the UTC clock time
+// moves correctly when US daylight saving changes.
+const FX_DAY_MS = 86400000;
+const FX_NY = 'America/New_York';
+const FX_FMT_CACHE = {};
+
+function fxParts(date, tz){
+  let fmt = FX_FMT_CACHE[tz];
+  if(!fmt){
+    fmt = FX_FMT_CACHE[tz] = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz, hourCycle: 'h23',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    });
+  }
+  const out = {};
+  fmt.formatToParts(date).forEach(p => { if(p.type !== 'literal') out[p.type] = p.value; });
+  return { year:+out.year, month:+out.month, day:+out.day, hour:+out.hour % 24, minute:+out.minute, second:+out.second };
+}
+
+function fxOffsetMs(date, tz){
+  const p = fxParts(date, tz);
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(date.getTime() / 1000) * 1000;
+}
+
+// Local wall-clock time in `tz` -> real instant (DST-safe, 3 passes).
+function fxZonedInstant(y, m, d, h, min, tz){
+  const target = Date.UTC(y, m - 1, d, h, min, 0);
+  let guess = target;
+  for(let i = 0; i < 3; i++){
+    const next = target - fxOffsetMs(new Date(guess), tz);
+    if(next === guess) break;
+    guess = next;
+  }
+  return new Date(guess);
+}
+
+function fxNyAt(dayIndex, hour){
+  const t = new Date(dayIndex * FX_DAY_MS);
+  return fxZonedInstant(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), hour, 0, FX_NY);
+}
+
+function forexMarketState(now){
+  const p = fxParts(now, FX_NY);
+  const localDayStart = Date.UTC(p.year, p.month - 1, p.day);
+  const dayIndex = Math.round(localDayStart / FX_DAY_MS);
+  const sundayIndex = dayIndex - (((dayIndex + 4) % 7 + 7) % 7); // 0 = Sunday
+  const sundayOpen = fxNyAt(sundayIndex, 17);
+  const fridayClose = fxNyAt(sundayIndex + 5, 17);
+  const nowMs = now.getTime();
+  if(nowMs < sundayOpen.getTime()){
+    return { open: false, nextOpen: sundayOpen, nextClose: fridayClose };
+  }
+  if(nowMs >= fridayClose.getTime()){
+    return { open: false, nextOpen: fxNyAt(sundayIndex + 7, 17), nextClose: fridayClose };
+  }
+  return { open: true, nextOpen: null, nextClose: fridayClose };
+}
+
+// While the FX week is shut, the scanner renders neutral instead of red/green.
+function isMarketClosed(){
+  return !forexMarketState(new Date()).open;
+}
+
+function buildCandlesSVG(candles){
+  // Real OHLC candles from scanner-data.js: hollow = bullish, filled =
+  // bearish, wicks from each candle's true high/low — standard candle
+  // convention, on a faint grid like a terminal chart.
+  if(!Array.isArray(candles) || !candles.length) return '';
+  const W = 128, H = 46, PAD = 4;
+  const closed = isMarketClosed();
+  let max = Math.max(...candles.map(c => c.h));
+  let min = Math.min(...candles.map(c => c.l));
+  if(max === min){ max += 1; min -= 1; } // flat window — centre the line
+  const span = max - min;
+  const y = v => PAD + (1 - (v - min) / span) * (H - PAD * 2);
+  const slot = W / candles.length;
+  const bodyW = Math.max(2.5, Math.min(4.5, slot * 0.42));
+  const grid = [0.25, 0.5, 0.75].map(f =>
+    `<line x1="0" y1="${(H * f).toFixed(2)}" x2="${W}" y2="${(H * f).toFixed(2)}" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>`
+  ).join('');
+  const parts = candles.map((c, i) => {
+    const cx = (slot * i + slot / 2).toFixed(2);
+    const bull = c.c >= c.o;
+    const color = closed ? '#B8BDC7' : (bull ? '#4ADE80' : '#FB6B5B');
+    const top = y(Math.max(c.o, c.c));
+    const height = Math.max(1.2, y(Math.min(c.o, c.c)) - top);
+    return `<line x1="${cx}" y1="${y(c.h).toFixed(2)}" x2="${cx}" y2="${y(c.l).toFixed(2)}" stroke="${color}" stroke-width="1"/>` +
+      `<rect x="${(cx - bodyW / 2).toFixed(2)}" y="${top.toFixed(2)}" width="${bodyW.toFixed(2)}" height="${height.toFixed(2)}" fill="${bull ? 'none' : color}" stroke="${color}" stroke-width="1"/>`;
+  }).join('');
+  return `<svg class="scanner-candle-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${grid}${parts}</svg>`;
+}
+
+async function loadScanner(){
+  const tableEl = document.getElementById('scannerTable');
+  const strengthBodyEl = document.getElementById('strengthBody');
+  try{
+    const res = await fetch('/api/scanner-data');
+    const data = await res.json();
+    if(data.error || !data.pairs){
+      tableEl.innerHTML = `<tbody><tr><td class="home-card-loading scanner-loading">${escapeHtml(data.error || "Market scanner isn't available right now.")}</td></tr></tbody>`;
+      if(strengthBodyEl && !strengthBodyEl.innerHTML) strengthBodyEl.innerHTML = '<div class="strength-empty">Currency strength isn\'t available right now.</div>';
+      return;
+    }
+
+    // Real mapping to each pair's actual instrument page, not a generic
+    // link — matches the real folder names that genuinely exist.
+    const SCANNER_LINKS = {
+      XAU: 'commodities/gold/',
+      EUR: 'forex/eur-usd/',
+      GBP: 'forex/gbp-usd/',
+      JPY: 'forex/usd-jpy/',
+      CHF: 'forex/usd-chf/',
+      CAD: 'forex/usd-cad/',
+      AUD: 'forex/aud-usd/',
+      NZD: 'market.html', // no dedicated NZD/USD instrument page yet — falls back honestly
+    };
+
+    const pairs = data.pairs;
+    const wl = data.window === '6h' ? '6 hr' : '48 hr';
+    const hrefFor = p => SCANNER_LINKS[p.code] || 'market.html';
+    const subEl = document.getElementById('scannerSub');
+    if(subEl) subEl.textContent = 'Majors · last ' + wl;
+    const titleEl = document.getElementById('strengthTitle');
+    if(titleEl) titleEl.textContent = 'Last ' + wl;
+    const row = (label, cells) => `<tr><th class="scanner-rowlabel">${label}</th>${cells}</tr>`;
+
+    tableEl.innerHTML = `
+      <thead>
+        <tr>
+          <th class="scanner-rowlabel"></th>
+          ${pairs.map(p => `<th><a class="scanner-pair-link" href="${SCANNER_LINKS[p.code] || 'market.html'}"><span class="scanner-pair-pill">${escapeHtml(p.label)}</span><span class="scanner-pair-caret ${p.pctChange >= 0 ? 'up' : 'down'}${isMarketClosed() ? ' closed' : ''}" aria-hidden="true"></span></a></th>`).join('')}
+        </tr>
+      </thead>
+      <tbody>
+        ${row('Bid', pairs.map(p => `<td class="mono"><a class="scanner-cell-link" href="${hrefFor(p)}">${fmtScannerPrice(p.price)}</a></td>`).join(''))}
+        ${row('Chart: Last ' + wl, pairs.map(p => `<td><a class="scanner-cell-link" href="${hrefFor(p)}" aria-label="${escapeHtml(p.label)} chart">${buildCandlesSVG(p.candles)}</a></td>`).join(''))}
+        ${row('Pip Chg: ' + wl, pairs.map(p => `<td class="mono ${p.pipChange >= 0 ? 'up' : 'down'}"><a class="scanner-cell-link" href="${hrefFor(p)}">${p.pipChange >= 0 ? '+' : ''}${p.pipChange.toFixed(1)}</a></td>`).join(''))}
+        ${row('% Chg: ' + wl, pairs.map(p => `<td class="mono ${p.pctChange >= 0 ? 'up' : 'down'}"><a class="scanner-cell-link" href="${hrefFor(p)}">${p.pctChange >= 0 ? '+' : ''}${p.pctChange.toFixed(2)}%</a></td>`).join(''))}
+      </tbody>`;
+
+    if(data.strength && strengthBodyEl){
+      const maxAbs = Math.max(...data.strength.map(s => Math.abs(s.score)), 0.01);
+      strengthBodyEl.innerHTML = `
+        <div class="strength-row strength-head">
+          <span>Code</span><span>Currency</span><span>Strength vs basket</span><span>Score</span><span>${wl} %</span>
+        </div>` +
+        data.strength.map(s => {
+          const pct = Math.min(Math.abs(s.score) / maxAbs * 100, 100);
+          const isUp = s.score >= 0;
+          const pctUp = s.pct >= 0;
+          return `
+            <div class="strength-row">
+              <span class="strength-code">${escapeHtml(s.code)}</span>
+              <span class="strength-name">${escapeHtml(s.name || '')}</span>
+              <div class="strength-track"><div class="strength-fill ${isUp ? 'up' : 'down'}" style="width:${pct}%;"></div></div>
+              <span class="strength-score ${isUp ? 'up' : 'down'}">${isUp ? '+' : ''}${s.score.toFixed(2)}</span>
+              <span class="strength-pct ${pctUp ? 'up' : 'down'}">${pctUp ? '+' : ''}${s.pct.toFixed(2)}%</span>
+            </div>`;
+        }).join('');
+    }
+    if(strengthBodyEl && !strengthBodyEl.innerHTML) strengthBodyEl.innerHTML = '<div class="strength-empty">Currency strength isn\'t available right now.</div>';
+  } catch(err){
+    tableEl.innerHTML = '<tbody><tr><td class="home-card-loading scanner-loading">Could not load market scanner right now.</td></tr></tbody>';
+    if(strengthBodyEl && !strengthBodyEl.innerHTML) strengthBodyEl.innerHTML = '<div class="strength-empty">Currency strength isn\'t available right now.</div>';
+  }
+}
+loadScanner();
+setInterval(loadScanner, 5 * 60 * 1000); // 5 min — matches the function's own cache window
+
+let strengthOpen = false;
+const strengthToggleEl = document.getElementById('strengthToggle');
+strengthToggleEl?.addEventListener('click', () => {
+  strengthOpen = !strengthOpen;
+  strengthToggleEl.setAttribute('aria-expanded', strengthOpen ? 'true' : 'false');
+  document.getElementById('strengthBody').classList.toggle('open', strengthOpen);
+});
+
+/* ---------------- Home dashboard: date header ---------------- */
+function updateHomeDate(){
+  const el = document.getElementById('homeDate');
+  if(!el) return;
+  el.textContent = 'Today — ' + new Date().toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', year:'numeric' });
+}
+updateHomeDate();
+
+/* ---------------- Home dashboard: Sessions widget ---------------- */
+// Standard cash-session hours in each centre's own local time. Storing local
+// hours (not fixed UTC hours) keeps the timeline correct when a city changes
+// clocks — e.g. London is 08:00-17:00 local in both GMT and BST.
+const SESSIONS = [
+  { name: 'Sydney',   short: 'SYD', localStart: 7, localEnd: 16, tz: 'Australia/Sydney' },
+  { name: 'Tokyo',    short: 'TOK', localStart: 9, localEnd: 18, tz: 'Asia/Tokyo' },
+  { name: 'London',   short: 'LDN', localStart: 8, localEnd: 17, tz: 'Europe/London' },
+  { name: 'New York', short: 'NY',  localStart: 8, localEnd: 17, tz: 'America/New_York' },
+];
+
+// All instants where this session is live that overlap the current UTC day.
+function fxSessionState(session, dayStartMs, nowMs){
+  const dayEnd = dayStartMs + FX_DAY_MS;
+  const mid = fxParts(new Date(dayStartMs + FX_DAY_MS / 2), session.tz);
+  const segments = [];
+  let open = false;
+  for(let delta = -1; delta <= 1; delta++){
+    const ld = new Date(Date.UTC(mid.year, mid.month - 1, mid.day + delta));
+    const y = ld.getUTCFullYear(), m = ld.getUTCMonth() + 1, d = ld.getUTCDate();
+    const start = fxZonedInstant(y, m, d, session.localStart, 0, session.tz).getTime();
+    const end = fxZonedInstant(y, m, d + (session.localEnd > session.localStart ? 0 : 1), session.localEnd, 0, session.tz).getTime();
+    if(nowMs >= start && nowMs < end) open = true;
+    const cs = Math.max(start, dayStartMs);
+    const ce = Math.min(end, dayEnd);
+    if(ce > cs) segments.push({ start: cs, end: ce });
+  }
+  return { segments, open };
+}
+
+function fxUTCStamp(d){
+  const wd = d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
+  const hm = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' });
+  return `${wd} ${hm} UTC`;
+}
+
+function fxDuration(mins){
+  const d = Math.floor(mins / 1440);
+  const h = Math.floor((mins % 1440) / 60);
+  const m = mins % 60;
+  if(d > 0) return `${d}d ${h}h`;
+  if(h > 0) return `${h}h ${String(m).padStart(2, '0')}m`;
+  return `${m}m`;
+}
+
+function renderSessions(){
+  const bar = document.getElementById('sessionsBar');
+  const hoursEl = document.getElementById('sessionsHours');
+  const summaryEl = document.getElementById('sessionsSummary');
+  const statusEl = document.getElementById('sessionsStatus');
+  const statusTextEl = document.getElementById('sessionsStatusText');
+  const widget = document.getElementById('sessionsWidget');
+  if(!bar) return;
+
+  const now = new Date();
+  const nowMs = now.getTime();
+  const dayStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const nowPct = ((nowMs - dayStart) / FX_DAY_MS) * 100;
+  const market = forexMarketState(now);
+
+  let openCount = 0;
+  let blocksHtml = '';
+  SESSIONS.forEach((s, i) => {
+    const state = fxSessionState(s, dayStart, nowMs);
+    const isOpen = market.open && state.open;
+    if(isOpen) openCount++;
+
+    const localTime = now.toLocaleTimeString('en-US', { timeZone: s.tz, hour: 'numeric', minute: '2-digit' });
+    const hh = n => String(n).padStart(2, '0') + ':00';
+    const labelHtml = `<span class="session-name"><span class="sn-full">${s.name}</span><span class="sn-short">${s.short}</span></span><span class="session-local mono">${hh(s.localStart)}–${hh(s.localEnd)} local</span>`;
+    const blockTitle = `${s.name} session · ${localTime} in ${s.tz.split('/').pop().replace(/_/g, ' ')}`;
+
+    // Label the widest visible piece so a wrap-around session still reads
+    // clearly without duplicating its name in both halves.
+    let widest = null;
+    state.segments.forEach(seg => {
+      if(!widest || (seg.end - seg.start) > (widest.end - widest.start)) widest = seg;
+    });
+
+    state.segments.forEach(seg => {
+      const leftPct = ((seg.start - dayStart) / FX_DAY_MS) * 100;
+      const widthPct = ((seg.end - seg.start) / FX_DAY_MS) * 100;
+      const isWidest = widest && seg.start === widest.start && seg.end === widest.end;
+      blocksHtml += `<div class="session-block ${isOpen ? 'open' : 'closed'}" title="${blockTitle}" style="top:${5 + i * 42}px; left:${leftPct}%; width:${widthPct}%;">${isWidest ? labelHtml : ''}</div>`;
+    });
+  });
+
+  bar.innerHTML = blocksHtml + `<div class="sessions-now-line" id="sessionsNowLine" style="left:${nowPct}%;"></div>`;
+  const wrap = bar.parentElement;
+  if(wrap){
+    let tag = wrap.querySelector('.sessions-now-tag');
+    if(!tag){
+      tag = document.createElement('div');
+      tag.className = 'sessions-now-tag';
+      tag.textContent = 'NOW';
+      wrap.appendChild(tag);
+    }
+    tag.style.left = nowPct + '%';
+    tag.classList.toggle('closed', !market.open);
+  }
+
+  if(hoursEl){
+    hoursEl.innerHTML = [0, 6, 12, 18, 24]
+      .map(h => `<span style="left:${(h / 24) * 100}%">${String(h).padStart(2, '0')}:00</span>`)
+      .join('');
+  }
+
+  if(statusTextEl) statusTextEl.textContent = market.open ? 'Market open' : 'Market closed';
+  if(statusEl) statusEl.classList.toggle('closed', !market.open);
+  if(widget) widget.classList.toggle('is-closed', !market.open);
+
+  if(summaryEl){
+    if(market.open){
+      summaryEl.textContent = `${openCount} of ${SESSIONS.length} sessions open · FX closes ${fxUTCStamp(market.nextClose)}`;
+    } else {
+      const mins = Math.max(0, Math.ceil((market.nextOpen.getTime() - nowMs) / 60000));
+      summaryEl.textContent = `Reopens ${fxUTCStamp(market.nextOpen)} · in ${fxDuration(mins)}`;
+    }
+  }
+}
+renderSessions();
+setInterval(renderSessions, 60 * 1000); // keeps the now-line, badge and countdown honest
+
+/* ---------------- Home dashboard: mini Today's Events preview ---------------- */
+let homeCalData = null;   // cached econ-calendar payload
+let homeCalFetchedAt = 0;
+
+function renderHomeCalendar(){
+  const el = document.getElementById('homeCalendarPreview');
+  if(!el || !homeCalData) return;
+  if(!homeCalData.events){ el.textContent = 'Economic calendar isn\'t available right now.'; return; }
+
+  const now = Date.now();
+  const dayKey = d => window.DTTime ? DTTime.dateKey(d) : d.toDateString();
+  const todayStr = dayKey(new Date());
+  const todayEvents = homeCalData.events
+    .filter(e => e.date && e.event && dayKey(new Date(e.date)) === todayStr)
+    .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+  if(!todayEvents.length){
+    el.innerHTML = '<div class="home-card-loading">No events scheduled for today.</div>';
+    return;
+  }
+
+  const passed = todayEvents.filter(e => new Date(e.date).getTime() <= now);
+  const upcoming = todayEvents.filter(e => new Date(e.date).getTime() > now);
+  const rows = [];
+  if(!upcoming.length){
+    // Day's schedule is done — hold the last five events until midnight
+    passed.slice(-5).forEach(e => rows.push({ e, kind: 'passed' }));
+  } else {
+    if(passed.length) rows.push({ e: passed[passed.length - 1], kind: 'passed' });
+    rows.push({ e: upcoming[0], kind: 'next' });
+    upcoming.slice(1, 6).forEach(e => rows.push({ e, kind: 'later' }));
+  }
+
+  function homeActualClass(e){
+    const nameLower = (e.event || '').toLowerCase();
+    const isLowerBetter = nameLower.includes('unemployment') || nameLower.includes('jobless claims') || nameLower.includes('claimant count') || nameLower.includes('unemployed');
+    const actualNum = parseFloat(e.actual);
+    const forecastNum = parseFloat(e.forecast);
+    if(e.actual && e.forecast && !isNaN(actualNum) && !isNaN(forecastNum)){
+      if(actualNum > forecastNum) return isLowerBetter ? 'actual-down' : 'actual-up';
+      if(actualNum < forecastNum) return isLowerBetter ? 'actual-up' : 'actual-down';
+    }
+    return '';
+  }
+
+  el.innerHTML = `
+    <div class="home-event-head">
+      <span>Time</span><span>Event</span><span>Actual</span><span></span><span>Forecast</span>
+    </div>
+    ${rows.map(({ e, kind }) => {
+      const time = new Date(e.date).toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
+      const rowClass = kind === 'next' ? 'home-event-row up-next' : 'home-event-row';
+      const actClass = homeActualClass(e);
+      return `<div class="${rowClass}">
+        <span class="home-ev-time">${time}</span>
+        <span class="home-ev-name" title="${escapeHtml(e.event)}">${escapeHtml(e.event)}</span>
+        <span class="home-ev-val ${actClass}">${escapeHtml(e.actual) || '—'}</span>
+        <span class="home-ev-gap"></span>
+        <span class="home-ev-val">${escapeHtml(e.forecast) || '—'}</span>
+      </div>`;
+    }).join('')}
+  `;
+}
+
+async function loadHomeCalendarPreview(){
+  const el = document.getElementById('homeCalendarPreview');
+  if(!el) return;
+  try{
+    const stale = Date.now() - homeCalFetchedAt > 5 * 60 * 1000;
+    if(!homeCalData || stale){
+      const res = await fetch('/api/econ-calendar');
+      homeCalData = await res.json();
+      homeCalFetchedAt = Date.now();
+    }
+    renderHomeCalendar();
+  } catch(err){
+    if(homeCalData) renderHomeCalendar();
+    else el.textContent = 'Could not load today\'s events right now.';
+  }
+}
+loadHomeCalendarPreview();
+setInterval(loadHomeCalendarPreview, 60 * 1000); // roll rows forward, drop the list at midnight
+window.addEventListener('dt:timezonechange', () => { updateHomeDate(); loadHomeCalendarPreview(); });
+
+/* ---------------- Home dashboard: mini Latest News preview ---------------- */
+// "9 min ago" style label from an ISO string, unix seconds or unix ms.
+function newsTimeAgo(value){
+  if(value === undefined || value === null || value === '') return '';
+  let t = typeof value === 'number' || /^\d+$/.test(String(value))
+    ? Number(value) : Date.parse(value);
+  if(!isFinite(t)) return '';
+  if(t < 1e12) t *= 1000; // seconds -> ms
+  const mins = Math.max(0, Math.round((Date.now() - t) / 60000));
+  if(mins < 1) return 'just now';
+  if(mins < 60) return mins + ' min ago';
+  const hrs = Math.floor(mins / 60);
+  if(hrs < 24) return hrs + ' hr' + (hrs === 1 ? '' : 's') + ' ago';
+  const days = Math.floor(hrs / 24);
+  return days + ' day' + (days === 1 ? '' : 's') + ' ago';
+}
+
+async function loadHomeNewsPreview(){
+  const el = document.getElementById('homeNewsPreview');
+  if(!el) return;
+  try{
+    const res = await fetch('/api/news-feed');
+    const data = await res.json();
+    if(!data.items || !data.items.length){ el.textContent = 'News feed isn\'t available right now.'; return; }
+    el.classList.remove('home-card-loading');
+    el.innerHTML = data.items.slice(0, 5).map(item => {
+      const title = escapeHtml(item.title || '');
+      const source = escapeHtml(item.source || '');
+      const rawLink = item.link || item.url || 'news.html';
+      const link = /^https?:\/\//i.test(rawLink) || rawLink === 'news.html' ? rawLink : 'news.html';
+      const ago = newsTimeAgo(item.publishedAt || item.pubDate || item.published || item.date || item.time || item.timestamp);
+      const ext = link === 'news.html' ? '' : ' target="_blank" rel="noopener noreferrer"';
+      return `<div class="home-news-item">
+        <a class="home-news-headline" href="${escapeHtml(link)}"${ext}>${title}</a>
+        <div class="home-news-meta">
+          ${source ? `<span>From ${source}</span>` : ''}
+          ${source && ago ? '<span class="sep">|</span>' : ''}
+          ${ago ? `<span>${ago}</span>` : ''}
+          <span class="sep">|</span>
+          <a class="home-news-read" href="${escapeHtml(link)}"${ext}>Read full story →</a>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(err){
+    el.textContent = 'Could not load news right now.';
+  }
+}
+loadHomeNewsPreview();
+
+</script>
+
+
+
+<div class="deskai-toggle-wrap">
+  <button class="deskai-toggle" id="deskaiToggle" aria-label="Open DeskAi">
+    <svg class="deskai-spark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 1.5 L14.6 9.4 L22.5 12 L14.6 14.6 L12 22.5 L9.4 14.6 L1.5 12 L9.4 9.4 Z" fill="#1A1305"/>
+    </svg>
+  </button>
+  <span class="deskai-toggle-label">Ask DeskAi</span>
+</div>
+
+<div class="deskai-panel" id="deskaiPanel">
+  <div class="deskai-header">
+    <div class="deskai-header-title">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 1.5 L14.6 9.4 L22.5 12 L14.6 14.6 L12 22.5 L9.4 14.6 L1.5 12 L9.4 9.4 Z" fill="#1A1305"/>
+        </svg>
+      </div>
+      <div>
+        <div><span>DeskAi</span></div>
+        <div class="deskai-header-sub"><span class="live-dot"></span>AI Assistant</div>
+      </div>
+    </div>
+    <button class="deskai-close" id="deskaiClose">✕</button>
+  </div>
+  <div class="deskai-messages" id="deskaiMessages">
+    <div class="deskai-welcome" id="deskaiWelcome">Hi! I'm DeskAi — ask me about market moves, trends, or any symbol you're watching.</div>
+  </div>
+  <div class="deskai-quick" id="deskaiQuick"><button data-q="What happened today in gold?">What happened today in gold?</button>
+  <button data-q="Explain the recent trend on the current chart in plain language.">Explain this chart's trend</button></div>
+  <div class="deskai-input-row">
+    <input type="text" class="deskai-input" id="deskaiInput" placeholder="Ask DeskAi…" autocomplete="off">
+    <button class="deskai-send" id="deskaiSend" aria-label="Send">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 12h15M13 6l6 6-6 6" stroke="#1A1305" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+</div>
+<script>
+
+window.getDeskAiContext = async function(){
+  const tv = (typeof currentSymbol !== 'undefined') ? currentSymbol : null;
+  if(!tv) return null;
+  let code = null;
+  if(tv.includes('XAUUSD')) code = 'XAU';
+  else if(tv.includes('XAGUSD')) code = 'XAG';
+  else if(tv.includes('BTCUSD')) code = 'BTC';
+  else if(tv.includes('ETHUSD')) code = 'ETH';
+  if(code){
+    try{
+      const res = await fetch(`https://api.gold-api.com/price/${code}`);
+      const data = await res.json();
+      return { symbol: tv, currentPrice: data.price };
+    } catch(e){ return { symbol: tv }; }
+  }
+  return { symbol: tv };
+};
+
+
+/* ---------------- DeskAi floating chatbox (v2) ---------------- */
+(function(){
+  const SECTION = "market";
+  const toggle = document.getElementById('deskaiToggle');
+  const panel = document.getElementById('deskaiPanel');
+  const closeBtn = document.getElementById('deskaiClose');
+  const messagesEl = document.getElementById('deskaiMessages');
+  const quickEl = document.getElementById('deskaiQuick');
+  const inputEl = document.getElementById('deskaiInput');
+  const sendBtn = document.getElementById('deskaiSend');
+
+  const SPARK_SVG = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 1.5 L14.6 9.4 L22.5 12 L14.6 14.6 L12 22.5 L9.4 14.6 L1.5 12 L9.4 9.4 Z" fill="#1A1305"/></svg>';
+
+  let history = [];
+  let opened = false;
+
+  toggle.addEventListener('click', () => {
+    opened = !opened;
+    panel.classList.toggle('open', opened);
+    if(opened) inputEl.focus();
+  });
+  closeBtn.addEventListener('click', () => {
+    opened = false;
+    panel.classList.remove('open');
+  });
+
+  function addMessage(role, text){
+    const row = document.createElement('div');
+    row.className = 'deskai-row ' + (role === 'user' ? 'user' : '');
+    if(role !== 'user'){
+      row.innerHTML = `<div class="deskai-avatar">${SPARK_SVG}</div>`;
+    }
+    const bubble = document.createElement('div');
+    bubble.className = 'deskai-msg ' + role;
+    bubble.textContent = text;
+    row.appendChild(bubble);
+    messagesEl.appendChild(row);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return row;
+  }
+
+  function addThinking(){
+    const row = document.createElement('div');
+    row.className = 'deskai-thinking-row';
+    row.innerHTML = `<div class="deskai-avatar">${SPARK_SVG}</div>
+      <div class="deskai-thinking-bubble"><span></span><span></span><span></span></div>`;
+    messagesEl.appendChild(row);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return row;
+  }
+
+  async function sendToDeskAi(question){
+    if(!question.trim()) return;
+    document.getElementById('deskaiWelcome')?.remove();
+    quickEl.style.display = 'none';
+    addMessage('user', question);
+    history.push({ role:'user', text: question });
+    const thinkingRow = addThinking();
+
+    let context = null;
+    if(typeof window.getDeskAiContext === 'function'){
+      try{ context = await window.getDeskAiContext(); } catch(e){}
+    }
+
+    try{
+      const res = await fetch('/api/deskai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ section: SECTION, question, context, history: history.slice(0,-1) })
+      });
+      const data = await res.json();
+      thinkingRow.remove();
+      if(data.error){
+        addMessage('err', "DeskAi isn't available right now — it may not be set up on this site yet.");
+        return;
+      }
+      addMessage('assistant', data.answer);
+      history.push({ role:'assistant', text: data.answer });
+    } catch(e){
+      thinkingRow.remove();
+      addMessage('err', "DeskAi isn't available right now — it may not be set up on this site yet.");
+    }
+  }
+
+  sendBtn.addEventListener('click', () => {
+    const q = inputEl.value.trim();
+    if(!q) return;
+    inputEl.value = '';
+    sendToDeskAi(q);
+  });
+  inputEl.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter'){
+      const q = inputEl.value.trim();
+      if(!q) return;
+      inputEl.value = '';
+      sendToDeskAi(q);
+    }
+  });
+  quickEl.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => sendToDeskAi(btn.dataset.q));
+  });
+})();
+
+</script>
+
+
+<script>
+(function(){
+  const btn = document.getElementById('hamburgerBtn');
+  const drawer = document.getElementById('navDrawer');
+  const overlay = document.getElementById('navOverlay');
+  const closeBtn = document.getElementById('drawerClose');
+  if(!btn || !drawer || !overlay || !closeBtn) return;
+  function openDrawer(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function closeDrawer(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', openDrawer);
+  closeBtn.addEventListener('click', closeDrawer);
+  overlay.addEventListener('click', closeDrawer);
+})();
+</script>
+
+
+
+
+<div class="profile-dropdown" id="profileDropdown">
+  <div class="profile-header" id="profileHeaderContent"></div>
+  <div class="profile-fields" id="profileFields"></div>
+  <div class="profile-actions">
+    <button class="profile-signout" id="signOutBtn">Sign out</button>
+  </div>
+</div>
+
+
+<script src="assets/auth.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+/* ---------------- Supabase Auth ---------------- */
+// ⚠️ Fill these in with your own Supabase project's values (Project Settings → API).
+// The publishable/anon key is safe to expose in frontend code by design —
+// Row Level Security (set up via supabase-schema.sql) is what keeps data private.
+const SUPABASE_URL = 'https://odlyvhxhktdjrydpkmta.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_zTpEf6S1XsS4JgPpjpXTFg_7atZZvFu';
+
+const sb = window.supabase
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
+
+// Exposed globally so any page's other scripts (e.g. a watchlist button on
+// the Market page) can check who's logged in and read/update their profile.
+window.currentUser = null;
+window.currentProfile = null;
+
+const authSlot = document.getElementById('authSlot');
+const loginBtn = document.getElementById('loginBtn');
+const signupBtn = document.getElementById('signupBtn');
+const authModalOverlay = document.getElementById('authModalOverlay');
+const authModalClose = document.getElementById('authModalClose');
+const googleLoginBtn = document.getElementById('googleLoginBtn');
+const facebookLoginBtn = document.getElementById('facebookLoginBtn');
+const profileDropdown = document.getElementById('profileDropdown');
+const profileHeaderContent = document.getElementById('profileHeaderContent');
+const profileFields = document.getElementById('profileFields');
+const signOutBtn = document.getElementById('signOutBtn');
+
+function openAuthModal(){ authModalOverlay.classList.add('open'); }
+function closeAuthModal(){ authModalOverlay.classList.remove('open'); }
+window.openAuthModal = openAuthModal;
+loginBtn?.addEventListener('click', openAuthModal);
+signupBtn?.addEventListener('click', openAuthModal);
+authModalClose?.addEventListener('click', closeAuthModal);
+authModalOverlay?.addEventListener('click', (e) => { if(e.target === authModalOverlay) closeAuthModal(); });
+
+async function signInWith(provider){
+  if(!sb){ alert('Sign-in is not configured on this site yet.'); return; }
+  await sb.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.href } });
+}
+googleLoginBtn?.addEventListener('click', () => signInWith('google'));
+facebookLoginBtn?.addEventListener('click', () => signInWith('facebook'));
+
+function fmtDate(iso){
+  if(!iso) return '—';
+  return new Date(iso).toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' });
+}
+function fmtDateTime(iso){
+  if(!iso) return '—';
+  return new Date(iso).toLocaleString(undefined, { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+
+async function detectCountry(){
+  try{
+    const res = await fetch('https://ipapi.co/json/');
+    const data = await res.json();
+    return data.country_name || null;
+  } catch(e){ return null; }
+}
+
+let watchlistExpanded = false;
+
+function renderProfileFields(){
+  const profile = window.currentProfile;
+  const user = window.currentUser;
+  if(!profile || !user) return;
+
+  const photo = user.user_metadata?.avatar_url || user.user_metadata?.picture;
+  const watchlist = Array.isArray(profile.watchlist) ? profile.watchlist : [];
+  const favoritesCount = Array.isArray(profile.favorites) ? profile.favorites.length : 0;
+
+  const watchlistChips = watchlist.length
+    ? `<div class="watchlist-chips">${watchlist.map(sym => `
+        <span class="watchlist-chip">${sym}<button class="watchlist-chip-remove" data-symbol="${sym}">✕</button></span>
+      `).join('')}</div>`
+    : `<div class="watchlist-empty">No symbols yet — use the ☆ button on the Market chart to add one.</div>`;
+
+  profileFields.innerHTML = `
+    <div class="profile-field"><span class="profile-field-label">ID</span><span class="profile-field-value mono">${user.id.slice(0,8)}…</span></div>
+    <div class="profile-field"><span class="profile-field-label">Name</span><span class="profile-field-value">${profile.name || '—'}</span></div>
+    <div class="profile-field"><span class="profile-field-label">Email</span><span class="profile-field-value">${profile.email || '—'}</span></div>
+    <div class="profile-field"><span class="profile-field-label">Photo</span><span class="profile-field-value">${photo ? 'Set' : '—'}</span></div>
+    <div class="profile-field"><span class="profile-field-label">Country</span><span class="profile-field-value">${profile.country || '—'}</span></div>
+    <div class="profile-field"><span class="profile-field-label">Joined</span><span class="profile-field-value mono">${fmtDate(profile.created_at)}</span></div>
+    <div class="profile-field"><span class="profile-field-label">Last Login</span><span class="profile-field-value mono">${fmtDateTime(profile.last_login)}</span></div>
+    <div class="profile-field"><span class="profile-field-label">Role</span><span class="profile-field-value">${profile.role || 'member'}</span></div>
+    <div class="profile-field profile-field-clickable" id="watchlistToggleRow"><span class="profile-field-label">Watchlist ${watchlistExpanded ? '▲' : '▼'}</span><span class="profile-field-value">${watchlist.length} item${watchlist.length===1?'':'s'}</span></div>
+    ${watchlistExpanded ? watchlistChips : ''}
+    <div class="profile-field"><span class="profile-field-label">Favorites</span><span class="profile-field-value">${favoritesCount} item${favoritesCount===1?'':'s'}</span></div>
+  `;
+
+  document.getElementById('watchlistToggleRow')?.addEventListener('click', () => {
+    watchlistExpanded = !watchlistExpanded;
+    renderProfileFields();
+  });
+  profileFields.querySelectorAll('.watchlist-chip-remove').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      await window.toggleWatchlist(btn.dataset.symbol);
+    });
+  });
+}
+
+async function loadProfileUI(user){
+  window.currentUser = user;
+  authSlot.innerHTML = '';
+  const avatarBtn = document.createElement('button');
+  avatarBtn.className = 'auth-avatar-btn';
+  avatarBtn.id = 'avatarBtn';
+  const photo = user.user_metadata?.avatar_url || user.user_metadata?.picture;
+  const name = user.user_metadata?.full_name || user.user_metadata?.name || user.email;
+  avatarBtn.innerHTML = photo
+    ? `<img src="${photo}" alt="">`
+    : `<span class="initial">${(name || '?').charAt(0).toUpperCase()}</span>`;
+  authSlot.appendChild(avatarBtn);
+
+  avatarBtn.addEventListener('click', () => {
+    profileDropdown.classList.toggle('open');
+  });
+  document.addEventListener('click', (e) => {
+    if(!avatarBtn.contains(e.target) && !profileDropdown.contains(e.target)){
+      profileDropdown.classList.remove('open');
+    }
+  });
+
+  // Fetch (and lazily create/update) the profile row — private to this user via RLS.
+  let { data: profile } = await sb.from('profiles').select('*').eq('id', user.id).single();
+
+  if(!profile){
+    let country = await detectCountry();
+    const { data: created } = await sb.from('profiles').insert({
+      id: user.id,
+      name: name,
+      email: user.email,
+      photo_url: photo,
+      country: country,
+      last_login: new Date().toISOString(),
+    }).select().single();
+    profile = created;
+  } else {
+    const updates = { last_login: new Date().toISOString() };
+    if(!profile.country){
+      const country = await detectCountry();
+      if(country) updates.country = country;
+    }
+    const { data: updated } = await sb.from('profiles').update(updates).eq('id', user.id).select().single();
+    profile = updated || profile;
+  }
+
+  window.currentProfile = profile;
+
+  profileHeaderContent.innerHTML = `
+    ${photo ? `<img src="${photo}" alt="">` : `<div class="initial">${(name||'?').charAt(0).toUpperCase()}</div>`}
+    <div>
+      <div class="profile-header-name">${profile.name || name || 'Trader'}</div>
+      <div class="profile-header-email">${profile.email || user.email}</div>
+    </div>
+  `;
+
+  renderProfileFields();
+  if(typeof window.onAuthReady === 'function') window.onAuthReady();
+}
+
+function showLoggedOutUI(){
+  window.currentUser = null;
+  window.currentProfile = null;
+  authSlot.innerHTML = `
+    <button class="auth-btn" id="loginBtn"><span class="auth-btn-label">Sign in</span></button>
+    <button class="auth-btn primary" id="signupBtn"><span class="auth-btn-label">Sign up</span></button>
+  `;
+  document.getElementById('loginBtn').addEventListener('click', openAuthModal);
+  document.getElementById('signupBtn').addEventListener('click', openAuthModal);
+  profileDropdown.classList.remove('open');
+  if(typeof window.onAuthReady === 'function') window.onAuthReady();
+}
+
+// Reusable: call from anywhere on the site to add/remove a symbol from the
+// signed-in user's watchlist. Opens the login modal automatically if signed out.
+window.toggleWatchlist = async function(symbol){
+  if(!sb){ alert('Watchlist is not configured on this site yet.'); return; }
+  if(!window.currentUser){ openAuthModal(); return; }
+  const current = Array.isArray(window.currentProfile?.watchlist) ? window.currentProfile.watchlist : [];
+  const exists = current.includes(symbol);
+  const updated = exists ? current.filter(s => s !== symbol) : [...current, symbol];
+  const { data } = await sb.from('profiles').update({ watchlist: updated }).eq('id', window.currentUser.id).select().single();
+  if(data) window.currentProfile = data;
+  renderProfileFields();
+  if(typeof window.onWatchlistChanged === 'function') window.onWatchlistChanged();
+};
+window.isInWatchlist = function(symbol){
+  const list = Array.isArray(window.currentProfile?.watchlist) ? window.currentProfile.watchlist : [];
+  return list.includes(symbol);
+};
+
+signOutBtn?.addEventListener('click', async () => {
+  if(sb) await sb.auth.signOut();
+  showLoggedOutUI();
+});
+
+async function initAuth(){
+  if(!sb){ return; } // not configured yet — buttons remain visible as Sign in / Sign up, inert
+  const { data: { session } } = await sb.auth.getSession();
+  if(session?.user){
+    await loadProfileUI(session.user);
+    closeAuthModal();
+  } else {
+    showLoggedOutUI();
+  }
+  sb.auth.onAuthStateChange(async (event, session) => {
+    if(event === 'SIGNED_IN' && session?.user){
+      await loadProfileUI(session.user);
+      closeAuthModal();
+    } else if(event === 'SIGNED_OUT'){
+      showLoggedOutUI();
+    }
+  });
+}
+initAuth();
+</script>
+</body>
+</html>

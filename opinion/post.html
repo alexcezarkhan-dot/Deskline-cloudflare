@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1G086VGN7W"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-1G086VGN7W');
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pageTitle">Opinion | DeskTerminal</title>
+<meta name="description" content="Opinion articles from DeskTerminal.">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+  :root{
+    --bg:#0E1116; --panel:#151A22; --panel-2:#12161D;
+    --line-soft:rgba(255,255,255,0.08); --ink:#EDEFF3; --dim:#7C8598; --gold:#E8B15C;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{ background:var(--bg); color:var(--ink); font-family:Arial,Helvetica,sans-serif; min-height:100vh; }
+  .mono{ font-family:Arial,Helvetica,sans-serif; }
+
+  nav{ display:flex; justify-content:space-between; align-items:center; padding: 1.2rem 6vw; border-bottom:1px solid var(--line-soft); }
+  .wordmark{ font-size:1.25rem; font-weight:700; letter-spacing:0; }
+  .wordmark span{ color:var(--gold); }
+  .wordmark-wrap{ display:flex; align-items:center; gap:.6rem; }
+  .wordmark-bar{ width:4px; height:22px; background:var(--gold); border-radius:2px; flex-shrink:0; }
+  .nav-icon{ width:15px; height:15px; flex-shrink:0; }
+  .nav-right{ display:flex; align-items:center; gap:1.2rem; }
+  .nav-clock{ font-size:0.875rem; color:var(--dim); white-space:nowrap; }
+
+  .mobile-subnav{
+    display:none;
+    overflow-x:auto; white-space:nowrap;
+    background:var(--panel-2); border-bottom:1px solid var(--line-soft);
+    -ms-overflow-style:none; scrollbar-width:none;
+  }
+  .mobile-subnav::-webkit-scrollbar{ display:none; }
+  .mobile-subnav a{
+    display:inline-block; padding:.65rem .9rem;
+    font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; color:var(--dim);
+    text-decoration:none; border-bottom:2px solid transparent;
+  }
+  .mobile-subnav a.active{ color:var(--gold); border-bottom-color:var(--gold); }
+
+    .navlinks{ display:flex; gap:1.8rem; font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; letter-spacing:0; }
+  .navlinks a{ color:var(--dim); text-decoration:none; transition:color .15s, background-color .15s;  padding:.3rem .6rem; border-radius:4px;}
+  .navlinks a:hover{ color:#1a1206; background-color:var(--gold); }
+  .navlinks a.active{ color:var(--gold); }
+
+@media (max-width:860px){
+    .navlinks{ display:none; }
+    .nav-clock{ display:none; }
+    .mobile-subnav{ display:flex; }
+  }
+
+
+  article{ max-width: 720px; margin: 0 auto; padding: 3rem 6vw 4rem; }
+  .back-link{
+    display:inline-block; font-family:Arial,Helvetica,sans-serif; font-size:0.875rem;
+    color:var(--dim); text-decoration:none; margin-bottom:1.5rem;
+  }
+  .back-link:hover{ color:var(--gold); }
+  .post-tag{
+    font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; letter-spacing:0;
+    text-transform:none; color:var(--gold); margin-bottom:.8rem;
+  }
+  h1{ font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight:700; letter-spacing:0; line-height:1.2; margin-bottom:.8rem; }
+  .post-date{ font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; color:var(--dim); margin-bottom:2.2rem; }
+  #postBody h2{ font-size:1.3rem; font-weight:600; margin:2rem 0 .8rem; }
+  #postBody p{ font-size:1rem; line-height:1.75; color:#D7DAE1; margin-bottom:1rem; }
+  #postBody ul{ margin: 0 0 1rem 1.2rem; }
+  #postBody li{ font-size:1rem; line-height:1.75; color:#D7DAE1; margin-bottom:.5rem; }
+  #postBody strong{ color:var(--ink); }
+  #postBody a{ color:var(--gold); }
+
+  .author-card{
+    display:flex; align-items:center; gap:.9rem;
+    margin-top:2.2rem; padding:1.1rem 1.3rem;
+    background:var(--panel); border:1px solid var(--line-soft); border-radius:10px;
+  }
+  .author-avatar{
+    width:44px; height:44px; border-radius:50%; flex-shrink:0;
+    background: linear-gradient(145deg, #FFD98E, var(--gold) 60%, #B9803A);
+    display:flex; align-items:center; justify-content:center;
+    font-family:Arial,Helvetica,sans-serif; font-weight:700; color:#1A1305; font-size:1.05rem;
+  }
+  .author-name{ font-weight:700; font-size:0.875rem; }
+  .author-name .author-handle{
+    font-family:Arial,Helvetica,sans-serif; font-weight:400; font-size:0.875rem; color:var(--dim); margin-left:.4rem;
+  }
+  .author-bio{ font-size:0.875rem; color:var(--dim); margin-top:.25rem; line-height:1.5; }
+  .not-found{ font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; color:var(--dim); padding:2rem 0; }
+
+  footer{
+    text-align:center; padding: 1.8rem; font-family:Arial,Helvetica,sans-serif;
+    font-size:0.75rem; color: var(--dim); border-top:1px solid var(--line-soft);
+  }
+  footer a{ color:var(--gold); text-decoration:none; }
+
+  /* ---------------- Hamburger + nav drawer ---------------- */
+  /* ---------------- Hamburger + nav drawer ---------------- */
+  .nav-left{ display:flex; align-items:center; gap:.9rem; }
+  .hamburger-btn{
+    background:transparent; border:1px solid var(--line-soft); border-radius:5px;
+    width:34px; height:34px; cursor:pointer; flex-shrink:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  }
+  .hamburger-btn span{ width:16px; height:2px; background:var(--dim); border-radius:1px; transition: background .15s; }
+  .hamburger-btn:hover{ border-color:var(--gold); }
+  .hamburger-btn:hover span{ background:var(--gold); }
+
+  .nav-drawer-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,0.55);
+    z-index:1000; display:none;
+  }
+  .nav-drawer-overlay.open{ display:block; }
+  .nav-drawer{
+    position:fixed; top:0; left:0; bottom:0;
+    width:280px; max-width:82vw;
+    background:var(--panel); border-right:1px solid var(--line-soft);
+    z-index:1001;
+    transform: translateX(-100%);
+    transition: transform .25s ease;
+    display:flex; flex-direction:column;
+  }
+  .nav-drawer.open{ transform: translateX(0); }
+  .nav-drawer-header{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:1.2rem 1.3rem; border-bottom:1px solid var(--line-soft);
+  }
+  .drawer-close{ background:transparent; border:none; color:var(--dim); font-size:1.2rem; cursor:pointer; line-height:1; }
+  .drawer-close:hover{ color:var(--ink); }
+  .nav-drawer-links{ display:flex; flex-direction:column; padding:.6rem 0; }
+  .nav-drawer-links a{
+    padding:.85rem 1.3rem;
+    font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; letter-spacing:0;
+    color:var(--dim); text-decoration:none;
+    border-left:2px solid transparent;
+  }
+  .nav-drawer-links a:hover{ color:var(--ink); background:var(--panel-2); }
+  .nav-drawer-links a.active{ color:var(--gold); border-left-color:var(--gold); background:var(--panel-2); }
+  .nav-drawer-note{
+    margin-top:auto;
+    padding:1rem 1.3rem;
+    font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim);
+    border-top:1px solid var(--line-soft);
+  }
+
+  /* ---------------- Auth: login/signup + profile ---------------- */
+  .auth-slot{ display:flex; align-items:center; gap:.6rem; margin-left:1.4rem; }
+  .auth-btn{
+    font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; font-weight:600;
+    padding:.32rem .65rem; border-radius:4px; cursor:pointer;
+    border:1px solid var(--line-soft); background:transparent; color:var(--dim);
+  }
+  .auth-btn:hover{ border-color:var(--gold); color:var(--gold); }
+  .auth-btn.primary{
+    background: linear-gradient(145deg, #FFD98E, var(--gold) 60%, #B9803A);
+    border:none; color:#1A1305;
+  }
+  .auth-btn.primary:hover{ opacity:.92; }
+
+  .auth-avatar-btn{
+    width:34px; height:34px; border-radius:50%; overflow:hidden;
+    border:1px solid var(--line-soft); cursor:pointer; background:var(--panel-2);
+    display:flex; align-items:center; justify-content:center; padding:0;
+  }
+  .auth-avatar-btn img{ width:100%; height:100%; object-fit:cover; }
+  .auth-avatar-btn .initial{ font-family:Arial,Helvetica,sans-serif; font-weight:700; color:var(--gold); font-size:0.875rem; }
+
+  .auth-modal-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:1100; display:none;
+    align-items:center; justify-content:center;
+  }
+  .auth-modal-overlay.open{ display:flex; }
+  .auth-modal{
+    width:340px; max-width:90vw;
+    background:var(--panel); border:1px solid var(--line-soft); border-radius:12px;
+    padding:1.8rem; position:relative;
+  }
+  .auth-modal-close{
+    position:absolute; top:.9rem; right:.9rem;
+    background:transparent; border:none; color:var(--dim); font-size:1.1rem; cursor:pointer;
+  }
+  .auth-modal-close:hover{ color:var(--ink); }
+  .auth-modal h2{ font-size:1.1rem; font-weight:700; margin-bottom:.4rem; }
+  .auth-modal p{ font-size:0.875rem; color:var(--dim); margin-bottom:1.4rem; line-height:1.5; }
+  .auth-provider-btn{
+    width:100%; display:flex; align-items:center; justify-content:center; gap:.6rem;
+    padding:.75rem; border-radius:6px; border:1px solid var(--line-soft);
+    background:var(--panel-2); color:var(--ink);
+    font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; font-weight:500;
+    cursor:pointer; margin-bottom:.7rem;
+  }
+  .auth-provider-btn:hover{ border-color:var(--gold); }
+  .auth-provider-btn svg{ width:18px; height:18px; flex-shrink:0; }
+  .auth-modal-note{
+    font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim);
+    margin-top:1rem; line-height:1.6; text-align:center;
+  }
+
+  .profile-dropdown{
+    position:fixed; top:64px; right:6vw; z-index:1090;
+    width:300px; background:var(--panel); border:1px solid var(--line-soft);
+    border-radius:10px; box-shadow:0 12px 32px rgba(0,0,0,0.5);
+    display:none; overflow:hidden;
+  }
+  .profile-dropdown.open{ display:block; }
+  .profile-header{
+    display:flex; align-items:center; gap:.8rem;
+    padding:1.1rem; border-bottom:1px solid var(--line-soft); background:var(--panel-2);
+  }
+  .profile-header img{ width:44px; height:44px; border-radius:50%; object-fit:cover; }
+  .profile-header .initial{
+    width:44px; height:44px; border-radius:50%; background:var(--panel);
+    display:flex; align-items:center; justify-content:center;
+    font-family:Arial,Helvetica,sans-serif; font-weight:700; color:var(--gold); font-size:1.1rem;
+  }
+  .profile-header-name{ font-weight:600; font-size:0.875rem; }
+  .profile-header-email{ font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim); margin-top:.15rem; }
+
+  .profile-fields{ padding:.9rem 1.1rem; display:flex; flex-direction:column; gap:.6rem; }
+  .profile-field{ display:flex; justify-content:space-between; gap:.6rem; }
+  .profile-field-label{
+    font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; letter-spacing:0;
+    text-transform:none; color:var(--dim); flex-shrink:0;
+  }
+  .profile-field-value{ font-size:0.875rem; color:var(--ink); text-align:right; word-break:break-word; }
+  .profile-field-value.mono{ font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; }
+  .profile-field-clickable{ cursor:pointer; }
+  .profile-field-clickable:hover .profile-field-label{ color:var(--gold); }
+  .watchlist-chips{ display:flex; flex-wrap:wrap; gap:.4rem; padding:.2rem 0 .3rem; }
+  .watchlist-chip{
+    display:inline-flex; align-items:center; gap:.35rem;
+    background:var(--panel-2); border:1px solid var(--line-soft); border-radius:5px;
+    padding:.3rem .5rem; font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--ink);
+  }
+  .watchlist-chip-remove{
+    background:transparent; border:none; color:var(--dim); cursor:pointer; font-size:0.875rem; padding:0; line-height:1;
+  }
+  .watchlist-chip-remove:hover{ color:#FB6B5B; }
+  .watchlist-empty{
+    font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim);
+    padding:.4rem 0; line-height:1.5;
+  }
+
+  .profile-actions{ padding:.7rem 1.1rem 1.1rem; border-top:1px solid var(--line-soft); }
+  .profile-signout{
+    width:100%; padding:.6rem; border-radius:6px; border:1px solid rgba(251,107,91,0.35);
+    background:rgba(251,107,91,0.08); color:#FB6B5B;
+    font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; font-weight:600; cursor:pointer;
+  }
+  .profile-signout:hover{ background:rgba(251,107,91,0.15); }
+
+  @media (max-width: 600px){
+    .auth-slot .auth-btn-label{ display:none; }
+    .profile-dropdown{ right:4vw; left:4vw; width:auto; }
+  }
+
+</style>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/timezone.js"></script>
+<link rel="icon" href="../assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../assets/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5547231211085295"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+
+<nav>
+  <div class="nav-left">
+    <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+    <a class="wordmark-wrap" href="../index.html" aria-label="DeskTerminal home">
+      <span class="wordmark-bar"></span>
+      <span class="wordmark">Desk<span>Terminal</span></span>
+    </a>
+  </div>
+  <div class="navlinks">
+    <a href="../index.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Home</a>
+    <a href="../market.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 3 3 5-5"/></svg>Market</a>
+    <a href="../calendar.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Economic Calendar</a>
+    <a href="../news.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h13a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg>News</a>
+    <a href="../forex-tools.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h2M8 15h2M12 15h2M16 15h2"/></svg>Forex Tools</a>
+  <a href="../brokers/index.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M4 21V9l8-6 8 6v12M9 21v-6h6v6"/></svg>Brokers</a>
+  </div>
+  <div class="nav-right">
+    <span class="nav-clock mono" id="navClock"></span>
+    <div class="auth-slot" id="authSlot">
+    <button class="auth-btn" id="loginBtn">Sign in</button>
+  <button class="auth-btn primary" id="signupBtn">Sign up</button>
+</div>
+  </div>
+</nav>
+
+<div class="mobile-subnav" id="mobileSubnav">
+  <a href="../index.html">Home</a>
+  <a href="../market.html">Market</a>
+  <a href="../news.html">News</a>
+  <a href="../calendar.html">Calendar</a>
+  <a href="../forex-tools.html">Forex Tools</a>
+  <a href="../brokers/index.html">Brokers</a>
+</div>
+
+<div class="nav-drawer-overlay" id="navOverlay"></div>
+<div class="nav-drawer" id="navDrawer">
+  <div class="nav-drawer-header">
+    <a class="wordmark" href="../index.html" aria-label="DeskTerminal home">Desk<span>Terminal</span></a>
+    <button class="drawer-close" id="drawerClose">✕</button>
+  </div>
+  <div class="nav-drawer-links">
+    <a href="../index.html">Home</a>
+    <a href="../market.html">Market</a>
+    <a href="../instruments.html">Instruments</a>
+    <a href="../forex-tools.html">Forex Tools</a>
+    <a href="../journal.html">Trading Journal</a>
+    <a href="../news.html">News</a>
+    <a href="../calendar.html">Economic Calendar</a>
+    <a href="../opinion/index.html" class="active">Opinion</a>
+    <a href="../academy/index.html">Academy</a>
+    <a href="../brokers/index.html">Brokers</a>
+  </div>
+  <div class="nav-drawer-note">DESKTERMINAL · FULL SITE MENU</div>
+</div>
+
+<article id="articleRoot">
+  <a class="back-link mono" href="index.html">&larr; Back to Opinion</a>
+  <div id="postContent">
+    <div class="not-found">Loading…</div>
+  </div>
+</article>
+
+<footer>DeskTerminal · Opinion · <a href="../about.html">About</a> · <a href="../contact.html">Contact</a> · <a href="../legal/privacy-policy.html">Privacy</a> · <a href="../legal/terms.html">Terms</a></footer>
+
+<script>
+// Live clock in the nav — updates every second, genuinely live, not static text.
+function updateNavClock(){
+  const el = document.getElementById('navClock');
+  if(!el) return;
+  el.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+}
+updateNavClock();
+setInterval(updateNavClock, 1000);
+
+(function(){
+  const btn = document.getElementById('hamburgerBtn');
+  const drawer = document.getElementById('navDrawer');
+  const overlay = document.getElementById('navOverlay');
+  const closeBtn = document.getElementById('drawerClose');
+  if(!btn || !drawer || !overlay || !closeBtn) return;
+  function openDrawer(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function closeDrawer(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', openDrawer);
+  closeBtn.addEventListener('click', closeDrawer);
+  overlay.addEventListener('click', closeDrawer);
+})();
+</script>
+
+<script>
+(function(){
+  const params = new URLSearchParams(window.location.search);
+  const slug = params.get('slug');
+  const container = document.getElementById('postContent');
+
+  if(!slug){
+    container.innerHTML = '<div class="not-found">No post specified.</div>';
+    return;
+  }
+
+  fetch('posts.json')
+    .then(r => r.json())
+    .then(posts => {
+      const post = posts.find(p => p.slug === slug);
+      if(!post){
+        container.innerHTML = '<div class="not-found">Post not found.</div>';
+        return;
+      }
+      document.title = post.title + ' | DeskTerminal';
+      document.getElementById('pageTitle').textContent = post.title + ' — DeskTerminal';
+      const bodyHtml = (typeof marked !== 'undefined') ? marked.parse(post.body || '') : (post.body || '');
+      const authorName = post.author || 'DeskTerminal Team';
+      const authorBio = post.authorBio || '10+ years trading forex & gold markets. Opinions are personal, not financial advice.';
+      const initial = authorName.trim().charAt(0).toUpperCase();
+      container.innerHTML = `
+        <div class="post-tag">${post.tag || 'Opinion'}</div>
+        <h1>${post.title}</h1>
+        <div class="post-date mono">${post.date || ''} · Opinion</div>
+        <div id="postBody">${bodyHtml}</div>
+        <div class="author-card">
+          <div class="author-avatar">${initial}</div>
+          <div>
+            <div class="author-name">${authorName}<span class="author-handle">@deskterminal</span></div>
+            <div class="author-bio">${authorBio}</div>
+          </div>
+        </div>
+      `;
+    })
+    .catch(() => {
+      container.innerHTML = '<div class="not-found">Could not load post.</div>';
+    });
+})();
+</script>
+
+
+
+
+<div class="profile-dropdown" id="profileDropdown">
+  <div class="profile-header" id="profileHeaderContent"></div>
+  <div class="profile-fields" id="profileFields"></div>
+  <div class="profile-actions">
+    <button class="profile-signout" id="signOutBtn">Sign out</button>
+  </div>
+</div>
+
+
+<script src="../assets/auth.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+/* ---------------- Supabase Auth ---------------- */
+// ⚠️ Fill these in with your own Supabase project's values (Project Settings → API).
+// The publishable/anon key is safe to expose in frontend code by design —
+// Row Level Security (set up via supabase-schema.sql) is what keeps data private.
+const SUPABASE_URL = 'https://odlyvhxhktdjrydpkmta.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_zTpEf6S1XsS4JgPpjpXTFg_7atZZvFu';
+
+const sb = window.supabase
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
+
+// Exposed globally so any page's other scripts (e.g. a watchlist button on
+// the Market page) can check who's logged in and read/update their profile.
+window.currentUser = null;
+window.currentProfile = null;
+
+const authSlot = document.getElementById('authSlot');
+const loginBtn = document.getElementById('loginBtn');
+const signupBtn = document.getElementById('signupBtn');
+const authModalOverlay = document.getElementById('authModalOverlay');
+const authModalClose = document.getElementById('authModalClose');
+const googleLoginBtn = document.getElementById('googleLoginBtn');
+const facebookLoginBtn = document.getElementById('facebookLoginBtn');
+const profileDropdown = document.getElementById('profileDropdown');
+const profileHeaderContent = document.getElementById('profileHeaderContent');
+const profileFields = document.getElementById('profileFields');
+const signOutBtn = document.getElementById('signOutBtn');
+
+function openAuthModal(){ authModalOverlay.classList.add('open'); }
+function closeAuthModal(){ authModalOverlay.classList.remove('open'); }
+window.openAuthModal = openAuthModal;
+loginBtn?.addEventListener('click', openAuthModal);
+signupBtn?.addEventListener('click', openAuthModal);
+authModalClose?.addEventListener('click', closeAuthModal);
+authModalOverlay?.addEventListener('click', (e) => { if(e.target === authModalOverlay) closeAuthModal(); });
+
+async function signInWith(provider){
+  if(!sb){ alert('Sign-in is not configured on this site yet.'); return; }
+  await sb.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.href } });
+}
+googleLoginBtn?.addEventListener('click', () => signInWith('google'));
+facebookLoginBtn?.addEventListener('click', () => signInWith('facebook'));
+
+function fmtDate(iso){
+  if(!iso) return '—';
+  return new Date(iso).toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' });
+}
+function fmtDateTime(iso){
+  if(!iso) return '—';
+  return new Date(iso).toLocaleString(undefined, { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+
+async function detectCountry(){
+  try{
+    const res = await fetch('https://ipapi.co/json/');
+    const data = await res.json();
+    return data.country_name || null;
+  } catch(e){ return null; }
+}
+
+let watchlistExpanded = false;
+
+function renderProfileFields(){
+  const profile = window.currentProfile;
+  const user = window.currentUser;
+  if(!profile || !user) return;
+
+  const photo = user.user_metadata?.avatar_url || user.user_metadata?.picture;
+  const watchlist = Array.isArray(profile.watchlist) ? profile.watchlist : [];
+  const favoritesCount = Array.isArray(profile.favorites) ? profile.favorites.length : 0;
+
+  const watchlistChips = watchlist.length
+    ? `<div class="watchlist-chips">${watchlist.map(sym => `
+        <span class="watchlist-chip">${sym}<button class="watchlist-chip-remove" data-symbol="${sym}">✕</button></span>
+      `).join('')}</div>`
+    : `<div class="watchlist-empty">No symbols yet — use the ☆ button on the Market chart to add one.</div>`;
+
+  profileFields.innerHTML = `
+    <div class="profile-field"><span class="profile-field-label">ID</span><span class="profile-field-value mono">${user.id.slice(0,8)}…</span></div>
+    <div class="profile-field"><span class="profile-field-label">Name</span><span class="profile-field-value">${profile.name || '—'}</span></div>
+    <div class="profile-field"><span class="profile-field-label">Email</span><span class="profile-field-value">${profile.email || '—'}</span></div>
+    <div class="profile-field"><span class="profile-field-label">Photo</span><span class="profile-field-value">${photo ? 'Set' : '—'}</span></div>
+    <div class="profile-field"><span class="profile-field-label">Country</span><span class="profile-field-value">${profile.country || '—'}</span></div>
+    <div class="profile-field"><span class="profile-field-label">Joined</span><span class="profile-field-value mono">${fmtDate(profile.created_at)}</span></div>
+    <div class="profile-field"><span class="profile-field-label">Last Login</span><span class="profile-field-value mono">${fmtDateTime(profile.last_login)}</span></div>
+    <div class="profile-field"><span class="profile-field-label">Role</span><span class="profile-field-value">${profile.role || 'member'}</span></div>
+    <div class="profile-field profile-field-clickable" id="watchlistToggleRow"><span class="profile-field-label">Watchlist ${watchlistExpanded ? '▲' : '▼'}</span><span class="profile-field-value">${watchlist.length} item${watchlist.length===1?'':'s'}</span></div>
+    ${watchlistExpanded ? watchlistChips : ''}
+    <div class="profile-field"><span class="profile-field-label">Favorites</span><span class="profile-field-value">${favoritesCount} item${favoritesCount===1?'':'s'}</span></div>
+  `;
+
+  document.getElementById('watchlistToggleRow')?.addEventListener('click', () => {
+    watchlistExpanded = !watchlistExpanded;
+    renderProfileFields();
+  });
+  profileFields.querySelectorAll('.watchlist-chip-remove').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      await window.toggleWatchlist(btn.dataset.symbol);
+    });
+  });
+}
+
+async function loadProfileUI(user){
+  window.currentUser = user;
+  authSlot.innerHTML = '';
+  const avatarBtn = document.createElement('button');
+  avatarBtn.className = 'auth-avatar-btn';
+  avatarBtn.id = 'avatarBtn';
+  const photo = user.user_metadata?.avatar_url || user.user_metadata?.picture;
+  const name = user.user_metadata?.full_name || user.user_metadata?.name || user.email;
+  avatarBtn.innerHTML = photo
+    ? `<img src="${photo}" alt="">`
+    : `<span class="initial">${(name || '?').charAt(0).toUpperCase()}</span>`;
+  authSlot.appendChild(avatarBtn);
+
+  avatarBtn.addEventListener('click', () => {
+    profileDropdown.classList.toggle('open');
+  });
+  document.addEventListener('click', (e) => {
+    if(!avatarBtn.contains(e.target) && !profileDropdown.contains(e.target)){
+      profileDropdown.classList.remove('open');
+    }
+  });
+
+  // Fetch (and lazily create/update) the profile row — private to this user via RLS.
+  let { data: profile } = await sb.from('profiles').select('*').eq('id', user.id).single();
+
+  if(!profile){
+    let country = await detectCountry();
+    const { data: created } = await sb.from('profiles').insert({
+      id: user.id,
+      name: name,
+      email: user.email,
+      photo_url: photo,
+      country: country,
+      last_login: new Date().toISOString(),
+    }).select().single();
+    profile = created;
+  } else {
+    const updates = { last_login: new Date().toISOString() };
+    if(!profile.country){
+      const country = await detectCountry();
+      if(country) updates.country = country;
+    }
+    const { data: updated } = await sb.from('profiles').update(updates).eq('id', user.id).select().single();
+    profile = updated || profile;
+  }
+
+  window.currentProfile = profile;
+
+  profileHeaderContent.innerHTML = `
+    ${photo ? `<img src="${photo}" alt="">` : `<div class="initial">${(name||'?').charAt(0).toUpperCase()}</div>`}
+    <div>
+      <div class="profile-header-name">${profile.name || name || 'Trader'}</div>
+      <div class="profile-header-email">${profile.email || user.email}</div>
+    </div>
+  `;
+
+  renderProfileFields();
+  if(typeof window.onAuthReady === 'function') window.onAuthReady();
+}
+
+function showLoggedOutUI(){
+  window.currentUser = null;
+  window.currentProfile = null;
+  authSlot.innerHTML = `
+    <button class="auth-btn" id="loginBtn"><span class="auth-btn-label">Sign in</span></button>
+    <button class="auth-btn primary" id="signupBtn"><span class="auth-btn-label">Sign up</span></button>
+  `;
+  document.getElementById('loginBtn').addEventListener('click', openAuthModal);
+  document.getElementById('signupBtn').addEventListener('click', openAuthModal);
+  profileDropdown.classList.remove('open');
+  if(typeof window.onAuthReady === 'function') window.onAuthReady();
+}
+
+// Reusable: call from anywhere on the site to add/remove a symbol from the
+// signed-in user's watchlist. Opens the login modal automatically if signed out.
+window.toggleWatchlist = async function(symbol){
+  if(!sb){ alert('Watchlist is not configured on this site yet.'); return; }
+  if(!window.currentUser){ openAuthModal(); return; }
+  const current = Array.isArray(window.currentProfile?.watchlist) ? window.currentProfile.watchlist : [];
+  const exists = current.includes(symbol);
+  const updated = exists ? current.filter(s => s !== symbol) : [...current, symbol];
+  const { data } = await sb.from('profiles').update({ watchlist: updated }).eq('id', window.currentUser.id).select().single();
+  if(data) window.currentProfile = data;
+  renderProfileFields();
+  if(typeof window.onWatchlistChanged === 'function') window.onWatchlistChanged();
+};
+window.isInWatchlist = function(symbol){
+  const list = Array.isArray(window.currentProfile?.watchlist) ? window.currentProfile.watchlist : [];
+  return list.includes(symbol);
+};
+
+signOutBtn?.addEventListener('click', async () => {
+  if(sb) await sb.auth.signOut();
+  showLoggedOutUI();
+});
+
+async function initAuth(){
+  if(!sb){ return; } // not configured yet — buttons remain visible as Sign in / Sign up, inert
+  const { data: { session } } = await sb.auth.getSession();
+  if(session?.user){
+    await loadProfileUI(session.user);
+    closeAuthModal();
+  } else {
+    showLoggedOutUI();
+  }
+  sb.auth.onAuthStateChange(async (event, session) => {
+    if(event === 'SIGNED_IN' && session?.user){
+      await loadProfileUI(session.user);
+      closeAuthModal();
+    } else if(event === 'SIGNED_OUT'){
+      showLoggedOutUI();
+    }
+  });
+}
+initAuth();
+</script>
+
+</body>
+</html>

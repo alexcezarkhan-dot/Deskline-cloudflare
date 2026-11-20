@@ -1,0 +1,71 @@
+import { buildEvent, toResponse } from "./_lib/adapter.js";
+import * as bulkLoadCalendar from "./_lib/handlers/bulk-load-calendar.js";
+import * as cacheCalendar from "./_lib/handlers/cache-calendar.js";
+import * as cacheNews from "./_lib/handlers/cache-news.js";
+import * as checkTodaysActuals from "./_lib/handlers/check-todays-actuals.js";
+import * as collectScannerSnapshot from "./_lib/handlers/collect-scanner-snapshot.js";
+import * as contact from "./_lib/handlers/contact.js";
+import * as deskai from "./_lib/handlers/deskai.js";
+import * as econCalendar from "./_lib/handlers/econ-calendar.js";
+import * as eventHistory from "./_lib/handlers/event-history.js";
+import * as historicalFx from "./_lib/handlers/historical-fx.js";
+import * as instrumentInsight from "./_lib/handlers/instrument-insight.js";
+import * as marketQuotes from "./_lib/handlers/market-quotes.js";
+import * as newsFeed from "./_lib/handlers/news-feed.js";
+import * as renderCalendar from "./_lib/handlers/render-calendar.js";
+import * as renderNews from "./_lib/handlers/render-news.js";
+import * as replayDataForex from "./_lib/handlers/replay-data-forex.js";
+import * as replayData from "./_lib/handlers/replay-data.js";
+import * as scannerData from "./_lib/handlers/scanner-data.js";
+
+const API_ROUTES = {
+  "bulk-load-calendar": bulkLoadCalendar.handler,
+  "cache-calendar": cacheCalendar.handler,
+  "cache-news": cacheNews.handler,
+  "check-todays-actuals": checkTodaysActuals.handler,
+  "collect-scanner-snapshot": collectScannerSnapshot.handler,
+  "contact": contact.handler,
+  "deskai": deskai.handler,
+  "econ-calendar": econCalendar.handler,
+  "event-history": eventHistory.handler,
+  "historical-fx": historicalFx.handler,
+  "instrument-insight": instrumentInsight.handler,
+  "market-quotes": marketQuotes.handler,
+  "news-feed": newsFeed.handler,
+  "render-calendar": renderCalendar.handler,
+  "render-news": renderNews.handler,
+  "replay-data-forex": replayDataForex.handler,
+  "replay-data": replayData.handler,
+  "scanner-data": scannerData.handler,
+};
+
+// These two pages are rendered server-side before the browser's JS runs,
+// replacing what netlify.toml used to do with status-200 rewrites.
+const PAGE_ROUTES = {
+  "/news.html": renderNews.handler,
+  "/calendar.html": renderCalendar.handler,
+};
+
+export const onRequest = async (context) => {
+  const url = new URL(context.request.url);
+  const path = url.pathname;
+
+  let handler = PAGE_ROUTES[path];
+
+  if (!handler) {
+    const match = path.match(/^\/api\/([a-z0-9-]+)\/?$/);
+    if (match) handler = API_ROUTES[match[1]];
+    if (!handler) return context.next();
+  }
+
+  try {
+    const event = await buildEvent(context.request, url);
+    return toResponse(await handler(event, context));
+  } catch (err) {
+    console.error(`${path} failed:`, err && err.stack ? err.stack : err);
+    return new Response(
+      JSON.stringify({ error: "Internal error", detail: err && err.message ? err.message : String(err) }),
+      { status: 500, headers: { "content-type": "application/json" } }
+    );
+  }
+};
