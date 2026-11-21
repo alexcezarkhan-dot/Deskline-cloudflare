@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1G086VGN7W"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-1G086VGN7W');
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your profile | DeskTerminal</title>
+<meta name="description" content="Your DeskTerminal profile — update your display name, phone number and bio, review your account details and manage your watchlist.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://deskterminal.com/profile">
+<style>
+  :root{
+    --bg:#0E1116; --panel:#151A22; --panel-2:#12161D;
+    --line-soft:rgba(255,255,255,0.08); --ink:#EDEFF3; --dim:#7C8598; --gold:#E8B15C;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{ background:var(--bg); color:var(--ink); font-family:Arial,Helvetica,sans-serif; min-height:100vh; }
+  .mono{ font-family:Arial,Helvetica,sans-serif; }
+
+  nav{ display:flex; justify-content:space-between; align-items:center; padding: 1.2rem 6vw; border-bottom:1px solid var(--line-soft); }
+  .wordmark{ font-size:1.25rem; font-weight:700; letter-spacing:0; }
+  .wordmark span{ color:var(--gold); }
+  .wordmark-wrap{ display:flex; align-items:center; gap:.6rem; }
+  .wordmark-bar{ width:4px; height:22px; background:var(--gold); border-radius:2px; flex-shrink:0; }
+  .nav-icon{ width:15px; height:15px; flex-shrink:0; }
+  .nav-right{ display:flex; align-items:center; gap:1.2rem; }
+  .nav-clock{ font-size:0.875rem; color:var(--dim); white-space:nowrap; }
+
+  .mobile-subnav{
+    display:none;
+    overflow-x:auto; white-space:nowrap;
+    background:var(--panel-2); border-bottom:1px solid var(--line-soft);
+    -ms-overflow-style:none; scrollbar-width:none;
+  }
+  .mobile-subnav::-webkit-scrollbar{ display:none; }
+  .mobile-subnav a{
+    display:inline-block; padding:.65rem .9rem;
+    font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; color:var(--dim);
+    text-decoration:none; border-bottom:2px solid transparent;
+  }
+  .mobile-subnav a.active{ color:var(--gold); border-bottom-color:var(--gold); }
+
+    .navlinks{ display:flex; gap:1.8rem; font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; letter-spacing:0; }
+  .navlinks a{ color:var(--dim); text-decoration:none; transition:color .15s, background-color .15s;  padding:.3rem .6rem; border-radius:4px;}
+  .navlinks a:hover{ color:#1a1206; background-color:var(--gold); }
+  .navlinks a.active{ color:var(--gold); }
+
+@media (max-width:860px){
+    .navlinks{ display:none; }
+    .nav-clock{ display:none; }
+    .mobile-subnav{ display:flex; }
+  }
+
+
+  article{ max-width: 740px; margin: 0 auto; padding: 3.5rem 6vw 4rem; }
+  .eyebrow{
+    font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; letter-spacing:0;
+    text-transform:none; color:var(--gold); margin-bottom:1rem;
+  }
+  h1{ font-size: clamp(2rem, 4.5vw, 2.8rem); font-weight:700; letter-spacing:0; line-height:1.15; margin-bottom:1.4rem; }
+  h2{ font-size:1.25rem; font-weight:600; margin:2.2rem 0 .9rem; }
+  p{ font-size:1.02rem; line-height:1.8; color:#D7DAE1; margin-bottom:1.1rem; }
+  .lead{ font-size:1.15rem; color:var(--ink); }
+  ul{ margin: 0 0 1.1rem 1.2rem; }
+  li{ font-size:1rem; line-height:1.8; color:#D7DAE1; margin-bottom:.5rem; }
+  strong{ color:var(--ink); }
+
+  .signature{
+    margin-top:2.5rem; padding-top:1.8rem; border-top:1px solid var(--line-soft);
+    display:flex; align-items:center; gap:1rem;
+  }
+  .sig-mark{
+    width:44px; height:44px; border-radius:50%;
+    background: linear-gradient(135deg, var(--gold), #B9803A);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; color:#1A1305; font-size:1.1rem; flex-shrink:0;
+  }
+  .sig-name{ font-weight:600; font-size:0.875rem; }
+  .sig-role{ font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; color:var(--dim); margin-top:.15rem; }
+
+  .disclaimer-box{
+    margin-top:2.5rem;
+    background: var(--panel);
+    border:1px solid var(--line-soft);
+    border-radius:6px;
+    padding:1.3rem 1.5rem;
+  }
+  .disclaimer-box p{ font-size:0.875rem; color:var(--dim); line-height:1.7; margin-bottom:0; }
+
+  footer{
+    text-align:center; padding: 1.8rem; font-family:Arial,Helvetica,sans-serif;
+    font-size:0.75rem; color: var(--dim); border-top:1px solid var(--line-soft);
+  }
+  footer a{ color:var(--gold); text-decoration:none; margin: 0 .5rem; }
+
+    /* ---------------- DeskAi floating chatbox (v2) ---------------- */
+  @keyframes deskaiPulseRing{
+    0%{ box-shadow: 0 0 0 0 rgba(232,177,92,0.45); }
+    70%{ box-shadow: 0 0 0 14px rgba(232,177,92,0); }
+    100%{ box-shadow: 0 0 0 0 rgba(232,177,92,0); }
+  }
+  @keyframes deskaiPanelIn{
+    from{ opacity:0; transform: translateY(12px) scale(.97); }
+    to{ opacity:1; transform: translateY(0) scale(1); }
+  }
+  @keyframes deskaiBounce{
+    0%,80%,100%{ transform: scale(0.6); opacity:.4; }
+    40%{ transform: scale(1); opacity:1; }
+  }
+  @keyframes deskaiShimmer{
+    0%,100%{ transform: rotate(0deg) scale(1); }
+    50%{ transform: rotate(12deg) scale(1.08); }
+  }
+
+  .deskai-toggle-wrap{
+    position: fixed;
+    right: 24px; bottom: 24px;
+    z-index: 999;
+    display:flex; flex-direction:column; align-items:center; gap:.55rem;
+  }
+  .deskai-toggle{
+    width: 62px; height: 62px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #FFD98E, var(--gold) 45%, #B9803A);
+    border: none;
+    cursor: pointer;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.4);
+    transition: transform .18s ease;
+    padding:0;
+    animation: deskaiPulseRing 2.8s ease-out infinite;
+  }
+  .deskai-toggle:hover{ transform: scale(1.08); }
+  .deskai-toggle:hover .deskai-spark{ animation: deskaiShimmer .6s ease-in-out; }
+  .deskai-spark{ width:27px; height:27px; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.25)); }
+  .deskai-toggle-label{
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:0.75rem;
+    letter-spacing:0;
+    color: var(--gold);
+    background: var(--panel);
+    border:1px solid var(--line-soft);
+    padding:.28rem .65rem;
+    border-radius:12px;
+    white-space:nowrap;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+  }
+
+  .deskai-panel{
+    position: fixed;
+    right: 24px; bottom: 118px;
+    z-index: 999;
+    width: 370px;
+    max-width: calc(100vw - 32px);
+    height: 540px;
+    max-height: calc(100vh - 140px);
+    background: var(--panel);
+    border: 1px solid rgba(232,177,92,0.25);
+    border-radius: 18px;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(0,0,0,0.2);
+  }
+  .deskai-panel.open{
+    display:flex;
+    animation: deskaiPanelIn .22s cubic-bezier(.2,.9,.3,1.2);
+  }
+
+  .deskai-header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 1rem 1.15rem;
+    border-bottom: 1px solid rgba(232,177,92,0.18);
+    background: linear-gradient(135deg, rgba(232,177,92,0.14), rgba(232,177,92,0.02));
+  }
+  .deskai-header-title{ display:flex; align-items:center; gap:.65rem; }
+  .deskai-header-title .mark{
+    width:32px; height:32px; border-radius:50%;
+    background: linear-gradient(145deg, #FFD98E, var(--gold) 45%, #B9803A);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.4);
+    flex-shrink:0;
+  }
+  .deskai-header-title .mark svg{ width:16px; height:16px; }
+  .deskai-header-title span{ font-weight:700; font-size:0.875rem; letter-spacing:0; }
+  .deskai-header-sub{
+    font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim);
+    display:flex; align-items:center; gap:.35rem; margin-top:.1rem;
+  }
+  .deskai-header-sub .live-dot{
+    width:6px; height:6px; border-radius:50%; background:#4ADE80;
+    box-shadow: 0 0 6px rgba(74,222,128,0.7);
+  }
+  .deskai-close{
+    background:transparent; border:none; color:var(--dim); cursor:pointer; font-size:1.1rem;
+    line-height:1; padding:.3rem; border-radius:6px;
+  }
+  .deskai-close:hover{ color:var(--ink); background:rgba(255,255,255,0.06); }
+
+  .deskai-messages{
+    flex:1;
+    overflow-y:auto;
+    padding: 1.1rem 1.1rem;
+    display:flex; flex-direction:column; gap:.9rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(232,177,92,0.35) transparent;
+  }
+  .deskai-messages::-webkit-scrollbar{ width:5px; }
+  .deskai-messages::-webkit-scrollbar-thumb{ background: rgba(232,177,92,0.3); border-radius:3px; }
+
+  .deskai-row{ display:flex; gap:.55rem; align-items:flex-end; }
+  .deskai-row.user{ flex-direction:row-reverse; }
+  .deskai-avatar{
+    width:24px; height:24px; border-radius:50%;
+    background: linear-gradient(145deg, #FFD98E, var(--gold) 45%, #B9803A);
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .deskai-avatar svg{ width:12px; height:12px; }
+
+  .deskai-msg{
+    max-width: 76%;
+    padding: .68rem .9rem;
+    border-radius: 14px;
+    font-size:0.875rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+  }
+  .deskai-msg.user{
+    background: linear-gradient(135deg, #FFD98E, var(--gold));
+    color: #1A1305;
+    font-weight:500;
+    border-bottom-right-radius:4px;
+  }
+  .deskai-msg.assistant{
+    background: var(--panel-2);
+    border: 1px solid var(--line-soft);
+    color: #E4E7EE;
+    border-bottom-left-radius:4px;
+  }
+  .deskai-msg.err{
+    background: rgba(251,107,91,0.1);
+    border: 1px solid rgba(251,107,91,0.3);
+    color: #FB6B5B;
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:0.875rem;
+    border-bottom-left-radius:4px;
+  }
+
+  .deskai-thinking-row{ display:flex; gap:.55rem; align-items:center; }
+  .deskai-thinking-bubble{
+    background: var(--panel-2);
+    border: 1px solid var(--line-soft);
+    border-radius: 14px;
+    border-bottom-left-radius:4px;
+    padding: .75rem 1rem;
+    display:flex; gap:4px; align-items:center;
+  }
+  .deskai-thinking-bubble span{
+    width:6px; height:6px; border-radius:50%;
+    background: var(--gold);
+    animation: deskaiBounce 1.1s ease-in-out infinite;
+  }
+  .deskai-thinking-bubble span:nth-child(2){ animation-delay:.15s; }
+  .deskai-thinking-bubble span:nth-child(3){ animation-delay:.3s; }
+
+  .deskai-welcome{
+    font-size:0.875rem; color:var(--dim); line-height:1.65; padding: .1rem .1rem 0;
+  }
+  .deskai-quick{
+    display:flex; flex-wrap:wrap; gap:.45rem; padding: 0 1.1rem 1rem;
+  }
+  .deskai-quick button{
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:0.75rem;
+    background: rgba(232,177,92,0.06);
+    border:1px solid rgba(232,177,92,0.25);
+    color:var(--gold);
+    padding:.4rem .75rem;
+    border-radius:20px;
+    cursor:pointer;
+    transition: background .15s, transform .15s;
+  }
+  .deskai-quick button:hover{ background: rgba(232,177,92,0.16); transform: translateY(-1px); }
+
+  .deskai-input-row{
+    display:flex; gap:.55rem; align-items:center;
+    padding: .85rem .9rem;
+    border-top:1px solid var(--line-soft);
+    background: var(--panel-2);
+  }
+  .deskai-input{
+    flex:1;
+    background: var(--panel);
+    border:1px solid var(--line-soft);
+    border-radius:22px;
+    padding:.65rem 1rem;
+    color:var(--ink);
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:0.875rem;
+    outline:none;
+    transition: border-color .15s;
+  }
+  .deskai-input:focus{ border-color:var(--gold); }
+  .deskai-send{
+    background: linear-gradient(145deg, #FFD98E, var(--gold) 60%, #B9803A);
+    border:none;
+    border-radius:50%;
+    width:38px; height:38px;
+    color:#1A1305;
+    font-weight:700;
+    cursor:pointer;
+    flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    transition: transform .15s;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.4);
+  }
+  .deskai-send:hover{ transform: scale(1.08); }
+  .deskai-send svg{ width:16px; height:16px; }
+
+  @media (max-width: 480px){
+    .deskai-panel{ right:16px; left:16px; width:auto; bottom:108px; }
+    .deskai-toggle-wrap{ right:16px; bottom:16px; }
+  }
+  /* ---------------- Hamburger + nav drawer ---------------- */
+  .nav-left{ display:flex; align-items:center; gap:.9rem; }
+  .hamburger-btn{
+    background:transparent; border:1px solid var(--line-soft); border-radius:5px;
+    width:34px; height:34px; cursor:pointer; flex-shrink:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  }
+  .hamburger-btn span{ width:16px; height:2px; background:var(--dim); border-radius:1px; transition: background .15s; }
+  .hamburger-btn:hover{ border-color:var(--gold); }
+  .hamburger-btn:hover span{ background:var(--gold); }
+
+  .nav-drawer-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,0.55);
+    z-index:1000; display:none;
+  }
+  .nav-drawer-overlay.open{ display:block; }
+  .nav-drawer{
+    position:fixed; top:0; left:0; bottom:0;
+    width:280px; max-width:82vw;
+    background:var(--panel); border-right:1px solid var(--line-soft);
+    z-index:1001;
+    transform: translateX(-100%);
+    transition: transform .25s ease;
+    display:flex; flex-direction:column;
+  }
+  .nav-drawer.open{ transform: translateX(0); }
+  .nav-drawer-header{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:1.2rem 1.3rem; border-bottom:1px solid var(--line-soft);
+  }
+  .drawer-close{ background:transparent; border:none; color:var(--dim); font-size:1.2rem; cursor:pointer; line-height:1; }
+  .drawer-close:hover{ color:var(--ink); }
+  .nav-drawer-links{ display:flex; flex-direction:column; padding:.6rem 0; }
+  .nav-drawer-links a{
+    padding:.85rem 1.3rem;
+    font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; letter-spacing:0;
+    color:var(--dim); text-decoration:none;
+    border-left:2px solid transparent;
+  }
+  .nav-drawer-links a:hover{ color:var(--ink); background:var(--panel-2); }
+  .nav-drawer-links a.active{ color:var(--gold); border-left-color:var(--gold); background:var(--panel-2); }
+  .nav-drawer-note{
+    margin-top:auto;
+    padding:1rem 1.3rem;
+    font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim);
+    border-top:1px solid var(--line-soft);
+  }
+
+
+  /* ---------------- Auth: login/signup + profile ---------------- */
+  .auth-slot{ display:flex; align-items:center; gap:.6rem; margin-left:1.4rem; }
+  .auth-btn{
+    font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; font-weight:600;
+    padding:.32rem .65rem; border-radius:4px; cursor:pointer;
+    border:1px solid var(--line-soft); background:transparent; color:var(--dim);
+  }
+  .auth-btn:hover{ border-color:var(--gold); color:var(--gold); }
+  .auth-btn.primary{
+    background: linear-gradient(145deg, #FFD98E, var(--gold) 60%, #B9803A);
+    border:none; color:#1A1305;
+  }
+  .auth-btn.primary:hover{ opacity:.92; }
+
+  .auth-avatar-btn{
+    width:34px; height:34px; border-radius:50%; overflow:hidden;
+    border:1px solid var(--line-soft); cursor:pointer; background:var(--panel-2);
+    display:flex; align-items:center; justify-content:center; padding:0;
+  }
+  .auth-avatar-btn img{ width:100%; height:100%; object-fit:cover; }
+  .auth-avatar-btn .initial{ font-family:Arial,Helvetica,sans-serif; font-weight:700; color:var(--gold); font-size:0.875rem; }
+
+  .auth-modal-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:1100; display:none;
+    align-items:center; justify-content:center;
+  }
+  .auth-modal-overlay.open{ display:flex; }
+  .auth-modal{
+    width:340px; max-width:90vw;
+    background:var(--panel); border:1px solid var(--line-soft); border-radius:12px;
+    padding:1.8rem; position:relative;
+  }
+  .auth-modal-close{
+    position:absolute; top:.9rem; right:.9rem;
+    background:transparent; border:none; color:var(--dim); font-size:1.1rem; cursor:pointer;
+  }
+  .auth-modal-close:hover{ color:var(--ink); }
+  .auth-modal h2{ font-size:1.1rem; font-weight:700; margin-bottom:.4rem; }
+  .auth-modal p{ font-size:0.875rem; color:var(--dim); margin-bottom:1.4rem; line-height:1.5; }
+  .auth-provider-btn{
+    width:100%; display:flex; align-items:center; justify-content:center; gap:.6rem;
+    padding:.75rem; border-radius:6px; border:1px solid var(--line-soft);
+    background:var(--panel-2); color:var(--ink);
+    font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; font-weight:500;
+    cursor:pointer; margin-bottom:.7rem;
+  }
+  .auth-provider-btn:hover{ border-color:var(--gold); }
+  .auth-provider-btn svg{ width:18px; height:18px; flex-shrink:0; }
+  .auth-modal-note{
+    font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim);
+    margin-top:1rem; line-height:1.6; text-align:center;
+  }
+
+  .profile-dropdown{
+    position:fixed; top:64px; right:6vw; z-index:1090;
+    width:300px; background:var(--panel); border:1px solid var(--line-soft);
+    border-radius:10px; box-shadow:0 12px 32px rgba(0,0,0,0.5);
+    display:none; overflow:hidden;
+  }
+  .profile-dropdown.open{ display:block; }
+  .profile-header{
+    display:flex; align-items:center; gap:.8rem;
+    padding:1.1rem; border-bottom:1px solid var(--line-soft); background:var(--panel-2);
+  }
+  .profile-header img{ width:44px; height:44px; border-radius:50%; object-fit:cover; }
+  .profile-header .initial{
+    width:44px; height:44px; border-radius:50%; background:var(--panel);
+    display:flex; align-items:center; justify-content:center;
+    font-family:Arial,Helvetica,sans-serif; font-weight:700; color:var(--gold); font-size:1.1rem;
+  }
+  .profile-header-name{ font-weight:600; font-size:0.875rem; }
+  .profile-header-email{ font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim); margin-top:.15rem; }
+
+  .profile-fields{ padding:.9rem 1.1rem; display:flex; flex-direction:column; gap:.6rem; }
+  .profile-field{ display:flex; justify-content:space-between; gap:.6rem; }
+  .profile-field-label{
+    font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; letter-spacing:0;
+    text-transform:none; color:var(--dim); flex-shrink:0;
+  }
+  .profile-field-value{ font-size:0.875rem; color:var(--ink); text-align:right; word-break:break-word; }
+  .profile-field-value.mono{ font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; }
+  .profile-field-clickable{ cursor:pointer; }
+  .profile-field-clickable:hover .profile-field-label{ color:var(--gold); }
+  .watchlist-chips{ display:flex; flex-wrap:wrap; gap:.4rem; padding:.2rem 0 .3rem; }
+  .watchlist-chip{
+    display:inline-flex; align-items:center; gap:.35rem;
+    background:var(--panel-2); border:1px solid var(--line-soft); border-radius:5px;
+    padding:.3rem .5rem; font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--ink);
+  }
+  .watchlist-chip-remove{
+    background:transparent; border:none; color:var(--dim); cursor:pointer; font-size:0.875rem; padding:0; line-height:1;
+  }
+  .watchlist-chip-remove:hover{ color:#FB6B5B; }
+  .watchlist-empty{
+    font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim);
+    padding:.4rem 0; line-height:1.5;
+  }
+
+  .profile-actions{ padding:.7rem 1.1rem 1.1rem; border-top:1px solid var(--line-soft); }
+  .profile-signout{
+    width:100%; padding:.6rem; border-radius:6px; border:1px solid rgba(251,107,91,0.35);
+    background:rgba(251,107,91,0.08); color:#FB6B5B;
+    font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; font-weight:600; cursor:pointer;
+  }
+  .profile-signout:hover{ background:rgba(251,107,91,0.15); }
+
+  @media (max-width: 600px){
+    .auth-slot .auth-btn-label{ display:none; }
+    .profile-dropdown{ right:4vw; left:4vw; width:auto; }
+  }
+
+  /* ---------------- Profile page ---------------- */
+  .pf-wrap{ max-width:1040px; margin:0 auto; padding:3rem 6vw 4.5rem; }
+  .pf-head{
+    display:flex; align-items:center; justify-content:space-between; gap:1.5rem; flex-wrap:wrap;
+    padding-bottom:1.8rem; border-bottom:1px solid var(--line-soft);
+  }
+  .pf-identity{ display:flex; align-items:center; gap:1.2rem; min-width:0; }
+  .pf-avatar{
+    width:92px; height:92px; border-radius:50%; overflow:hidden; flex-shrink:0; padding:0;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg, rgba(232,177,92,.22), rgba(232,177,92,.05));
+    border:2px solid rgba(232,177,92,.4);
+    font-family:Arial,Helvetica,sans-serif; font-size:2rem; font-weight:700; color:var(--gold);
+  }
+  .pf-avatar img{ width:100%; height:100%; object-fit:cover; }
+  .pf-eyebrow{
+    font-family:Arial,Helvetica,sans-serif; font-size:0.6875rem; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--gold); margin-bottom:.35rem;
+  }
+  .pf-name{ font-size:clamp(1.6rem, 3.4vw, 2.15rem); font-weight:700; line-height:1.15; margin:0 0 .3rem; }
+  .pf-sub{ font-size:0.9375rem; color:var(--dim); word-break:break-word; }
+  .pf-badges{ display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.6rem; }
+  .pf-badge{
+    display:inline-block; padding:.2rem .5rem; border-radius:4px;
+    font-family:Arial,Helvetica,sans-serif; font-size:0.6875rem; font-weight:700;
+    letter-spacing:.05em; text-transform:uppercase;
+    color:var(--gold); background:rgba(232,177,92,.12); border:1px solid rgba(232,177,92,.25);
+  }
+  .pf-badge.quiet{
+    color:var(--dim); background:var(--panel-2); border-color:var(--line-soft);
+    text-transform:none; letter-spacing:0; font-weight:600;
+  }
+  .pf-head-actions{ display:flex; gap:.6rem; flex-wrap:wrap; }
+  .pf-head-actions[hidden]{ display:none; }
+  .pf-btn{
+    font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; font-weight:600;
+    padding:.62rem 1.1rem; border-radius:7px; cursor:pointer;
+    border:1px solid var(--line-soft); background:var(--panel-2); color:var(--ink);
+    transition: border-color .15s, filter .15s;
+  }
+  .pf-btn:hover{ border-color:rgba(232,177,92,.45); }
+  .pf-btn.primary{ background:linear-gradient(145deg,#FFD98E,var(--gold) 60%,#B9803A); border-color:transparent; color:#1A1305; }
+  .pf-btn.primary:hover{ filter:brightness(1.04); }
+  .pf-btn.danger{ color:#FB6B5B; background:rgba(251,107,91,.06); border-color:rgba(251,107,91,.35); }
+  .pf-btn:disabled{ opacity:.55; cursor:default; }
+
+  .pf-loading{ padding:3.5rem 0; text-align:center; color:var(--dim); font-family:Arial,Helvetica,sans-serif; font-size:0.9375rem; }
+
+  .pf-gate{ max-width:470px; margin:4.5rem auto 0; text-align:center; }
+  .pf-gate-mark{
+    width:64px; height:64px; margin:0 auto 1.3rem; border-radius:50%;
+    background:rgba(232,177,92,.1); border:1px solid rgba(232,177,92,.3);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .pf-gate-mark svg{ width:28px; height:28px; stroke:var(--gold); }
+  .pf-gate h2{ font-size:1.3rem; font-weight:700; margin-bottom:.6rem; }
+  .pf-gate p{ font-size:0.9375rem; line-height:1.7; color:var(--dim); margin-bottom:1.6rem; }
+
+  .pf-grid{ display:grid; grid-template-columns:1.35fr .85fr; gap:1.1rem; margin-top:1.8rem; align-items:start; }
+  .pf-grid[hidden]{ display:none; }
+  .pf-card{ background:var(--panel); border:1px solid var(--line-soft); border-radius:12px; padding:1.4rem 1.5rem; }
+  .pf-card-title{
+    font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; font-weight:700;
+    letter-spacing:.1em; text-transform:uppercase; color:var(--dim); margin:0 0 1rem;
+  }
+  .pf-about{ grid-column:1 / -1; }
+  .pf-watch{ grid-column:1 / -1; }
+  .pf-bio{ font-size:1.02rem; line-height:1.8; color:#D7DAE1; margin:0; white-space:pre-line; word-break:break-word; }
+  .pf-bio.is-empty{ color:var(--dim); font-style:italic; }
+  .pf-list{ display:grid; gap:.85rem; margin:0; }
+  .pf-list > div{ display:flex; justify-content:space-between; align-items:baseline; gap:1rem; }
+  .pf-list dt{ font-family:Arial,Helvetica,sans-serif; font-size:0.8125rem; color:var(--dim); flex-shrink:0; }
+  .pf-list dd{ margin:0; font-size:0.9375rem; color:var(--ink); text-align:right; word-break:break-word; }
+  .pf-list dd.is-empty{ color:var(--dim); font-style:italic; }
+  .pf-list dd.mono{ font-family:Arial,Helvetica,sans-serif; font-size:0.8125rem; letter-spacing:.02em; }
+  .pf-link{ display:inline-block; margin-top:1.1rem; font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; font-weight:600; color:var(--gold); text-decoration:none; }
+  .pf-link:hover{ text-decoration:underline; }
+  .pf-card-head{ display:flex; align-items:baseline; justify-content:space-between; gap:1rem; }
+  .pf-watch .pf-card-title{ margin-bottom:0; }
+  .pf-watch .pf-chips{ margin-top:1rem; }
+  .pf-count{ font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim); }
+  .pf-chips{ display:flex; flex-wrap:wrap; gap:.45rem; }
+  .pf-chip{
+    display:inline-flex; align-items:center; gap:.4rem;
+    background:var(--panel-2); border:1px solid var(--line-soft); border-radius:6px;
+    padding:.34rem .5rem .34rem .65rem;
+    font-family:Arial,Helvetica,sans-serif; font-size:0.8125rem; color:var(--ink);
+  }
+  .pf-chip button{ background:transparent; border:none; color:var(--dim); cursor:pointer; font-size:0.8125rem; line-height:1; padding:0; }
+  .pf-chip button:hover{ color:#FB6B5B; }
+  .pf-chip button:disabled{ opacity:.5; cursor:default; }
+  .pf-watch-empty{ font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; color:var(--dim); line-height:1.6; }
+
+  .pf-edit{ margin-top:1.1rem; }
+  .pf-form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:0 1rem; }
+  .pf-field{ display:block; margin-bottom:1rem; }
+  .pf-field.full{ grid-column:1 / -1; }
+  .pf-field > span{ display:block; font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim); margin-bottom:.35rem; }
+  .pf-field input, .pf-field textarea{
+    width:100%; box-sizing:border-box; background:var(--panel-2);
+    border:1px solid var(--line-soft); border-radius:7px; color:var(--ink);
+    font-family:Arial,Helvetica,sans-serif; font-size:0.9375rem; padding:.6rem .7rem; outline:none;
+    transition:border-color .15s;
+  }
+  .pf-field input:focus, .pf-field textarea:focus{ border-color:var(--gold); }
+  .pf-field textarea{ resize:vertical; min-height:96px; line-height:1.6; }
+  .pf-count{ display:block; text-align:right; font-family:Arial,Helvetica,sans-serif; font-size:0.6875rem; color:var(--dim); margin-top:.3rem; }
+  .pf-msg{ font-family:Arial,Helvetica,sans-serif; font-size:0.8125rem; line-height:1.5; color:#FB6B5B; margin:0 0 1rem; }
+  .pf-msg.ok{ color:#3FBF7F; }
+  .pf-form-actions{ display:flex; gap:.6rem; flex-wrap:wrap; }
+  .pf-notice{
+    margin:1.1rem 0 0; padding:.6rem .8rem; border-radius:7px;
+    background:rgba(63,191,127,.08); border:1px solid rgba(63,191,127,.3);
+    color:#3FBF7F; font-family:Arial,Helvetica,sans-serif; font-size:0.8125rem;
+  }
+
+  @media (max-width:720px){
+    .pf-wrap{ padding:2.2rem 5vw 3.5rem; }
+    .pf-head{ align-items:flex-start; }
+    .pf-gate{ margin-top:2.6rem; }
+    .pf-avatar{ width:72px; height:72px; font-size:1.6rem; }
+    .pf-grid{ grid-template-columns:1fr; }
+    .pf-about, .pf-watch{ grid-column:auto; }
+    .pf-form-grid{ grid-template-columns:1fr; }
+    .pf-head-actions{ width:100%; }
+    .pf-head-actions .pf-btn{ flex:1; }
+  }
+
+</style>
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/timezone.js"></script>
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+</head>
+<body>
+
+<nav>
+  <div class="nav-left">
+    <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+    <a class="wordmark-wrap" href="/" aria-label="DeskTerminal home">
+      <span class="wordmark-bar"></span>
+      <span class="wordmark">Desk<span>Terminal</span></span>
+    </a>
+  </div>
+  <div class="navlinks">
+    <a href="/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Home</a>
+    <a href="market"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 3 3 5-5"/></svg>Market</a>
+    <a href="calendar"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Economic Calendar</a>
+    <a href="news"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h13a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg>News</a>
+    <a href="forex-tools"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h2M8 15h2M12 15h2M16 15h2"/></svg>Forex Tools</a>
+  <a href="brokers/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M4 21V9l8-6 8 6v12M9 21v-6h6v6"/></svg>Brokers</a>
+  </div>
+  <div class="nav-right">
+    <span class="nav-clock mono" id="navClock"></span>
+    <div class="auth-slot" id="authSlot">
+    <button class="auth-btn" id="loginBtn">Sign in</button>
+  <button class="auth-btn primary" id="signupBtn">Sign up</button>
+</div>
+  </div>
+</nav>
+
+<div class="mobile-subnav" id="mobileSubnav">
+  <a href="/">Home</a>
+  <a href="market">Market</a>
+  <a href="news">News</a>
+  <a href="calendar">Calendar</a>
+  <a href="forex-tools">Forex Tools</a>
+  <a href="brokers/">Brokers</a>
+</div>
+
+<div class="nav-drawer-overlay" id="navOverlay"></div>
+<div class="nav-drawer" id="navDrawer">
+  <div class="nav-drawer-header">
+    <a class="wordmark" href="/" aria-label="DeskTerminal home">Desk<span>Terminal</span></a>
+    <button class="drawer-close" id="drawerClose">✕</button>
+  </div>
+  <div class="nav-drawer-links">
+    <a href="/">Home</a>
+    <a href="market">Market</a>
+    <a href="instruments">Instruments</a>
+    <a href="forex-tools">Forex Tools</a>
+    <a href="journal">Trading Journal</a>
+    <a href="news">News</a>
+    <a href="calendar">Economic Calendar</a>
+    <a href="opinion/">Opinion</a>
+    <a href="academy/">Academy</a>
+    <a href="brokers/">Brokers</a>
+  </div>
+  <div class="nav-drawer-note">DESKTERMINAL · FULL SITE MENU</div>
+</div>
+
+<main class="pf-wrap">
+  <div class="pf-head">
+    <div class="pf-identity">
+      <div class="pf-avatar" id="pfAvatar"><span id="pfAvatarInitial">?</span></div>
+      <div class="pf-id-text">
+        <div class="pf-eyebrow">Profile</div>
+        <h1 class="pf-name" id="pfName">Your profile</h1>
+        <div class="pf-sub" id="pfSub">Sign in to view and manage your account.</div>
+        <div class="pf-badges" id="pfBadges"></div>
+      </div>
+    </div>
+    <div class="pf-head-actions" id="pfHeadActions" hidden>
+      <button type="button" class="pf-btn primary" id="pfEditBtn">Edit profile</button>
+      <button type="button" class="pf-btn danger" id="pfSignout">Sign out</button>
+    </div>
+  </div>
+
+  <p class="pf-notice" id="pfNotice" role="status" hidden></p>
+  <div class="pf-loading" id="pfLoading">Loading your profile…</div>
+
+  <div class="pf-gate" id="pfGate" hidden>
+    <div class="pf-gate-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </div>
+    <h2>Sign in to view your profile</h2>
+    <p>Your profile, watchlist, and trading journal are tied to your DeskTerminal account.</p>
+    <button type="button" class="pf-btn primary" id="pfSignIn">Sign in with Google</button>
+  </div>
+
+  <div class="pf-grid" id="pfContent" hidden>
+    <section class="pf-card pf-about">
+      <h2 class="pf-card-title">About</h2>
+      <p class="pf-bio is-empty" id="pfBio"></p>
+    </section>
+
+    <section class="pf-card">
+      <h2 class="pf-card-title">Contact</h2>
+      <dl class="pf-list">
+        <div><dt>Email</dt><dd id="pfEmail"></dd></div>
+        <div><dt>Phone</dt><dd id="pfPhone"></dd></div>
+        <div><dt>Location</dt><dd id="pfCountry"></dd></div>
+      </dl>
+    </section>
+
+    <section class="pf-card">
+      <h2 class="pf-card-title">Account</h2>
+      <dl class="pf-list">
+        <div><dt>Role</dt><dd id="pfRole"></dd></div>
+        <div><dt>Member since</dt><dd id="pfJoined"></dd></div>
+        <div><dt>Last active</dt><dd id="pfLast"></dd></div>
+        <div><dt>Account ID</dt><dd class="mono" id="pfId"></dd></div>
+      </dl>
+      <a class="pf-link" href="journal">Open your trading journal →</a>
+    </section>
+
+    <section class="pf-card pf-watch">
+      <div class="pf-card-head">
+        <h2 class="pf-card-title">Watchlist</h2>
+        <span class="pf-count" id="pfWatchCount"></span>
+      </div>
+      <div class="pf-chips" id="pfWatch"></div>
+      <a class="pf-link" href="market">Browse the market →</a>
+    </section>
+  </div>
+
+  <section class="pf-card pf-edit" id="pfEdit" hidden>
+    <h2 class="pf-card-title">Edit profile</h2>
+    <form id="pfForm" novalidate>
+      <div class="pf-form-grid">
+        <label class="pf-field"><span>Display name</span><input id="pfNameInput" type="text" maxlength="60" autocomplete="name" placeholder="Your name"></label>
+        <label class="pf-field"><span>Phone number</span><input id="pfPhoneInput" type="tel" maxlength="30" autocomplete="tel" placeholder="+1 555 123 4567"></label>
+        <label class="pf-field full"><span>Bio</span><textarea id="pfBioInput" maxlength="280" rows="4" placeholder="Markets you follow, your approach, or a line about your experience"></textarea><span class="pf-count" id="pfBioCount">0 / 280</span></label>
+      </div>
+      <p class="pf-msg" id="pfMsg" role="alert" hidden></p>
+      <div class="pf-form-actions">
+        <button type="submit" class="pf-btn primary" id="pfSave">Save changes</button>
+        <button type="button" class="pf-btn" id="pfCancel">Cancel</button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<footer>
+  DeskTerminal · <a href="about">About</a> · <a href="contact">Contact</a> · <a href="legal/privacy-policy">Privacy</a> · <a href="legal/terms">Terms</a>
+</footer>
+
+
+
+<div class="deskai-toggle-wrap">
+  <button class="deskai-toggle" id="deskaiToggle" aria-label="Open DeskAi">
+    <svg class="deskai-spark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 1.5 L14.6 9.4 L22.5 12 L14.6 14.6 L12 22.5 L9.4 14.6 L1.5 12 L9.4 9.4 Z" fill="#1A1305"/>
+    </svg>
+  </button>
+  <span class="deskai-toggle-label">Ask DeskAi</span>
+</div>
+
+<div class="deskai-panel" id="deskaiPanel">
+  <div class="deskai-header">
+    <div class="deskai-header-title">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 1.5 L14.6 9.4 L22.5 12 L14.6 14.6 L12 22.5 L9.4 14.6 L1.5 12 L9.4 9.4 Z" fill="#1A1305"/>
+        </svg>
+      </div>
+      <div>
+        <div><span>DeskAi</span></div>
+        <div class="deskai-header-sub"><span class="live-dot"></span>AI Assistant</div>
+      </div>
+    </div>
+    <button class="deskai-close" id="deskaiClose">✕</button>
+  </div>
+  <div class="deskai-messages" id="deskaiMessages">
+    <div class="deskai-welcome" id="deskaiWelcome">Hi! I'm DeskAi — ask me anything about markets, trading, or how to use DeskTerminal.</div>
+  </div>
+  <div class="deskai-quick" id="deskaiQuick"><button data-q="What is DeskTerminal and what can I do here?">What is DeskTerminal?</button></div>
+  <div class="deskai-input-row">
+    <input type="text" class="deskai-input" id="deskaiInput" placeholder="Ask DeskAi…" autocomplete="off">
+    <button class="deskai-send" id="deskaiSend" aria-label="Send">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 12h15M13 6l6 6-6 6" stroke="#1A1305" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+</div>
+<script>
+// Live clock in the nav — updates every second, genuinely live, not static text.
+function updateNavClock(){
+  const el = document.getElementById('navClock');
+  if(!el) return;
+  el.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+}
+updateNavClock();
+setInterval(updateNavClock, 1000);
+
+window.getDeskAiContext = async function(){ return null; };
+
+
+/* ---------------- DeskAi floating chatbox (v2) ---------------- */
+(function(){
+  const SECTION = "general";
+  const toggle = document.getElementById('deskaiToggle');
+  const panel = document.getElementById('deskaiPanel');
+  const closeBtn = document.getElementById('deskaiClose');
+  const messagesEl = document.getElementById('deskaiMessages');
+  const quickEl = document.getElementById('deskaiQuick');
+  const inputEl = document.getElementById('deskaiInput');
+  const sendBtn = document.getElementById('deskaiSend');
+
+  const SPARK_SVG = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 1.5 L14.6 9.4 L22.5 12 L14.6 14.6 L12 22.5 L9.4 14.6 L1.5 12 L9.4 9.4 Z" fill="#1A1305"/></svg>';
+
+  let history = [];
+  let opened = false;
+
+  toggle.addEventListener('click', () => {
+    opened = !opened;
+    panel.classList.toggle('open', opened);
+    if(opened) inputEl.focus();
+  });
+  closeBtn.addEventListener('click', () => {
+    opened = false;
+    panel.classList.remove('open');
+  });
+
+  function addMessage(role, text){
+    const row = document.createElement('div');
+    row.className = 'deskai-row ' + (role === 'user' ? 'user' : '');
+    if(role !== 'user'){
+      row.innerHTML = `<div class="deskai-avatar">${SPARK_SVG}</div>`;
+    }
+    const bubble = document.createElement('div');
+    bubble.className = 'deskai-msg ' + role;
+    bubble.textContent = text;
+    row.appendChild(bubble);
+    messagesEl.appendChild(row);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return row;
+  }
+
+  function addThinking(){
+    const row = document.createElement('div');
+    row.className = 'deskai-thinking-row';
+    row.innerHTML = `<div class="deskai-avatar">${SPARK_SVG}</div>
+      <div class="deskai-thinking-bubble"><span></span><span></span><span></span></div>`;
+    messagesEl.appendChild(row);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return row;
+  }
+
+  async function sendToDeskAi(question){
+    if(!question.trim()) return;
+    document.getElementById('deskaiWelcome')?.remove();
+    quickEl.style.display = 'none';
+    addMessage('user', question);
+    history.push({ role:'user', text: question });
+    const thinkingRow = addThinking();
+
+    let context = null;
+    if(typeof window.getDeskAiContext === 'function'){
+      try{ context = await window.getDeskAiContext(); } catch(e){}
+    }
+
+    try{
+      const res = await fetch('/api/deskai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ section: SECTION, question, context, history: history.slice(0,-1) })
+      });
+      const data = await res.json();
+      thinkingRow.remove();
+      if(data.error){
+        addMessage('err', "DeskAi isn't available right now — it may not be set up on this site yet.");
+        return;
+      }
+      addMessage('assistant', data.answer);
+      history.push({ role:'assistant', text: data.answer });
+    } catch(e){
+      thinkingRow.remove();
+      addMessage('err', "DeskAi isn't available right now — it may not be set up on this site yet.");
+    }
+  }
+
+  sendBtn.addEventListener('click', () => {
+    const q = inputEl.value.trim();
+    if(!q) return;
+    inputEl.value = '';
+    sendToDeskAi(q);
+  });
+  inputEl.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter'){
+      const q = inputEl.value.trim();
+      if(!q) return;
+      inputEl.value = '';
+      sendToDeskAi(q);
+    }
+  });
+  quickEl.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => sendToDeskAi(btn.dataset.q));
+  });
+})();
+
+</script>
+
+
+<script>
+(function(){
+  const btn = document.getElementById('hamburgerBtn');
+  const drawer = document.getElementById('navDrawer');
+  const overlay = document.getElementById('navOverlay');
+  const closeBtn = document.getElementById('drawerClose');
+  if(!btn || !drawer || !overlay || !closeBtn) return;
+  function openDrawer(){ drawer.classList.add('open'); overlay.classList.add('open'); }
+  function closeDrawer(){ drawer.classList.remove('open'); overlay.classList.remove('open'); }
+  btn.addEventListener('click', openDrawer);
+  closeBtn.addEventListener('click', closeDrawer);
+  overlay.addEventListener('click', closeDrawer);
+})();
+</script>
+
+
+
+
+<div class="profile-dropdown" id="profileDropdown">
+  <div class="profile-header" id="profileHeaderContent"></div>
+  <div class="profile-fields" id="profileFields"></div>
+  <div class="profile-actions">
+    <button class="profile-signout" id="signOutBtn">Sign out</button>
+  </div>
+</div>
+
+
+<script src="assets/auth.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+/* ---------------- Supabase Auth ---------------- */
+// ⚠️ Fill these in with your own Supabase project's values (Project Settings → API).
+// The publishable/anon key is safe to expose in frontend code by design —
+// Row Level Security (set up via supabase-schema.sql) is what keeps data private.
+const SUPABASE_URL = 'https://odlyvhxhktdjrydpkmta.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_8mQirQVDHgBFP63rsVrPgw_43dWQv07';
+
+const sb = window.supabase
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
+
+// Exposed globally so any page's other scripts (e.g. a watchlist button on
+// the Market page) can check who's logged in and read/update their profile.
+window.currentUser = null;
+window.currentProfile = null;
+
+const authSlot = document.getElementById('authSlot');
+const loginBtn = document.getElementById('loginBtn');
+const signupBtn = document.getElementById('signupBtn');
+const authModalOverlay = document.getElementById('authModalOverlay');
+const authModalClose = document.getElementById('authModalClose');
+const googleLoginBtn = document.getElementById('googleLoginBtn');
+const facebookLoginBtn = document.getElementById('facebookLoginBtn');
+const profileDropdown = document.getElementById('profileDropdown');
+const profileHeaderContent = document.getElementById('profileHeaderContent');
+const profileFields = document.getElementById('profileFields');
+const signOutBtn = document.getElementById('signOutBtn');
+
+function openAuthModal(){ authModalOverlay.classList.add('open'); }
+function closeAuthModal(){ authModalOverlay.classList.remove('open'); }
+window.openAuthModal = openAuthModal;
+loginBtn?.addEventListener('click', openAuthModal);
+signupBtn?.addEventListener('click', openAuthModal);
+authModalClose?.addEventListener('click', closeAuthModal);
+authModalOverlay?.addEventListener('click', (e) => { if(e.target === authModalOverlay) closeAuthModal(); });
+
+async function signInWith(provider){
+  if(!sb){ alert('Sign-in is not configured on this site yet.'); return; }
+  await sb.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.href } });
+}
+googleLoginBtn?.addEventListener('click', () => signInWith('google'));
+facebookLoginBtn?.addEventListener('click', () => signInWith('facebook'));
+
+function fmtDate(iso){
+  if(!iso) return '—';
+  return new Date(iso).toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' });
+}
+function fmtDateTime(iso){
+  if(!iso) return '—';
+  return new Date(iso).toLocaleString(undefined, { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+
+async function detectCountry(){
+  try{
+    const res = await fetch('https://ipapi.co/json/');
+    const data = await res.json();
+    return data.country_name || null;
+  } catch(e){ return null; }
+}
+
+let watchlistExpanded = false;
+
+function renderProfileFields(){
+  const profile = window.currentProfile;
+  const user = window.currentUser;
+  if(!profile || !user) return;
+
+  const photo = user.user_metadata?.avatar_url || user.user_metadata?.picture;
+  const watchlist = Array.isArray(profile.watchlist) ? profile.watchlist : [];
+  const favoritesCount = Array.isArray(profile.favorites) ? profile.favorites.length : 0;
+
+  const watchlistChips = watchlist.length
+    ? `<div class="watchlist-chips">${watchlist.map(sym => `
+        <span class="watchlist-chip">${sym}<button class="watchlist-chip-remove" data-symbol="${sym}">✕</button></span>
+      `).join('')}</div>`
+    : `<div class="watchlist-empty">No symbols yet — use the ☆ button on the Market chart to add one.</div>`;
+
+  profileFields.innerHTML = `
+    <div class="profile-field"><span class="profile-field-label">ID</span><span class="profile-field-value mono">${user.id.slice(0,8)}…</span></div>
+    <div class="profile-field"><span class="profile-field-label">Name</span><span class="profile-field-value">${profile.name || '—'}</span></div>
+    <div class="profile-field"><span class="profile-field-label">Email</span><span class="profile-field-value">${profile.email || '—'}</span></div>
+    <div class="profile-field"><span class="profile-field-label">Photo</span><span class="profile-field-value">${photo ? 'Set' : '—'}</span></div>
+    <div class="profile-field"><span class="profile-field-label">Country</span><span class="profile-field-value">${profile.country || '—'}</span></div>
+    <div class="profile-field"><span class="profile-field-label">Joined</span><span class="profile-field-value mono">${fmtDate(profile.created_at)}</span></div>
+    <div class="profile-field"><span class="profile-field-label">Last Login</span><span class="profile-field-value mono">${fmtDateTime(profile.last_login)}</span></div>
+    <div class="profile-field"><span class="profile-field-label">Role</span><span class="profile-field-value">${profile.role || 'member'}</span></div>
+    <div class="profile-field profile-field-clickable" id="watchlistToggleRow"><span class="profile-field-label">Watchlist ${watchlistExpanded ? '▲' : '▼'}</span><span class="profile-field-value">${watchlist.length} item${watchlist.length===1?'':'s'}</span></div>
+    ${watchlistExpanded ? watchlistChips : ''}
+    <div class="profile-field"><span class="profile-field-label">Favorites</span><span class="profile-field-value">${favoritesCount} item${favoritesCount===1?'':'s'}</span></div>
+  `;
+
+  document.getElementById('watchlistToggleRow')?.addEventListener('click', () => {
+    watchlistExpanded = !watchlistExpanded;
+    renderProfileFields();
+  });
+  profileFields.querySelectorAll('.watchlist-chip-remove').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      await window.toggleWatchlist(btn.dataset.symbol);
+    });
+  });
+}
+
+async function loadProfileUI(user){
+  window.currentUser = user;
+  authSlot.innerHTML = '';
+  const avatarBtn = document.createElement('button');
+  avatarBtn.className = 'auth-avatar-btn';
+  avatarBtn.id = 'avatarBtn';
+  const photo = user.user_metadata?.avatar_url || user.user_metadata?.picture;
+  const name = user.user_metadata?.full_name || user.user_metadata?.name || user.email;
+  avatarBtn.innerHTML = photo
+    ? `<img src="${photo}" alt="">`
+    : `<span class="initial">${(name || '?').charAt(0).toUpperCase()}</span>`;
+  authSlot.appendChild(avatarBtn);
+
+  avatarBtn.addEventListener('click', () => {
+    profileDropdown.classList.toggle('open');
+  });
+  document.addEventListener('click', (e) => {
+    if(!avatarBtn.contains(e.target) && !profileDropdown.contains(e.target)){
+      profileDropdown.classList.remove('open');
+    }
+  });
+
+  // Fetch (and lazily create/update) the profile row — private to this user via RLS.
+  let { data: profile } = await sb.from('profiles').select('*').eq('id', user.id).single();
+
+  if(!profile){
+    let country = await detectCountry();
+    const { data: created } = await sb.from('profiles').insert({
+      id: user.id,
+      name: name,
+      email: user.email,
+      photo_url: photo,
+      country: country,
+      last_login: new Date().toISOString(),
+    }).select().single();
+    profile = created;
+  } else {
+    const updates = { last_login: new Date().toISOString() };
+    if(!profile.country){
+      const country = await detectCountry();
+      if(country) updates.country = country;
+    }
+    const { data: updated } = await sb.from('profiles').update(updates).eq('id', user.id).select().single();
+    profile = updated || profile;
+  }
+
+  window.currentProfile = profile;
+
+  profileHeaderContent.innerHTML = `
+    ${photo ? `<img src="${photo}" alt="">` : `<div class="initial">${(name||'?').charAt(0).toUpperCase()}</div>`}
+    <div>
+      <div class="profile-header-name">${profile.name || name || 'Trader'}</div>
+      <div class="profile-header-email">${profile.email || user.email}</div>
+    </div>
+  `;
+
+  renderProfileFields();
+  if(typeof window.onAuthReady === 'function') window.onAuthReady();
+}
+
+function showLoggedOutUI(){
+  window.currentUser = null;
+  window.currentProfile = null;
+  authSlot.innerHTML = `
+    <button class="auth-btn" id="loginBtn"><span class="auth-btn-label">Sign in</span></button>
+    <button class="auth-btn primary" id="signupBtn"><span class="auth-btn-label">Sign up</span></button>
+  `;
+  document.getElementById('loginBtn').addEventListener('click', openAuthModal);
+  document.getElementById('signupBtn').addEventListener('click', openAuthModal);
+  profileDropdown.classList.remove('open');
+  if(typeof window.onAuthReady === 'function') window.onAuthReady();
+}
+
+// Reusable: call from anywhere on the site to add/remove a symbol from the
+// signed-in user's watchlist. Opens the login modal automatically if signed out.
+window.toggleWatchlist = async function(symbol){
+  if(!sb){ alert('Watchlist is not configured on this site yet.'); return; }
+  if(!window.currentUser){ openAuthModal(); return; }
+  const current = Array.isArray(window.currentProfile?.watchlist) ? window.currentProfile.watchlist : [];
+  const exists = current.includes(symbol);
+  const updated = exists ? current.filter(s => s !== symbol) : [...current, symbol];
+  const { data } = await sb.from('profiles').update({ watchlist: updated }).eq('id', window.currentUser.id).select().single();
+  if(data) window.currentProfile = data;
+  renderProfileFields();
+  if(typeof window.onWatchlistChanged === 'function') window.onWatchlistChanged();
+};
+window.isInWatchlist = function(symbol){
+  const list = Array.isArray(window.currentProfile?.watchlist) ? window.currentProfile.watchlist : [];
+  return list.includes(symbol);
+};
+
+signOutBtn?.addEventListener('click', async () => {
+  if(sb) await sb.auth.signOut();
+  showLoggedOutUI();
+});
+
+async function initAuth(){
+  if(!sb){ return; } // not configured yet — buttons remain visible as Sign in / Sign up, inert
+  const { data: { session } } = await sb.auth.getSession();
+  if(session?.user){
+    await loadProfileUI(session.user);
+    closeAuthModal();
+  } else {
+    showLoggedOutUI();
+  }
+  sb.auth.onAuthStateChange(async (event, session) => {
+    if(event === 'SIGNED_IN' && session?.user){
+      await loadProfileUI(session.user);
+      closeAuthModal();
+    } else if(event === 'SIGNED_OUT'){
+      showLoggedOutUI();
+    }
+  });
+}
+initAuth();
+</script>
+
+<script>
+/* ---------------- Profile page ---------------- */
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var state = { user: null, profile: null };
+  var noticeTimer = null;
+
+  function getClient(){
+    try{ if(typeof sb !== 'undefined' && sb && sb.auth) return sb; }catch(e){}
+    return window.__dtAuthClient || null;
+  }
+  function meta(u){ return (u && u.user_metadata) || {}; }
+  function displayName(u, p){
+    return (p && p.name) ||
+      meta(u).full_name || meta(u).name ||
+      (u && u.email ? u.email.split('@')[0] : 'Trader');
+  }
+  function photoUrl(u, p){
+    return (p && p.photo_url) || meta(u).avatar_url || meta(u).picture || '';
+  }
+  function initial(name){
+    var c = String(name || '?').trim().charAt(0).toUpperCase();
+    return c || '?';
+  }
+  function fmtDate(iso){
+    if(!iso) return '';
+    var d = new Date(iso);
+    if(isNaN(d.getTime())) return '';
+    return d.toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' });
+  }
+  function fmtDateTime(iso){
+    if(!iso) return '';
+    var d = new Date(iso);
+    if(isNaN(d.getTime())) return '';
+    return d.toLocaleString(undefined, { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+  }
+  function setField(id, value, emptyText){
+    var node = $(id);
+    if(!node) return;
+    var has = value !== undefined && value !== null && String(value).trim() !== '';
+    node.textContent = has ? String(value) : emptyText;
+    node.classList.toggle('is-empty', !has);
+  }
+  function notice(text){
+    var box = $('pfNotice');
+    if(!box) return;
+    box.textContent = text;
+    box.hidden = false;
+    if(noticeTimer) clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(function(){ box.hidden = true; box.textContent = ''; }, 3200);
+  }
+  function message(text, ok){
+    var box = $('pfMsg');
+    if(!box) return;
+    box.textContent = text || '';
+    box.hidden = !text;
+    box.className = 'pf-msg' + (ok ? ' ok' : '');
+  }
+
+  function hasCachedSession(){
+    try{
+      for(var i = 0; i < localStorage.length; i++){
+        var key = localStorage.key(i);
+        if(key && /^sb-.*-auth-token$/.test(key)) return true;
+      }
+    }catch(e){}
+    return false;
+  }
+
+  function showGate(){
+    if(noticeTimer){ clearTimeout(noticeTimer); noticeTimer = null; }
+    var noticeBox = $('pfNotice');
+    if(noticeBox){ noticeBox.hidden = true; noticeBox.textContent = ''; }
+    message('');
+    $('pfLoading').hidden = true;
+    $('pfGate').hidden = false;
+    $('pfContent').hidden = true;
+    $('pfHeadActions').hidden = true;
+    $('pfEdit').hidden = true;
+    $('pfName').textContent = 'Your profile';
+    $('pfSub').textContent = 'Sign in to view and manage your DeskTerminal account.';
+    $('pfBadges').innerHTML = '';
+    $('pfAvatar').innerHTML = '<span id="pfAvatarInitial">?</span>';
+    document.title = 'Your profile | DeskTerminal';
+  }
+
+  function renderWatch(watchlist){
+    var box = $('pfWatch');
+    if(!box) return;
+    var list = Array.isArray(watchlist) ? watchlist : [];
+    var count = $('pfWatchCount');
+    if(count) count.textContent = list.length ? list.length + (list.length === 1 ? ' symbol' : ' symbols') : '';
+    box.innerHTML = '';
+    if(!list.length){
+      var empty = document.createElement('div');
+      empty.className = 'pf-watch-empty';
+      empty.textContent = 'No symbols yet. Open the Market page and use the ☆ button on any chart to follow an instrument.';
+      box.appendChild(empty);
+      return;
+    }
+    list.forEach(function(sym){
+      var chip = document.createElement('span');
+      chip.className = 'pf-chip';
+      var label = document.createElement('span');
+      label.textContent = sym;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', 'Remove ' + sym + ' from watchlist');
+      btn.textContent = '✕';
+      btn.addEventListener('click', function(){ removeSymbol(sym, btn); });
+      chip.appendChild(label);
+      chip.appendChild(btn);
+      box.appendChild(chip);
+    });
+  }
+
+  function syncHeaderAvatar(){
+    var name = displayName(state.user, state.profile);
+    var photo = photoUrl(state.user, state.profile);
+    var btn = document.getElementById('avatarBtn');
+    if(btn){
+      var ini = btn.querySelector('.initial');
+      if(ini) ini.textContent = initial(name);
+      var img = btn.querySelector('img');
+      if(img && photo && img.getAttribute('src') !== photo) img.src = photo;
+    }
+    var header = document.getElementById('profileHeaderContent');
+    if(header){
+      var nameEl = header.querySelector('.profile-header-name');
+      if(nameEl) nameEl.textContent = name;
+      var headerInitial = header.querySelector('.initial');
+      if(headerInitial) headerInitial.textContent = initial(name);
+    }
+    var dropName = document.getElementById('dropUserName');
+    if(dropName) dropName.textContent = name;
+  }
+
+  function render(){
+    var u = state.user, p = state.profile;
+    if(!u || !p) return;
+    $('pfLoading').hidden = true;
+    $('pfGate').hidden = true;
+    $('pfContent').hidden = false;
+    $('pfHeadActions').hidden = false;
+    $('pfEdit').hidden = true;
+
+    var name = displayName(u, p);
+    var joined = fmtDate(p.created_at);
+    document.title = name + ' — DeskTerminal profile';
+    $('pfName').textContent = name;
+    $('pfSub').textContent = p.email || u.email || '';
+
+    var avatar = $('pfAvatar');
+    avatar.innerHTML = '';
+    var photo = photoUrl(u, p);
+    if(photo){
+      var img = document.createElement('img');
+      img.alt = '';
+      img.src = photo;
+      avatar.appendChild(img);
+    } else {
+      var span = document.createElement('span');
+      span.id = 'pfAvatarInitial';
+      span.textContent = initial(name);
+      avatar.appendChild(span);
+    }
+
+    var badges = $('pfBadges');
+    badges.innerHTML = '';
+    var role = document.createElement('span');
+    role.className = 'pf-badge';
+    role.textContent = p.role || 'member';
+    badges.appendChild(role);
+    if(joined){
+      var since = document.createElement('span');
+      since.className = 'pf-badge quiet';
+      since.textContent = 'Member since ' + joined;
+      badges.appendChild(since);
+    }
+
+    setField('pfBio', p.bio, 'No bio yet — add a line about the markets you follow or how you trade.');
+    setField('pfEmail', p.email || u.email, 'Not set');
+    setField('pfPhone', p.phone, 'Not set');
+    setField('pfCountry', p.country, 'Not set');
+    setField('pfRole', p.role || 'member', 'member');
+    setField('pfJoined', joined, '—');
+    setField('pfLast', fmtDateTime(p.last_login), '—');
+    $('pfId').textContent = u.id ? u.id.slice(0, 8) + '…' : '—';
+    renderWatch(p.watchlist);
+  }
+
+  function updateCount(){
+    var input = $('pfBioInput');
+    var count = $('pfBioCount');
+    if(input && count) count.textContent = input.value.length + ' / 280';
+  }
+
+  function startEdit(){
+    var p = state.profile || {};
+    $('pfNameInput').value = p.name || displayName(state.user, p);
+    $('pfPhoneInput').value = p.phone || '';
+    $('pfBioInput').value = p.bio || '';
+    updateCount();
+    message('');
+    $('pfEdit').hidden = false;
+    $('pfContent').hidden = true;
+    $('pfHeadActions').hidden = true;
+    try{ $('pfEdit').scrollIntoView({ behavior: 'smooth', block: 'start' }); }catch(e){}
+    var input = $('pfNameInput');
+    input.focus({ preventScroll: true });
+    input.select();
+  }
+
+  function cancelEdit(){
+    message('');
+    $('pfEdit').hidden = true;
+    if(state.user && state.profile) render();
+  }
+
+  function profileErrorMessage(err){
+    var code = err && err.code;
+    var text = (err && (err.message || err.error_description)) || '';
+    if(code === '42703' || /column .*(phone|bio)|(phone|bio).*does not exist/i.test(text)){
+      return 'Profile fields are not set up yet. Run supabase-profile-fields.sql in Supabase, then try again.';
+    }
+    if(code === '42501' || /row-level security|permission denied|policy/i.test(text)){
+      return 'This account is not allowed to update the profile.';
+    }
+    return 'Could not save your profile. Please try again.';
+  }
+
+  async function save(e){
+    if(e) e.preventDefault();
+    var name = ($('pfNameInput').value || '').replace(/\s+/g, ' ').trim();
+    var phone = ($('pfPhoneInput').value || '').trim();
+    var bio = ($('pfBioInput').value || '').trim();
+    if(!name){ message('Please enter a display name.'); $('pfNameInput').focus(); return; }
+    if(name.length > 60){ message('Display name must be 60 characters or fewer.'); $('pfNameInput').focus(); return; }
+    if(phone && !/^\+?[0-9()\-\s.]{5,30}$/.test(phone)){ message('Enter a valid phone number, e.g. +1 555 123 4567.'); $('pfPhoneInput').focus(); return; }
+    if(bio.length > 280){ message('Bio must be 280 characters or fewer.'); $('pfBioInput').focus(); return; }
+
+    var client = getClient();
+    if(!client || !state.user){ message('You need to be signed in to save your profile.'); return; }
+
+    var saveBtn = $('pfSave');
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saving…';
+    var patch = { name: name, phone: phone || null, bio: bio || null };
+    try{
+      var res = await client.from('profiles').update(patch).eq('id', state.user.id).select().single();
+      if(res && res.error && (res.error.code === 'PGRST116' || /0 rows/i.test(res.error.details || ''))){
+        res = await client.from('profiles').insert({
+          id: state.user.id,
+          email: state.user.email || null,
+          name: name,
+          phone: patch.phone,
+          bio: patch.bio
+        }).select().single();
+      }
+      if(res && res.error) throw res.error;
+      state.profile = Object.assign({}, state.profile || {}, (res && res.data) || patch);
+      window.currentProfile = state.profile;
+      if(typeof window.renderProfileFields === 'function'){
+        try{ window.renderProfileFields(); }catch(err){}
+      }
+      syncHeaderAvatar();
+      try{ window.dispatchEvent(new CustomEvent('dt:profilechange', { detail: state.profile })); }catch(err){}
+      render();
+      notice('Profile saved.');
+    }catch(err){
+      message(profileErrorMessage(err));
+    }finally{
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Save changes';
+    }
+  }
+
+  async function removeSymbol(symbol, btn){
+    var client = getClient();
+    if(!client || !state.profile) return;
+    var list = Array.isArray(state.profile.watchlist) ? state.profile.watchlist : [];
+    var next = list.filter(function(s){ return s !== symbol; });
+    if(btn) btn.disabled = true;
+    try{
+      var res = await client.from('profiles').update({ watchlist: next }).eq('id', state.profile.id).select().single();
+      if(res && res.error) throw res.error;
+      state.profile = Object.assign({}, state.profile, (res && res.data) || { watchlist: next });
+      window.currentProfile = state.profile;
+      if(typeof window.renderProfileFields === 'function'){
+        try{ window.renderProfileFields(); }catch(err){}
+      }
+      renderWatch(state.profile.watchlist);
+      notice('Removed ' + symbol + ' from your watchlist.');
+    }catch(err){
+      if(btn) btn.disabled = false;
+      notice('Could not update the watchlist.');
+    }
+  }
+
+  async function signOut(){
+    var client = getClient();
+    if(client){
+      try{ await client.auth.signOut(); }catch(e){}
+    }
+    state.user = null;
+    state.profile = null;
+    showGate();
+  }
+
+  window.onAuthReady = function(){
+    state.user = window.currentUser || null;
+    state.profile = window.currentProfile || null;
+    if(!state.user){ showGate(); return; }
+    if(!state.profile){
+      var m = meta(state.user);
+      state.profile = {
+        id: state.user.id,
+        email: state.user.email || null,
+        name: m.full_name || m.name || null,
+        photo_url: m.avatar_url || m.picture || null,
+        watchlist: []
+      };
+      window.currentProfile = state.profile;
+    }
+    render();
+  };
+
+  $('pfEditBtn').addEventListener('click', startEdit);
+  $('pfCancel').addEventListener('click', cancelEdit);
+  $('pfForm').addEventListener('submit', save);
+  $('pfBioInput').addEventListener('input', updateCount);
+  $('pfSignout').addEventListener('click', signOut);
+  $('pfSignIn').addEventListener('click', function(){
+    if(typeof window.openAuthModal === 'function') window.openAuthModal();
+  });
+
+  if(window.currentUser && window.currentProfile) window.onAuthReady();
+  else if(!hasCachedSession()) showGate();
+  window.addEventListener('DOMContentLoaded', function(){ if(window.currentUser) window.onAuthReady(); });
+  setTimeout(function(){
+    var loading = $('pfLoading');
+    if(loading && !loading.hidden && !window.currentUser) showGate();
+  }, 6000);
+})();
+</script>
+
+</body>
+</html>

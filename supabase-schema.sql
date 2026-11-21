@@ -5,6 +5,8 @@ create table public.profiles (
   id uuid references auth.users on delete cascade primary key,
   name text,
   email text,
+  phone text,
+  bio text,
   photo_url text,
   country text,
   role text default 'member',

@@ -191,6 +191,19 @@
     }
   }
 
+  // Clicking the header avatar opens the full profile page.
+  document.addEventListener('click', function(e){
+    var target = e.target && e.target.closest ? e.target.closest('#avatarBtn') : null;
+    if(!target) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if(/^\/profile(?:\.html)?\/?$/.test(window.location.pathname)){
+      try{ window.scrollTo({ top: 0, behavior: 'smooth' }); }catch(e){ window.scrollTo(0, 0); }
+      return;
+    }
+    window.location.href = prefix + 'profile';
+  }, true);
+
   var ready = false;
   function patchGlobals(){
     // Reapplied after the page's inline auth script runs, which assigns its
