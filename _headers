@@ -1,0 +1,4 @@
+# Revalidate the shared auth script on every load so fixes reach browsers
+# without a hard refresh.
+/assets/auth.js
+  Cache-Control: public, max-age=0, must-revalidate
