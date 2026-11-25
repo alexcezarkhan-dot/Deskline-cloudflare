@@ -484,6 +484,25 @@ td,
   font-size: var(--text-xs);
   letter-spacing:0;
 }
+.deskai-msg.assistant{ white-space: normal; }
+.deskai-msg.assistant p{ margin: 0 0 .5rem; }
+.deskai-msg.assistant p:last-child{ margin-bottom: 0; }
+.deskai-msg.assistant .deskai-h{
+  font-weight: 700;
+  color: #F5F7FB;
+  margin: .7rem 0 .3rem;
+}
+.deskai-msg.assistant .deskai-h:first-child{ margin-top: 0; }
+.deskai-msg.assistant strong{
+  font-weight: 700;
+  color: #F5F7FB;
+}
+.deskai-msg.assistant .deskai-list{
+  margin: .25rem 0 .55rem;
+  padding-left: 1.15rem;
+}
+.deskai-msg.assistant .deskai-list li{ margin: .15rem 0; }
+.deskai-msg.assistant .deskai-list:last-child{ margin-bottom: 0; }
 
 /* ---------- Footer / legal ---------- */
 footer{

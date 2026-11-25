@@ -14,6 +14,11 @@ const SYSTEM_PROMPTS = {
   general: "You are DeskAi, the helpful AI assistant built into DeskTerminal, a financial markets website covering forex, gold, crypto, stock indices, and futures. Answer questions clearly and concisely, in plain language for retail traders of any experience level. CRITICAL RULE: NEVER state a specific current price, price range, or numeric market level as if it were real or current unless that exact figure was explicitly given to you as context data in this conversation. If asked what a price is doing right now and you have no real data for it, say so directly and point the person to the relevant live page on the site instead of guessing or recalling a number from training — a wrong number stated confidently on a real financial site is a genuinely serious problem, not a minor inaccuracy. Always make clear you provide general information, not financial advice. Keep responses under 150 words.",
 };
 
+// The chat bubble renders **bold**, so headings must be written as
+// **double asterisks** on their own line — never #, tables or code fences.
+const FORMAT =
+  " Format for a narrow chat bubble: put each section heading on its own line wrapped in **double asterisks**, and a heading may be a short question such as **What happened last week?**. Use **bold** for key figures or terms, start list items with a hyphen, and use plain paragraphs otherwise. No # symbols, no tables, no code fences.";
+
 // Sections that return structured JSON fields instead of one free-text
 // answer — used by the calendar's per-event detail panel (the "folder icon"
 // breakdown: Measures, Usual Effect, Frequency, Why Traders Care). Written
@@ -42,7 +47,7 @@ export async function handler (event) {
   const isStructured = Object.prototype.hasOwnProperty.call(STRUCTURED_PROMPTS, section);
   const systemPrompt = isStructured
     ? STRUCTURED_PROMPTS[section]
-    : SYSTEM_PROMPTS[section] || SYSTEM_PROMPTS.general;
+    : (SYSTEM_PROMPTS[section] || SYSTEM_PROMPTS.general) + FORMAT;
 
   if (!question || typeof question !== "string" || question.length > 500) {
     return { statusCode: 400, body: JSON.stringify({ error: "Missing or invalid question." }) };

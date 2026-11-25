@@ -990,6 +990,38 @@ initAuth();
     panel.classList.remove('open');
   });
 
+  // Renders the assistant's plain-text answer: **bold**, # headings and
+  // standalone questions become real bold blocks; everything else is escaped.
+  function renderDeskAiText(text){
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
+    const inline = (s) => s
+      .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/__([^_\n]+)__/g, '<strong>$1</strong>');
+    const lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+    const out = [];
+    let inList = false;
+    const closeList = () => { if(inList){ out.push('</ul>'); inList = false; } };
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line) { closeList(); continue; }
+      const heading = line.match(/^#{1,4}\s+(.*)$/);
+      if (heading) { closeList(); out.push('<div class="deskai-h">' + inline(esc(heading[1])) + '</div>'); continue; }
+      const bullet = line.match(/^[-*•]\s+(.*)$/);
+      if (bullet) {
+        if (!inList) { out.push('<ul class="deskai-list">'); inList = true; }
+        out.push('<li>' + inline(esc(bullet[1])) + '</li>');
+        continue;
+      }
+      closeList();
+      const boldLine = line.match(/^\*\*([^*]+)\*\*:?$/) || line.match(/^__([^_]+)__:?$/);
+      const shortQuestion = line.length <= 90 && line.split(/\s+/).length <= 14 && /\?$/.test(line);
+      if (boldLine) out.push('<div class="deskai-h">' + inline(esc(boldLine[1])) + '</div>');
+      else if (shortQuestion) out.push('<div class="deskai-h">' + inline(esc(line)) + '</div>');
+      else out.push('<p>' + inline(esc(line)) + '</p>');
+    }
+    closeList();
+    return out.join('');
+  }
   function addMessage(role, text){
     const row = document.createElement('div');
     row.className = 'deskai-row ' + (role === 'user' ? 'user' : '');
@@ -998,7 +1030,7 @@ initAuth();
     }
     const bubble = document.createElement('div');
     bubble.className = 'deskai-msg ' + role;
-    bubble.textContent = text;
+    if(role === 'assistant'){ bubble.innerHTML = renderDeskAiText(text); } else { bubble.textContent = text; }
     row.appendChild(bubble);
     messagesEl.appendChild(row);
     messagesEl.scrollTop = messagesEl.scrollHeight;
