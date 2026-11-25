@@ -466,23 +466,214 @@ td,
   .scanner-section .strength-name{ display: revert; }
 }
 
-/* ---------- DeskAi ---------- */
-.deskai-toggle{ animation: none; }
-.deskai-panel{ border-radius: 10px; }
-.deskai-input{
-  font-family: var(--font-sans);
-  font-size: var(--text-base);
-  border-radius: 8px;
+/* ---------- DeskAi chat (compact terminal chrome) ---------- */
+.deskai-toggle-wrap{ right:20px; bottom:20px; gap:5px; }
+.deskai-toggle{
+  position:relative;
+  width:52px; height:52px; border-radius:8px;
+  background:#E8B15C;
+  background-image:linear-gradient(180deg,#F0C273,#E8B15C 55%,#D79C42);
+  box-shadow:0 4px 14px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.35);
+  animation:none;
 }
-.deskai-quick button{ border-radius: 4px; transform: none; }
-.deskai-quick button:hover{ transform: none; }
-.deskai-header-title span{
-  font-size: var(--text-base);
-  font-weight: 600;
-}
+.deskai-toggle:hover{ transform:translateY(-1px); }
+.deskai-spark{ width:22px; height:22px; filter:none; }
 .deskai-toggle-label{
-  font-size: var(--text-xs);
-  letter-spacing:0;
+  display:block;
+  background:transparent; border:none; border-radius:0;
+  padding:0; box-shadow:none;
+  font-size:0; line-height:1;
+  color:#98A1B2;
+}
+.deskai-toggle-label::after{
+  content:"DeskAi";
+  display:block;
+  font-size:11px; line-height:1.2; letter-spacing:.02em;
+}
+
+.deskai-panel{
+  right:20px; bottom:100px;
+  width:400px; max-width:calc(100vw - 32px);
+  height:620px; max-height:none;
+  height:min(620px, calc(100vh - 124px));
+  height:min(620px, calc(100dvh - 124px));
+  background:#0F131A;
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:8px;
+  box-shadow:0 18px 48px rgba(0,0,0,.55);
+}
+
+.deskai-header{
+  min-height:44px;
+  padding:.45rem .5rem .45rem .7rem;
+  border-bottom:1px solid var(--line-soft);
+  background:#0F131A;
+}
+.deskai-header-title{ gap:.5rem; }
+.deskai-header-title .mark{
+  width:24px; height:24px; border-radius:5px;
+  background:rgba(232,177,92,.12);
+  border:none;
+  box-shadow:none;
+}
+.deskai-header-title .mark svg{ width:14px; height:14px; }
+.deskai-header-title .mark svg path{ fill:var(--gold); }
+.deskai-header-title span{ font-size:13px; font-weight:600; letter-spacing:.02em; }
+.deskai-header-sub{
+  margin-top:1px;
+  font-size:10px; letter-spacing:.06em; text-transform:uppercase;
+  gap:.3rem;
+}
+.deskai-close{
+  width:24px; height:24px; padding:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; border-radius:4px;
+}
+
+.deskai-messages{
+  padding:.7rem .75rem;
+  gap:.55rem;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(255,255,255,.16) transparent;
+}
+.deskai-messages::-webkit-scrollbar{ width:4px; }
+.deskai-messages::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.16); border-radius:2px; }
+
+.deskai-row{ gap:.4rem; align-items:flex-start; }
+.deskai-avatar{
+  width:14px; height:14px; border-radius:0;
+  background:transparent;
+}
+.deskai-avatar svg{ width:11px; height:11px; }
+.deskai-avatar svg path{ fill:#8A6A38; }
+
+.deskai-msg{
+  max-width:88%;
+  padding:.5rem .65rem;
+  border-radius:6px;
+  font-size:13px;
+  line-height:1.55;
+  overflow-wrap:anywhere;
+  /* User and error messages are plain text with intentional line breaks. */
+  white-space:pre-wrap;
+}
+.deskai-msg.user{
+  background:rgba(232,177,92,.12);
+  border:1px solid rgba(232,177,92,.26);
+  color:#F1D6A4; font-weight:400;
+  border-bottom-right-radius:6px;
+}
+.deskai-msg.assistant{
+  background:#151A22;
+  border:none;
+  color:#D8DCE5;
+  border-bottom-left-radius:6px;
+  /* Answers are rendered HTML from the markdown-lite renderer. */
+  white-space:normal;
+}
+.deskai-msg.assistant p{ margin:0 0 .45rem; }
+.deskai-msg.assistant p:last-child{ margin-bottom:0; }
+.deskai-msg.assistant .deskai-h{
+  font-weight:600;
+  color:#F2F4F8;
+  margin:.6rem 0 .25rem;
+}
+.deskai-msg.assistant .deskai-h:first-child{ margin-top:0; }
+.deskai-msg.assistant strong{
+  font-weight:600;
+  color:#F2F4F8;
+}
+.deskai-msg.assistant .deskai-list{
+  margin:.2rem 0 .5rem;
+  padding-left:1.1rem;
+}
+.deskai-msg.assistant .deskai-list li{ margin:.12rem 0; }
+.deskai-msg.assistant .deskai-list:last-child{ margin-bottom:0; }
+.deskai-msg.err{
+  background:rgba(251,107,91,.08);
+  border:none;
+  color:#F08578;
+  font-size:13px;
+  border-bottom-left-radius:6px;
+}
+
+.deskai-thinking-row{ gap:.4rem; align-items:flex-start; }
+.deskai-thinking-bubble{
+  background:#151A22; border:none; border-radius:6px; border-bottom-left-radius:6px;
+  padding:.6rem .7rem;
+}
+
+.deskai-welcome{ font-size:12px; line-height:1.55; padding:.15rem .15rem 0; }
+
+.deskai-quick{
+  display:flex; flex-wrap:nowrap; gap:.35rem;
+  padding:.35rem .75rem .55rem;
+  overflow-x:auto; scrollbar-width:none;
+}
+.deskai-quick::-webkit-scrollbar{ display:none; }
+.deskai-quick button{
+  font-size:11px; line-height:1.2;
+  padding:.3rem .5rem;
+  border:1px solid var(--line-soft); border-radius:3px;
+  background:transparent; color:#98A1B2;
+  white-space:nowrap; transform:none;
+}
+.deskai-quick button:hover{
+  background:transparent;
+  border-color:rgba(232,177,92,.45);
+  color:var(--gold);
+  transform:none;
+}
+
+.deskai-input-row{
+  padding:.5rem .6rem; gap:.4rem;
+  border-top:1px solid var(--line-soft);
+  background:#0F131A;
+}
+.deskai-input{
+  background:#12161D;
+  border:1px solid var(--line-soft);
+  border-radius:4px;
+  padding:.45rem .6rem;
+  font-size:13px;
+}
+.deskai-input::placeholder{ color:#5E687A; }
+.deskai-input:focus{ border-color:rgba(232,177,92,.55); }
+.deskai-send{
+  width:32px; height:32px; border-radius:4px;
+  background:#E8B15C;
+  box-shadow:none;
+}
+.deskai-send:hover{ transform:none; background:#F0C273; }
+.deskai-send svg{ width:14px; height:14px; }
+
+.deskai-toggle:focus-visible,
+.deskai-close:focus-visible,
+.deskai-send:focus-visible,
+.deskai-quick button:focus-visible,
+.deskai-input:focus-visible{
+  outline:2px solid rgba(232,177,92,.65);
+  outline-offset:1px;
+}
+
+@media (max-width:600px){
+  .deskai-panel{
+    right:8px; left:8px; width:auto;
+    bottom:8px;
+    height:calc(100vh - 16px);
+    height:calc(100dvh - 16px);
+    max-width:none; max-height:none;
+    border-radius:8px;
+  }
+  .deskai-toggle-wrap{ right:12px; bottom:12px; }
+  .deskai-toggle{ width:48px; height:48px; }
+  .deskai-toggle::after{ display:none; }
+  body:has(.deskai-panel.open) .deskai-toggle-wrap{ display:none; }
+  .deskai-msg{ font-size:13.5px; }
+  .deskai-quick button{ font-size:12px; }
+  .deskai-input{ font-size:16px; padding:.5rem .65rem; }
+  .deskai-send{ width:36px; height:36px; }
 }
 
 /* ---------- Footer / legal ---------- */

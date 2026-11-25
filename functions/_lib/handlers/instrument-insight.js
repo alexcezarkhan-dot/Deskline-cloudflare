@@ -4,8 +4,35 @@
 // from the real live price data the page sends in. Uses the same 5-provider
 // fallback chain as deskai.js (see ai-providers.js), so this no longer
 // depends solely on Gemini having quota left.
+//
+// The market clock is applied here too: on a weekend the page still loads a
+// stale Friday price, and without this the model would happily describe it as
+// "today's move". When the market is shut the summary is prefixed with the
+// real next open time, and the prompt is told to review the last completed
+// session instead of inventing a live one.
 
 import { callAIWithFallback } from "./ai-providers.js";
+import { getMarketStatus, buildMarketNotice, assetClassFor } from "../market-clock.js";
+
+function utcStamp (date) {
+  if (!date) return "unknown";
+  return `${date.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+}
+
+function marketStatusLine (status, assetClass) {
+  if (assetClass === "crypto") {
+    return status.isOpen
+      ? "Crypto trades 24/7 and is open now; forex, gold/silver and index cash markets are also in session."
+      : `Crypto trades 24/7 and is open now, though weekend liquidity is usually thinner. Forex, gold/silver and index cash markets are closed until ${utcStamp(status.nextOpen)}.`;
+  }
+  // Crude oil futures restart at 18:00 ET on Sunday, an hour after FX.
+  const reopenShift = assetClass === "energy" ? 60 * 60 * 1000 : 0;
+  const reopen = status.nextOpen ? new Date(status.nextOpen.getTime() + reopenShift) : null;
+  if (status.isOpen) {
+    return `Market is OPEN. Next weekly close: ${utcStamp(status.nextClose)}.`;
+  }
+  return `Market is CLOSED. Last close: ${utcStamp(status.lastClose)}. Next open: ${utcStamp(reopen)}.`;
+}
 
 export async function handler (event) {
   if (event.httpMethod !== "POST") {
@@ -24,7 +51,12 @@ export async function handler (event) {
     return { statusCode: 400, body: JSON.stringify({ error: "Missing instrument data." }) };
   }
 
-  const systemPrompt = `You are a financial market analyst generating a structured JSON analysis for a trading website page. Base everything strictly on the real data given to you — never invent specific numbers you weren't given. Respond with ONLY valid JSON, no markdown fences, matching exactly this shape:
+  const now = new Date();
+  const assetClass = assetClassFor(`${name} ${fullName || ""}`);
+  const status = getMarketStatus(now);
+  const notice = buildMarketNotice(status, assetClass, now);
+
+  const systemPrompt = `You are a financial market analyst generating a structured JSON analysis for a trading website page. Base everything strictly on the real data given to you — never invent specific numbers you weren't given. A MARKET STATUS line is supplied with every request: if it says CLOSED, do not describe the price as moving now or call it "today's session" — summarise the last completed session, and say plainly that the market is currently closed and when it reopens. Respond with ONLY valid JSON, no markdown fences, matching exactly this shape:
 {
   "summary": "2-3 sentence plain-language market summary for today, written for retail traders",
   "whyMoving": "1-2 sentences on likely drivers, grounded in the headlines given if any, otherwise general context — be clear if this is general context rather than a confirmed cause",
@@ -46,8 +78,10 @@ export async function handler (event) {
 Always end summary/whyMoving/technicalSummary content with an implicit understanding this is general information, not financial advice — but don't add a disclaimer sentence inside the JSON fields themselves, the page shows that separately.`;
 
   const userContent = `Instrument: ${fullName || name} (${name})
-Current price: ${price}
-Change today: ${changePct !== undefined ? changePct + '%' : 'unknown'}
+Market status: ${marketStatusLine(status, assetClass)}
+Current data timestamp: ${utcStamp(now)}
+Quoted price: ${price}
+Change: ${changePct !== undefined ? changePct + '%' : 'unknown'}
 Day high: ${dayHigh || 'unknown'}
 Day low: ${dayLow || 'unknown'}
 Recent headlines: ${Array.isArray(recentHeadlines) && recentHeadlines.length ? recentHeadlines.slice(0,5).join(' | ') : 'none provided'}`;
@@ -61,6 +95,12 @@ Recent headlines: ${Array.isArray(recentHeadlines) && recentHeadlines.length ? r
       parsed = JSON.parse(text);
     } catch (e) {
       return { statusCode: 502, body: JSON.stringify({ error: "Could not parse insight output." }) };
+    }
+
+    // Computed here rather than left to the model, so a weekend page can
+    // never present a stale Friday quote as a live session.
+    if (notice && typeof parsed.summary === "string" && parsed.summary) {
+      parsed.summary = `${notice}\n\n${parsed.summary}`;
     }
 
     return {
