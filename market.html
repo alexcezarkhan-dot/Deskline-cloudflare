@@ -2326,10 +2326,11 @@ loadChart(currentSymbol);
     <button class="deskai-close" id="deskaiClose">✕</button>
   </div>
   <div class="deskai-messages" id="deskaiMessages">
-    <div class="deskai-welcome" id="deskaiWelcome">Hi! I'm DeskAi — ask me about market moves, trends, or any symbol you're watching.</div>
+    <div class="deskai-welcome" id="deskaiWelcome">Hi! I'm DeskAi — ask me about any market, instrument or trading question.</div>
   </div>
-  <div class="deskai-quick" id="deskaiQuick"><button data-q="What happened today in gold?">What happened today in gold?</button>
-  <button data-q="Explain the recent trend on the current chart in plain language.">Explain this chart's trend</button></div>
+  <div class="deskai-quick" id="deskaiQuick"><button data-q="What happened to gold today?">What happened to gold today?</button>
+  <button data-q="What is moving EURUSD right now?">What is moving EURUSD?</button>
+  <button data-q="What is moving GBPUSD right now?">What is moving GBPUSD?</button></div>
   <div class="deskai-input-row">
     <input type="text" class="deskai-input" id="deskaiInput" placeholder="Ask DeskAi…" autocomplete="off">
     <button class="deskai-send" id="deskaiSend" aria-label="Send">
@@ -2341,24 +2342,8 @@ loadChart(currentSymbol);
 </div>
 <script>
 
-window.getDeskAiContext = async function(){
-  const tv = (typeof currentSymbol !== 'undefined') ? currentSymbol : null;
-  if(!tv) return null;
-  let code = null;
-  if(tv.includes('XAUUSD')) code = 'XAU';
-  else if(tv.includes('XAGUSD')) code = 'XAG';
-  else if(tv.includes('BTCUSD')) code = 'BTC';
-  else if(tv.includes('ETHUSD')) code = 'ETH';
-  if(code){
-    try{
-      const res = await fetch(`https://api.gold-api.com/price/${code}`);
-      const data = await res.json();
-      return { symbol: tv, currentPrice: data.price };
-    } catch(e){ return { symbol: tv }; }
-  }
-  return { symbol: tv };
-};
-
+/* DeskAi answers about any instrument on every page, so the chat is not tied
+   to whichever chart happens to be open here. */
 
 /* ---------------- DeskAi floating chatbox (v2) ---------------- */
 (function(){

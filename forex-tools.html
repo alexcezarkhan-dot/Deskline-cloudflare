@@ -805,6 +805,45 @@
   <a href="about">About</a> · <a href="contact">Contact</a> · <a href="legal/privacy-policy">Privacy</a> · <a href="legal/terms">Terms</a>
 </footer>
 
+<div class="deskai-toggle-wrap">
+  <button class="deskai-toggle" id="deskaiToggle" aria-label="Open DeskAi">
+    <svg class="deskai-spark" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 1.5 L14.6 9.4 L22.5 12 L14.6 14.6 L12 22.5 L9.4 14.6 L1.5 12 L9.4 9.4 Z" fill="#1A1305"/>
+    </svg>
+  </button>
+  <span class="deskai-toggle-label">Ask DeskAi</span>
+</div>
+
+<div class="deskai-panel" id="deskaiPanel">
+  <div class="deskai-header">
+    <div class="deskai-header-title">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 1.5 L14.6 9.4 L22.5 12 L14.6 14.6 L12 22.5 L9.4 14.6 L1.5 12 L9.4 9.4 Z" fill="#1A1305"/>
+        </svg>
+      </div>
+      <div>
+        <div><span>DeskAi</span></div>
+        <div class="deskai-header-sub"><span class="live-dot"></span>AI Assistant</div>
+      </div>
+    </div>
+    <button class="deskai-close" id="deskaiClose">✕</button>
+  </div>
+  <div class="deskai-messages" id="deskaiMessages">
+    <div class="deskai-welcome" id="deskaiWelcome">Hi! I'm DeskAi — ask about position sizing, risk or any market.</div>
+  </div>
+  <div class="deskai-quick" id="deskaiQuick"><button data-q="How do I work out my position size?">How do I size a position?</button>
+  <button data-q="How do I turn a pip move into money?">What is a pip worth?</button></div>
+  <div class="deskai-input-row">
+    <input type="text" class="deskai-input" id="deskaiInput" placeholder="Ask DeskAi…" autocomplete="off">
+    <button class="deskai-send" id="deskaiSend" aria-label="Send">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 12h15M13 6l6 6-6 6" stroke="#1A1305" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
 <script>
 // Live clock in the nav — updates every second, genuinely live, not static text.
 function updateNavClock(){

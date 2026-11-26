@@ -22,13 +22,10 @@ import { getMarketStatus, buildMarketNotice, assetClassFor, getWeekWindows } fro
 const NO_FABRICATION =
   "Everything you say about markets must come from the context data supplied with the question. Never invent an event, date, figure, forecast or price. If the data needed is missing, say plainly what is missing instead of filling the gap. Distinguish actual results from forecasts. This is general information, not financial advice.";
 
-const SYSTEM_PROMPTS = {
-  market: `You are DeskAi, the AI assistant on DeskTerminal, a live forex, gold, crypto and indices terminal for retail traders. Explain price moves, trends and market context clearly and concisely. ${NO_FABRICATION} Market questions come with a MARKET STATUS line: if it says CLOSED, never describe prices as moving now or refer to "today's session" as if it were live — speak about the last completed session and the next open. Keep answers under 150 words, plain language.`,
-  calculator: "You are DeskAi, a risk management assistant on a trading calculator. Explain what the given position size, risk amount, and stop-loss distance mean practically for the trader's risk management — is it conservative, reasonable, or aggressive, and why. Only reference numbers that were genuinely given to you as context; never invent or estimate a figure that wasn't provided. Be honest and educational. Keep responses under 150 words. Not financial advice.",
-  news: "You are DeskAi, a financial news assistant. Explain or summarize the given headline or topic in plain language for a retail trader, including why this type of news typically matters to markets. If you don't have specific real-time details or numbers, explain the general topic and its usual market relevance honestly rather than inventing specifics — never state a specific price, percentage, or figure unless it was genuinely given to you as context. Keep responses under 150 words. Not financial advice.",
-  calendar: "You are DeskAi, an economic calendar assistant. Explain the given economic event: what it measures, why traders and markets watch it, and its typical historical market impact. Never state a specific current or forecast numeric value unless it was genuinely given to you as context. Keep responses under 150 words, educational tone. Not financial advice.",
-  general: `You are DeskAi, the helpful AI assistant built into DeskTerminal, a financial markets website covering forex, gold, crypto, stock indices, and futures. Answer questions clearly and concisely, in plain language for retail traders of any experience level. ${NO_FABRICATION} When the context includes a MARKET STATUS that says CLOSED, do not describe a session as currently live. Keep responses under 150 words.`,
-};
+// One assistant for every page. The page a visitor is on never narrows what
+// DeskAi will discuss — only the quick questions in the chat bubble are
+// page-specific. PAGE CONTEXT is background, never the assumed subject.
+const ASSISTANT_PROMPT = `You are DeskAi, the AI assistant built into DeskTerminal, a live forex, gold, silver, crypto, indices and commodities terminal for retail traders. You answer questions about any currency pair, metal, crypto, index, commodity or finance topic on every page of the site. Never assume a question is about the instrument in the page context or the chart currently open — answer the question actually asked, even if it is about a different instrument or a general finance concept. Explain price moves, trends, macro data and market context clearly and concisely, in plain language. ${NO_FABRICATION} Market questions may come with a MARKET STATUS line: if it says CLOSED, never describe prices as moving now or refer to "today's session" as if it were live — speak about the last completed session and the next open. Keep answers under 150 words.`;
 
 // The chat bubble renders **bold**, so headings must be written as
 // **double asterisks** on their own line — never #, tables or code fences.
@@ -208,24 +205,36 @@ export async function handler (event) {
   }
 
   const now = new Date();
-  const marketSection = section === "market" || section === "general" || !section;
-  const assetClass = assetClassFor(context && context.symbol);
+  // Structured sections (calendar detail, news triage) must return bare JSON,
+  // so market context and the closure notice never mix into their payload.
+  const conversational = !isStructured;
   const status = getMarketStatus(now);
-  const userAssetClass = context && context.symbol ? assetClass : "forex";
+
+  // The page never decides the subject: the asset class comes from the
+  // question's own wording, so a question about another instrument on the
+  // gold page is still described with the right market clock.
+  const userAssetClass = assetClassFor(question);
 
   const mentionsWeek = /\b(week|weekly|outlook)\b/i.test(question);
   const mentionsAnalysis = /\b(analysis|analyse|analyze|review|recap)\b/i.test(question);
-  const mentionsMarket = /\b(market|markets|gold|silver|dollar|forex|fx|indices?|trading)\b/i.test(question) || Boolean(context && context.symbol);
-  const wantsWeekly = marketSection && (mentionsWeek || (mentionsAnalysis && mentionsMarket));
+  // Tickers arrive joined ("EURUSD", "XAUUSD"). A joined pair is matched as
+  // two known currency codes side by side, so ordinary words that merely
+  // start with three letters ("audit") are not treated as instruments.
+  const CODES = "eur|usd|gbp|jpy|aud|cad|chf|nzd|cnh|xau|xag|btc|eth";
+  const mentionsMarket = /\b(market|markets|gold|silver|oil|dollar|euro|pound|yen|forex|fx|indices?|stocks?|crypto|bitcoin|trading|economy|inflation|rates?|s&p|nasdaq|dow)\b/i.test(question)
+    || new RegExp(`\\b(?:${CODES})\\b`, "i").test(question)
+    || new RegExp(`\\b(?:${CODES})(?:${CODES})\\b`, "i").test(question);
+  const wantsWeekly = conversational && (mentionsWeek || (mentionsAnalysis && mentionsMarket));
 
   const wantsDrivers = /\b(why|what happened|driver|drivers|catalyst|news)\b/i.test(question);
+  const wantsCurrent = /\b(today|now|currently|this week|session|open|closed|price|prices|quote|level|moving|rally|drop|dump)\b/i.test(question);
   // Definitional questions ("what is a pip?") on a closed market don't need a
   // closure notice stapled to the answer; anything about current conditions does.
-  const marketRelevant = marketSection && (wantsWeekly || wantsDrivers || mentionsMarket);
+  const marketRelevant = conversational && (wantsWeekly || (mentionsMarket && (wantsDrivers || wantsCurrent)));
 
   const contextBlocks = [];
   if (marketRelevant) {
-    contextBlocks.push(`MARKET STATUS: ${describeStatus(status, userAssetClass)} (asset class of this page: ${userAssetClass})`);
+    contextBlocks.push(`MARKET STATUS: ${describeStatus(status, userAssetClass)} (asset class the question is about: ${userAssetClass})`);
   }
   if (context) {
     contextBlocks.push(`PAGE CONTEXT: ${JSON.stringify(context).slice(0, 1000)}`);
@@ -272,7 +281,7 @@ export async function handler (event) {
     ? STRUCTURED_PROMPTS[section]
     : wantsWeekly
       ? ANALYSIS_PROMPT.replace("{lastLabel}", getWeekWindows(now).lastLabel)
-      : (SYSTEM_PROMPTS[section] || SYSTEM_PROMPTS.general) + FORMAT;
+      : ASSISTANT_PROMPT + FORMAT;
 
   const userContent = [question, ...contextBlocks].join("\n\n");
 
