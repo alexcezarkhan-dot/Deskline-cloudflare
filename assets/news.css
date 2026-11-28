@@ -338,15 +338,17 @@ footer a{ color:var(--news-gold); text-decoration:none; }
 .feed-day{ display:flex; align-items:center; gap:.45rem; padding:.65rem .85rem; border-bottom:1px solid var(--news-line); background:#0E141B; color:var(--news-gold); font-size:.6875rem; font-weight:700; }
 .feed-day-count{ color:var(--news-muted); font-weight:400; }
 .feed-row{ border-bottom:1px solid var(--news-line-soft); }
-.feed-main{ display:grid; grid-template-columns:34px minmax(0,1fr) 54px; align-items:center; gap:.75rem; min-height:68px; padding:.75rem .85rem; color:var(--news-text); text-decoration:none; }
-.feed-main:hover{ background:#161F29; }
+.feed-main{ display:grid; grid-template-columns:34px minmax(0,1fr) auto; align-items:center; gap:.75rem; width:100%; min-height:68px; padding:.75rem .85rem; border:0; background:transparent; color:var(--news-text); font:inherit; text-align:left; text-decoration:none; cursor:pointer; transition:background .12s; }
+.feed-main:hover,
+.wire-item.open .feed-main{ background:#161F29; }
 .feed-badge{ position:relative; width:30px; height:30px; display:grid; place-items:center; overflow:hidden; border:1px solid var(--news-line); border-radius:5px; background:var(--news-surface-2); color:var(--news-gold); font-size:.75rem; font-weight:700; }
 .feed-badge img{ position:absolute; inset:4px; width:22px; height:22px; object-fit:contain; }
 .feed-content{ min-width:0; }
-.feed-title{ display:block; font-size:.8438rem; line-height:1.45; }
-.feed-meta{ display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.25rem; color:var(--news-muted); font-size:.625rem; }
+.feed-title{ display:block; font-size:.8438rem; font-weight:500; line-height:1.45; }
+.feed-meta{ display:flex; flex-wrap:wrap; align-items:center; gap:.3rem; margin-top:.25rem; color:var(--news-muted); font-size:.6875rem; }
 .feed-src{ color:var(--news-gold); }
-.feed-tags{ justify-self:end; }
+.feed-desk{ color:#8593A6; font-size:.5625rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
+.feed-tags{ justify-self:end; display:flex; align-items:center; gap:.5rem; }
 
 @media (max-width:860px){
   nav{ padding:0 1rem; }
@@ -859,17 +861,19 @@ footer a{ color:var(--news-gold); text-decoration:none; }
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  min-width:48px;
+  min-width:44px;
   padding:.2rem .35rem;
   border:1px solid transparent;
   border-radius:4px;
   font-size:.5625rem;
   font-weight:800;
   letter-spacing:.05em;
+  text-transform:uppercase;
 }
 .nr-impact-badge.high{ border-color:rgba(251,107,91,.35); background:rgba(251,107,91,.12); color:#FF8A7D; }
 .nr-impact-badge.medium{ border-color:rgba(232,177,92,.32); background:rgba(232,177,92,.1); color:var(--news-gold); }
-.nr-impact-badge.low{ border-color:#344154; background:#18212C; color:#94A1B3; }
+.nr-impact-badge.low{ border-color:rgba(232,212,92,.3); background:rgba(232,212,92,.08); color:#E8D45C; }
+.nr-impact-badge.breaking{ border-color:transparent; background:var(--news-red); color:#2A0D08; }
 .nr-impact-badge.unrated{ border-color:#293647; background:transparent; color:#59677B; }
 .news-detail{
   display:none;
@@ -1392,58 +1396,6 @@ body.modal-lock{ overflow:hidden; }
 .wire-day::after{ content:""; flex:1; height:1px; background:var(--news-line-soft); }
 .wire-item{ border-bottom:1px solid var(--news-line-soft); }
 .wire-item:last-child{ border-bottom:0; }
-.wire-row{
-  width:100%;
-  display:grid;
-  grid-template-columns:64px 118px minmax(0,1fr) 18px;
-  align-items:center;
-  gap:.75rem;
-  min-height:58px;
-  padding:.7rem .15rem;
-  border:0;
-  background:transparent;
-  color:var(--news-text);
-  text-align:left;
-  cursor:pointer;
-  transition:background .12s;
-}
-.wire-row:hover,
-.wire-item.open .wire-row{ background:#151D27; }
-.wire-time{ color:var(--news-muted); font-size:.6875rem; font-variant-numeric:tabular-nums; }
-.wire-source{
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-  color:var(--news-gold);
-  font-size:.6875rem;
-  font-weight:600;
-}
-.wire-title{ min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; }
-.wire-headline{ font-size:.8438rem; font-weight:500; line-height:1.45; }
-.wire-badge{
-  flex-shrink:0;
-  padding:.12rem .38rem;
-  border:1px solid transparent;
-  border-radius:3px;
-  font-size:.5625rem;
-  font-weight:800;
-  letter-spacing:.04em;
-  text-transform:uppercase;
-}
-.wire-badge.high{ background:rgba(251,107,91,.14); border-color:rgba(251,107,91,.35); color:#FF8A7D; }
-.wire-badge.medium{ background:rgba(232,177,92,.12); border-color:rgba(232,177,92,.32); color:var(--news-gold); }
-.wire-badge.breaking{ background:var(--news-red); border-color:transparent; color:#2A0D08; }
-.wire-desk{
-  flex-shrink:0;
-  padding:.1rem .35rem;
-  border:1px solid var(--news-line);
-  border-radius:3px;
-  color:#8593A6;
-  font-size:.5625rem;
-  font-weight:700;
-  text-transform:uppercase;
-  letter-spacing:.05em;
-}
 .wire-chevron{ width:16px; height:16px; color:#536074; transition:transform .15s,color .15s; }
 .wire-item.open .wire-chevron{ transform:rotate(180deg); color:var(--news-gold); }
 
@@ -1708,17 +1660,16 @@ body.modal-lock{ overflow:hidden; }
   .hot-card{ flex-basis:248px; }
   .hot-card-media{ height:132px; }
   .hot-card-title{ font-size:.875rem; }
-  .wire-row{
-    grid-template-columns:minmax(0,1fr) 16px;
-    grid-template-areas:"title chev" "time chev";
-    gap:.2rem .5rem;
-    padding:.65rem .1rem;
+  .feed-main{
+    grid-template-columns:26px minmax(0,1fr) auto;
+    gap:.55rem;
+    min-height:0;
+    padding:.65rem .5rem;
   }
-  .wire-time{ grid-area:time; font-size:.625rem; }
-  .wire-title{ grid-area:title; }
-  .wire-chevron{ grid-area:chev; align-self:center; }
-  .wire-source{ display:none; }
-  .wire-headline{ font-size:.8125rem; }
+  .feed-badge{ width:24px; height:24px; font-size:.625rem; }
+  .feed-badge img{ inset:3px; width:18px; height:18px; }
+  .feed-title{ font-size:.8125rem; }
+  .nr-impact-badge{ min-width:0; padding:.15rem .3rem; font-size:.5rem; }
   .wire-detail-inner{ grid-template-columns:1fr; }
   .wire-detail-img{ height:168px; }
   .editorial-card{ flex-basis:232px; }

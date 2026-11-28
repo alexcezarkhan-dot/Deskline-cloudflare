@@ -6,6 +6,7 @@
   var MAX_IMAGE_BYTES = 5 * 1024 * 1024;
   var IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
   var DESK_LABELS = {
+    hot: 'Hot Stories',
     wire: 'Market Wire',
     fundamental: 'Fundamental News',
     analysis: 'Analysis',

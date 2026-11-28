@@ -21,8 +21,9 @@
   var sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
   window.dtSb = sb;
 
-  var SECTION_ORDER = ['wire', 'fundamental', 'analysis', 'industry', 'education', 'bonus'];
+  var SECTION_ORDER = ['hot', 'wire', 'fundamental', 'analysis', 'industry', 'education', 'bonus'];
   var SECTION_LABELS = {
+    hot: 'Hot Stories',
     wire: 'Market Wire',
     fundamental: 'Fundamental',
     analysis: 'Analysis',
@@ -31,6 +32,7 @@
     bonus: 'Forex Bonus'
   };
   var DESK_LABELS = {
+    hot: 'Hot Stories',
     wire: 'Market Wire',
     fundamental: 'Fundamental News',
     analysis: 'Analysis',
@@ -38,7 +40,7 @@
     education: 'Education',
     bonus: 'Forex Bonus'
   };
-  var EDITORIAL_DESKS = ['fundamental', 'analysis', 'industry', 'education', 'bonus'];
+  var EDITORIAL_DESKS = ['hot', 'fundamental', 'analysis', 'industry', 'education', 'bonus'];
   var PAGE_SIZE = 30;
 
   var state = {
@@ -115,6 +117,31 @@
     return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
   }
 
+  // ForexFactory-style compact stamp for the headline list: "3 hours", "12 mins".
+  function shortTimeAgo(value) {
+    var d = validDate(value);
+    if (!d) return 'recently';
+    var diff = Date.now() - d.getTime();
+    if (diff < 0) diff = 0;
+    var min = Math.floor(diff / 60000);
+    if (min < 1) return 'just now';
+    if (min < 60) return min + (min === 1 ? ' min' : ' mins');
+    var hr = Math.floor(min / 60);
+    if (hr < 24) return hr + (hr === 1 ? ' hour' : ' hours');
+    var days = Math.floor(hr / 24);
+    if (days < 7) return days + (days === 1 ? ' day' : ' days');
+    return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  }
+
+  function sourceDomain(link) {
+    try { return new URL(link).hostname.replace(/^www\./, ''); } catch (e) { return ''; }
+  }
+
+  function faviconFor(link) {
+    var domain = sourceDomain(link);
+    return domain ? 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(domain) + '&sz=64' : '';
+  }
+
   function dayLabel(value) {
     var d = validDate(value);
     if (!d) return 'Undated';
@@ -141,6 +168,7 @@
 
   function mapCategory(value) {
     var v = String(value || '').toLowerCase();
+    if (v.indexOf('hot') !== -1) return 'hot';
     if (v.indexOf('bonus') !== -1) return 'bonus';
     if (v.indexOf('educat') !== -1) return 'education';
     if (v.indexOf('industr') !== -1 || v.indexOf('broker') !== -1) return 'industry';
@@ -160,7 +188,9 @@
 
   function updateRelativeTimes(root) {
     (root || document).querySelectorAll('time[data-ts]').forEach(function (el) {
-      el.textContent = timeAgo(el.getAttribute('data-ts'));
+      el.textContent = el.getAttribute('data-fmt') === 'short'
+        ? shortTimeAgo(el.getAttribute('data-ts'))
+        : timeAgo(el.getAttribute('data-ts'));
     });
   }
 
@@ -272,16 +302,10 @@
   }
 
   function impactBadge(item) {
-    if (item.breaking) return '<span class="wire-badge breaking">Breaking</span>';
-    if (item.impact === 'high') return '<span class="wire-badge high">High</span>';
-    if (item.impact === 'medium') return '<span class="wire-badge medium">Medium</span>';
-    return '';
-  }
-
-  function deskChip(item) {
-    if (item.kind === 'editorial') {
-      return '<span class="wire-desk">' + escapeHtml(SECTION_LABELS[item.category]) + '</span>';
-    }
+    if (item.breaking) return '<span class="nr-impact-badge breaking">Breaking</span>';
+    if (item.impact === 'high') return '<span class="nr-impact-badge high">High</span>';
+    if (item.impact === 'medium') return '<span class="nr-impact-badge medium">Med</span>';
+    if (item.impact === 'low') return '<span class="nr-impact-badge low">Low</span>';
     return '';
   }
 
@@ -357,16 +381,27 @@
         lastDay = day;
       }
       var open = state.openId === item.id;
+      var fav = faviconFor(item.link);
+      var letter = (item.source || '?').trim().charAt(0).toUpperCase() || '?';
+      var deskTag = item.kind === 'editorial'
+        ? '<span class="feed-desk">' + escapeHtml(SECTION_LABELS[item.category]) + '</span><span>·</span>'
+        : '';
       html += '<article class="wire-item' + (open ? ' open' : '') + '" data-id="' + escapeHtml(item.id) + '">' +
-        '<button class="wire-row" type="button" aria-expanded="' + (open ? 'true' : 'false') + '">' +
-          '<span class="wire-time"><time datetime="' + escapeHtml(item.timestamp || '') + '" data-ts="' + escapeHtml(item.timestamp || '') + '">' + escapeHtml(timeAgo(item.timestamp)) + '</time></span>' +
-          '<span class="wire-source">' + escapeHtml(item.source) + '</span>' +
-          '<span class="wire-title">' +
-            impactBadge(item) +
-            deskChip(item) +
-            '<span class="wire-headline">' + escapeHtml(item.title) + '</span>' +
+        '<button class="feed-main" type="button" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+          '<span class="feed-badge"><span class="fb-letter">' + escapeHtml(letter) + '</span>' +
+            (fav ? '<img src="' + escapeHtml(fav) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') +
           '</span>' +
-          '<svg class="wire-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
+          '<span class="feed-content">' +
+            '<span class="feed-title">' + escapeHtml(item.title) + '</span>' +
+            '<span class="feed-meta">' +
+              '<span class="feed-src">' + escapeHtml(item.source || 'DeskTerminal') + '</span><span>·</span>' +
+              deskTag +
+              '<time datetime="' + escapeHtml(item.timestamp || '') + '" data-ts="' + escapeHtml(item.timestamp || '') + '" data-fmt="short">' + escapeHtml(shortTimeAgo(item.timestamp)) + '</time>' +
+            '</span>' +
+          '</span>' +
+          '<span class="feed-tags">' + impactBadge(item) +
+            '<svg class="wire-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
+          '</span>' +
         '</button>' +
         (open ? detailHtml(item) : '') +
       '</article>';
@@ -374,6 +409,9 @@
     container.innerHTML = html;
 
     container.querySelectorAll('.wire-detail-img').forEach(function (img) {
+      img.addEventListener('error', function () { img.remove(); });
+    });
+    container.querySelectorAll('.feed-badge img').forEach(function (img) {
       img.addEventListener('error', function () { img.remove(); });
     });
 
@@ -404,7 +442,7 @@
 
   function buildHotStories() {
     var editors = editorialPosts.concat(publishedPosts);
-    var picks = editors.filter(function (p) { return p.featured || p.breaking; })
+    var picks = editors.filter(function (p) { return p.featured || p.breaking || p.category === 'hot'; })
       .slice().sort(function (a, b) { return (validDate(b.timestamp) || 0) - (validDate(a.timestamp) || 0); });
     var rest = editors.filter(function (p) { return !p.featured && !p.breaking; })
       .concat(legacyHot)
@@ -1016,7 +1054,7 @@
     var container = $('newsContainer');
     if (container) container.addEventListener('click', function (e) {
       if (e.target.closest('a')) return;
-      var row = e.target.closest('.wire-row');
+      var row = e.target.closest('.feed-main');
       if (!row) return;
       var item = row.closest('.wire-item');
       if (item) toggleItem(item.dataset.id);

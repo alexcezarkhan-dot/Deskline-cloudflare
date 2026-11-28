@@ -50,6 +50,21 @@ function timeAgo(iso) {
   return new Date(then).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
+// The wire list prints the compact stamp ("3 hours"), like ForexFactory.
+function shortTimeAgo(iso) {
+  if (!iso) return "";
+  const then = new Date(iso).getTime();
+  if (isNaN(then)) return "";
+  const mins = Math.floor((Date.now() - then) / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return mins + (mins === 1 ? " min" : " mins");
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return hrs + (hrs === 1 ? " hour" : " hours");
+  const days = Math.floor(hrs / 24);
+  if (days < 7) return days + (days === 1 ? " day" : " days");
+  return new Date(then).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
 function dayLabel(date) {
   const d = new Date(date);
   const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -71,14 +86,13 @@ function renderRow(r) {
     ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`
     : "";
   const letter = (r.source || "?").trim().charAt(0).toUpperCase() || "?";
-  const impact = r.impact === "high"
-    ? '<span class="feed-tags"><span class="nr-impact-badge high">HIGH</span></span>'
-    : r.impact === "medium"
-      ? '<span class="feed-tags"><span class="nr-impact-badge medium">MED</span></span>'
-      : "";
+  const level = r.impact === "high" ? "high" : r.impact === "medium" ? "medium" : r.impact === "low" ? "low" : "";
+  const impact = level
+    ? `<span class="feed-tags"><span class="nr-impact-badge ${level}">${level === "high" ? "High" : level === "medium" ? "Med" : "Low"}</span></span>`
+    : "";
 
   return `
-      <div class="feed-row${r.impact === "high" ? " is-high" : r.impact === "medium" ? " is-med" : ""}">
+      <div class="feed-row">
         <a class="feed-main" href="${escapeHtml(r.link)}" target="_blank" rel="noopener">
           <span class="feed-badge"><span class="fb-letter">${escapeHtml(letter)}</span>${favicon ? `<img src="${escapeHtml(favicon)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>
           <span class="feed-content">
@@ -86,7 +100,7 @@ function renderRow(r) {
             <span class="feed-meta">
               <span class="feed-src">${escapeHtml(r.source || "Wire")}</span>
               <span>·</span>
-              <span>${escapeHtml(timeAgo(r.pub_date))}</span>
+              <span>${escapeHtml(shortTimeAgo(r.pub_date))}</span>
             </span>
           </span>
           ${impact}
@@ -96,8 +110,9 @@ function renderRow(r) {
 
 import { supabaseBase } from "../supabase.js";
 
-const DESK_ORDER = ["fundamental", "analysis", "industry", "education", "bonus"];
+const DESK_ORDER = ["hot", "fundamental", "analysis", "industry", "education", "bonus"];
 const DESK_LABELS = {
+  hot: "Hot Stories",
   fundamental: "Fundamental News",
   analysis: "Analysis",
   industry: "Forex Industry",

@@ -10,6 +10,7 @@ import { supabaseBase } from "../supabase.js";
 
 const SITE = "https://deskterminal.com";
 const DESK_LABELS = {
+  hot: "Hot Stories",
   wire: "Market Wire",
   fundamental: "Fundamental News",
   analysis: "Analysis",

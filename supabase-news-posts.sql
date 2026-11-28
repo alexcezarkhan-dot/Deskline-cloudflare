@@ -15,7 +15,7 @@ create table if not exists public.news_posts (
   slug text,
   description text,
   category text not null default 'fundamental'
-    check (category in ('wire', 'fundamental', 'analysis', 'industry', 'education', 'bonus')),
+    check (category in ('hot', 'wire', 'fundamental', 'analysis', 'industry', 'education', 'bonus')),
   source_name text,
   source_url text,
   image_url text,
@@ -34,6 +34,12 @@ create table if not exists public.news_posts (
 -- The news page always sorts newest first and filters on status.
 create index if not exists news_posts_feed_idx
   on public.news_posts (status, published_at desc);
+
+-- Hot Stories became a desk of its own after the first release. Swapping the
+-- check constraint lets an existing table accept it; re-running is safe.
+alter table public.news_posts drop constraint if exists news_posts_category_check;
+alter table public.news_posts add constraint news_posts_category_check
+  check (category in ('hot', 'wire', 'fundamental', 'analysis', 'industry', 'education', 'bonus'));
 
 -- Article URLs (/news/<slug>) need unique slugs. Re-running this file on an
 -- existing table is safe: it adds the column, backfills old rows from their
