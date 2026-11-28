@@ -14,6 +14,8 @@ import * as marketQuotes from "./_lib/handlers/market-quotes.js";
 import * as newsFeed from "./_lib/handlers/news-feed.js";
 import * as renderCalendar from "./_lib/handlers/render-calendar.js";
 import * as renderNews from "./_lib/handlers/render-news.js";
+import * as renderNewsArticle from "./_lib/handlers/render-news-article.js";
+import * as renderSitemap from "./_lib/handlers/render-sitemap.js";
 import * as replayDataForex from "./_lib/handlers/replay-data-forex.js";
 import * as replayData from "./_lib/handlers/replay-data.js";
 import * as scannerData from "./_lib/handlers/scanner-data.js";
@@ -41,18 +43,27 @@ const API_ROUTES = {
   "timezone": timezone.handler,
 };
 
-// These two pages are rendered server-side before the browser's JS runs,
+// These pages are rendered server-side before the browser's JS runs,
 // replacing what netlify.toml used to do with status-200 rewrites.
 const PAGE_ROUTES = {
   "/news": renderNews.handler,
   "/calendar": renderCalendar.handler,
+  "/sitemap.xml": renderSitemap.handler,
 };
+
+const ARTICLE_PATH = /^\/news\/[^./]+\/?$/;
 
 export const onRequest = async (context) => {
   const url = new URL(context.request.url);
   const path = url.pathname;
 
   let handler = PAGE_ROUTES[path];
+  let isPage = !!handler;
+
+  if (!handler && ARTICLE_PATH.test(path)) {
+    handler = renderNewsArticle.handler;
+    isPage = true;
+  }
 
   if (!handler) {
     const match = path.match(/^\/api\/([a-z0-9-]+)\/?$/);
@@ -68,7 +79,7 @@ export const onRequest = async (context) => {
     // A broken page route falls back to the static page. The client-side JS
     // fetches its own data, so a visitor never sees an error screen — the
     // render handlers are an optimisation, not the only way to get content.
-    if (PAGE_ROUTES[path]) {
+    if (isPage) {
       try {
         return await context.next();
       } catch (fallbackErr) {

@@ -1,0 +1,15 @@
+{
+  "updated": "2026-11-27",
+  "source": "DeskTerminal newsroom reference board",
+  "note": "Overnight policy rates last reviewed 27 Nov 2026. Reference only — confirm with the central bank before trading.",
+  "rates": [
+    { "bank": "Federal Reserve", "currency": "USD", "rate": "4.00%", "asOf": "27 Nov" },
+    { "bank": "European Central Bank", "currency": "EUR", "rate": "2.65%", "asOf": "27 Nov" },
+    { "bank": "Bank of England", "currency": "GBP", "rate": "4.00%", "asOf": "27 Nov" },
+    { "bank": "Bank of Japan", "currency": "JPY", "rate": "<1.25%", "asOf": "27 Nov" },
+    { "bank": "Reserve Bank of Australia", "currency": "AUD", "rate": "4.85%", "asOf": "27 Nov" },
+    { "bank": "Bank of Canada", "currency": "CAD", "rate": "2.50%", "asOf": "27 Nov" },
+    { "bank": "Swiss National Bank", "currency": "CHF", "rate": "0.00%", "asOf": "27 Nov" },
+    { "bank": "Reserve Bank of New Zealand", "currency": "NZD", "rate": "2.75%", "asOf": "27 Nov" }
+  ]
+}

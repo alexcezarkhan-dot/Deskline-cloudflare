@@ -96,6 +96,70 @@ function renderRow(r) {
 
 import { supabaseBase } from "../supabase.js";
 
+const DESK_ORDER = ["fundamental", "analysis", "industry", "education", "bonus"];
+const DESK_LABELS = {
+  fundamental: "Fundamental News",
+  analysis: "Analysis",
+  industry: "Forex Industry",
+  education: "Education",
+  bonus: "Forex Bonus",
+};
+
+function storyPath(post) {
+  const key = post.slug || post.id;
+  return key ? `/news/${encodeURIComponent(String(key))}` : "";
+}
+
+// Mirrors the client's editorial desk blocks (.editorial-block / .editorial-card)
+// so the pre-JS paint already has the finished layout, and every story is a
+// real crawlable link to its article page.
+function renderStoryCard(post) {
+  const href = storyPath(post);
+  if (!href) return "";
+  return `<a class="editorial-card" href="${escapeHtml(href)}">` +
+    (post.image_url
+      ? `<span class="editorial-thumb"><img src="${escapeHtml(post.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`
+      : "") +
+    `<span class="editorial-card-body">` +
+      `<span class="editorial-title">${escapeHtml(post.title)}</span>` +
+      (post.description
+        ? `<span class="editorial-dek">${escapeHtml(String(post.description).slice(0, 150))}${String(post.description).length > 150 ? "…" : ""}</span>`
+        : "") +
+      `<span class="editorial-meta"><time datetime="${escapeHtml(post.published_at || "")}">${escapeHtml(timeAgo(post.published_at))}</time>${post.breaking ? " · <em>Breaking</em>" : ""}</span>` +
+    `</span>` +
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>` +
+  `</a>`;
+}
+
+function renderDesks(stories) {
+  return DESK_ORDER.map((desk) => {
+    const posts = stories.filter((p) => p.category === desk).slice(0, 8);
+    if (!posts.length) return "";
+    return `<div class="editorial-block">` +
+      `<div class="editorial-block-head"><h3>${escapeHtml(DESK_LABELS[desk])}</h3>` +
+      `<span>${posts.length} ${posts.length === 1 ? "story" : "stories"}</span></div>` +
+      `<div class="editorial-scroller">${posts.map(renderStoryCard).join("")}</div>` +
+    `</div>`;
+  }).join("");
+}
+
+function itemListJsonLd(stories) {
+  const items = stories.map((p, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    url: `https://deskterminal.com${storyPath(p)}`,
+    name: p.title,
+  })).filter((x) => x.url !== "https://deskterminal.com");
+  if (!items.length) return "";
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "DeskTerminal newsroom stories",
+    itemListElement: items,
+  };
+  return `<script type="application/ld+json">${JSON.stringify(data)}</script>`;
+}
+
 export async function handler (event, context) {
   const supabaseUrl = supabaseBase();
   const anonKey = process.env.SUPABASE_ANON_KEY;
@@ -151,6 +215,24 @@ export async function handler (event, context) {
     // path only, exactly like before this feature existed.
   }
 
+  // Published newsroom stories are the site's own articles: each one has a
+  // /news/<slug> page, so they belong in the first-paint HTML with real
+  // links, plus an ItemList that shows search engines the whole published
+  // set in one block.
+  let stories = [];
+  try {
+    if (supabaseUrl && anonKey) {
+      const res = await fetch(
+        `${supabaseUrl}/rest/v1/news_posts?select=id,slug,title,description,category,image_url,published_at,breaking&status=eq.published&order=published_at.desc&limit=40`,
+        { headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` } }
+      );
+      const rows = await res.json();
+      if (Array.isArray(rows)) stories = rows.filter((r) => r && r.title);
+    }
+  } catch (err) {
+    // Same rule as the wire read: a miss just means "no extra markup".
+  }
+
   // Inject the real content directly into the exact container the
   // client-side JS already targets — genuinely visible in the raw HTML
   // now, and the existing JS harmlessly overwrites it once it runs.
@@ -159,6 +241,18 @@ export async function handler (event, context) {
       '<div id="newsContainer"></div>',
       `<div id="newsContainer">${realContentHtml}</div>`
     );
+  }
+
+  if (stories.length) {
+    htmlContent = htmlContent
+      .replace(
+        '<div class="story-empty">Loading editorial desks…</div>',
+        renderDesks(stories)
+      )
+      .replace(
+        "</head>",
+        `${itemListJsonLd(stories)}\n</head>`
+      );
   }
 
   return {

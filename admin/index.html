@@ -1,12 +1,195 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DeskTerminal Admin</title>
-<link rel="stylesheet" href="../assets/site.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Newsroom · DeskTerminal</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0E1116">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/admin/admin.css?v=20261130">
 </head>
-<body>
-  <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+<body class="admin-body">
+
+<header class="admin-topbar">
+  <a class="admin-brand" href="/news">
+    <span class="admin-brand-bar"></span>
+    <span class="admin-brand-word">Desk<span>Terminal</span></span>
+    <span class="admin-brand-tag">Newsroom</span>
+  </a>
+  <div class="admin-top-actions" id="adminTopActions"></div>
+</header>
+
+<main class="admin-main">
+
+  <!-- Signed out -->
+  <section class="admin-gate" id="adminGate">
+    <div class="admin-gate-card">
+      <div class="admin-kicker">DeskTerminal</div>
+      <h1>Newsroom sign-in</h1>
+      <p>This page publishes stories to <strong>deskterminal.com/news</strong>. Sign in with the newsroom email and password, or continue with the admin Google account.</p>
+      <button type="button" class="admin-signin" id="adminSignin">Continue with Google</button>
+      <div class="admin-or"><span>or</span></div>
+      <form class="admin-login" id="adminPasswordForm" novalidate>
+        <label class="admin-field">
+          <span>Email</span>
+          <input type="email" id="adminEmail" autocomplete="username" placeholder="you@deskterminal.com" required>
+        </label>
+        <label class="admin-field">
+          <span>Password</span>
+          <input type="password" id="adminPassword" autocomplete="current-password" required>
+        </label>
+        <button type="submit" class="admin-signin" id="adminPwSubmit">Sign in with email</button>
+      </form>
+      <p class="admin-note" id="adminGateNote" hidden></p>
+    </div>
+  </section>
+
+  <!-- Signed in, not an admin -->
+  <section class="admin-gate" id="adminDenied" hidden>
+    <div class="admin-gate-card">
+      <div class="admin-kicker">Access</div>
+      <h1>Not an admin account</h1>
+      <p>This account is signed in, but it does not have the <strong>admin</strong> role on DeskTerminal. Use the newsroom account, or ask the owner to set <code>role = 'admin'</code> on your profile.</p>
+      <button type="button" class="admin-signin" id="adminSwitch">Sign in with another account</button>
+      <button type="button" class="admin-textbtn" id="adminSignoutDenied">Sign out</button>
+    </div>
+  </section>
+
+  <!-- Admin dashboard -->
+  <section class="admin-dash" id="adminDash" hidden>
+    <div class="admin-dash-head">
+      <div>
+        <div class="admin-kicker">Publish</div>
+        <h1>New story</h1>
+        <p class="admin-dek">Stories published here appear on the news page immediately, with a live “x ago” timestamp.</p>
+      </div>
+      <a class="admin-opennews" href="/news" target="_blank" rel="noopener">Open news page ↗</a>
+    </div>
+
+    <div class="admin-grid">
+      <form class="admin-form" id="postForm" novalidate>
+        <label class="admin-field">
+          <span>Headline</span>
+          <input type="text" id="pTitle" maxlength="180" placeholder="e.g. Fed officials signal a slower path to rate cuts" required>
+        </label>
+
+        <div class="admin-row admin-row-4">
+          <label class="admin-field">
+            <span>Desk</span>
+            <select id="pDesk">
+              <option value="wire">Market Wire</option>
+              <option value="fundamental" selected>Fundamental News</option>
+              <option value="analysis">Analysis</option>
+              <option value="industry">Forex Industry</option>
+              <option value="education">Education</option>
+              <option value="bonus">Forex Bonus</option>
+            </select>
+          </label>
+          <label class="admin-field">
+            <span>Impact</span>
+            <select id="pImpact">
+              <option value="">None</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+            </select>
+          </label>
+          <label class="admin-field">
+            <span>Currency</span>
+            <select id="pCurrency">
+              <option value="">None</option>
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+              <option value="GBP">GBP</option>
+              <option value="JPY">JPY</option>
+              <option value="AUD">AUD</option>
+              <option value="CAD">CAD</option>
+              <option value="CHF">CHF</option>
+              <option value="NZD">NZD</option>
+              <option value="XAU">Gold (XAU)</option>
+            </select>
+          </label>
+          <label class="admin-field">
+            <span>Effect</span>
+            <select id="pEffect">
+              <option value="">None</option>
+              <option value="strengthen">Strengthen</option>
+              <option value="weaken">Weaken</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="admin-field">
+          <span>Description</span>
+          <textarea id="pDesc" rows="5" maxlength="1200" placeholder="What happened and why it matters." required></textarea>
+        </label>
+
+        <div class="admin-row admin-row-2">
+          <label class="admin-field">
+            <span>Source name <em>optional</em></span>
+            <input type="text" id="pSource" maxlength="60" placeholder="e.g. Reuters">
+          </label>
+          <label class="admin-field">
+            <span>Source URL <em>optional</em></span>
+            <input type="url" id="pSourceUrl" maxlength="500" placeholder="https://…">
+          </label>
+        </div>
+
+        <div class="admin-field">
+          <span>Image <em>optional</em></span>
+          <div class="admin-imgtabs" role="tablist" aria-label="Image source">
+            <button type="button" class="admin-imgtab active" data-tab="upload" role="tab" aria-selected="true">Upload</button>
+            <button type="button" class="admin-imgtab" data-tab="url" role="tab" aria-selected="false">Image URL</button>
+          </div>
+          <input type="file" id="pImageFile" accept="image/png,image/jpeg,image/webp,image/gif">
+          <input type="url" id="pImageUrl" maxlength="500" placeholder="https://… image link" hidden>
+          <div class="admin-imgpreview" id="pImagePreview" hidden>
+            <img id="pImagePreviewImg" alt="Selected image preview">
+          </div>
+        </div>
+
+        <label class="admin-field">
+          <span>Publish time</span>
+          <input type="datetime-local" id="pWhen">
+          <small>Leave as now for an immediate “just now” story.</small>
+        </label>
+
+        <div class="admin-checks">
+          <label class="admin-check"><input type="checkbox" id="pFeatured"> Feature in Hot Stories</label>
+          <label class="admin-check"><input type="checkbox" id="pBreaking"> Mark as breaking</label>
+        </div>
+
+        <div class="admin-actions">
+          <button type="submit" class="admin-primary" id="pPublish">Publish story</button>
+          <button type="button" class="admin-secondary" id="pDraft">Save draft</button>
+        </div>
+        <p class="admin-status" id="pStatus" role="status"></p>
+      </form>
+
+      <aside class="admin-list-card">
+        <div class="admin-list-head">
+          <h2>Recent posts</h2>
+          <button type="button" class="admin-textbtn" id="adminRefresh">Refresh</button>
+        </div>
+        <div class="admin-list" id="adminList">
+          <div class="admin-empty">Loading…</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+  var SUPABASE_URL = 'https://odlyvhxhktdjrydpkmta.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_8mQirQVDHgBFP63rsVrPgw_43dWQv07';
+  var sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+  window.dtSb = sb;
+</script>
+<script src="/assets/auth.js?v=20261128"></script>
+<script src="/admin/admin.js?v=20261130"></script>
 </body>
 </html>

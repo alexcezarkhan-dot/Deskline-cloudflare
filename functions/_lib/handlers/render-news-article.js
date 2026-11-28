@@ -1,0 +1,356 @@
+// DeskTerminal — Server-rendered newsroom article (/news/<slug>)
+// -----------------------------------------------------------------------
+// Every story the admin console publishes gets its own crawlable URL, so
+// search engines see a real article — headline, byline, date, body and
+// NewsArticle structured data — not an empty page waiting for JavaScript.
+// The template lives in news-article.html and is filled in per request, so
+// the markup stays editable like every other page on the site.
+
+import { supabaseBase } from "../supabase.js";
+
+const SITE = "https://deskterminal.com";
+const DESK_LABELS = {
+  wire: "Market Wire",
+  fundamental: "Fundamental News",
+  analysis: "Analysis",
+  industry: "Forex Industry",
+  education: "Education",
+  bonus: "Forex Bonus",
+};
+
+const SELECT = "id,slug,title,description,category,source_name,source_url,image_url,published_at,impact,currency,effect,breaking";
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return "";
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function timeAgo(iso) {
+  const then = new Date(iso).getTime();
+  if (isNaN(then)) return "";
+  const mins = Math.floor((Date.now() - then) / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return mins + (mins === 1 ? " minute ago" : " minutes ago");
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return hrs + (hrs === 1 ? " hour ago" : " hours ago");
+  const days = Math.floor(hrs / 24);
+  if (days < 7) return days + (days === 1 ? " day ago" : " days ago");
+  return "";
+}
+
+function longDate(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-GB", {
+    day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+  }) + " (UTC)";
+}
+
+function storyPath(post) {
+  const key = post.slug || post.id;
+  return key ? `/news/${encodeURIComponent(String(key))}` : "";
+}
+
+function safeHttpUrl(value) {
+  try {
+    const u = new URL(String(value));
+    return u.protocol === "http:" || u.protocol === "https:" ? u.toString() : "";
+  } catch (e) {
+    return "";
+  }
+}
+
+function cleanText(value) {
+  return String(value || "").replace(/\s+/g, " ").trim();
+}
+
+function bodyParagraphs(description) {
+  const text = String(description || "").replace(/\r\n/g, "\n").trim();
+  if (!text) return "<p>This story has no published summary yet.</p>";
+  const blocks = text.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
+  return blocks.map((b) => `<p>${escapeHtml(b).replace(/\n/g, "<br>")}</p>`).join("\n      ");
+}
+
+function metaBlock(post, canonical, description) {
+  const title = `${post.title} — DeskTerminal`;
+  const image = safeHttpUrl(post.image_url);
+  const section = DESK_LABELS[post.category] || "News";
+  const published = post.published_at || "";
+  return [
+    `<title>${escapeHtml(title)}</title>`,
+    `<meta name="description" content="${escapeHtml(description)}">`,
+    `<meta name="robots" content="index, follow, max-image-preview:large">`,
+    `<meta name="author" content="DeskTerminal Newsroom">`,
+    `<meta name="theme-color" content="#0E1116">`,
+    `<link rel="canonical" href="${escapeHtml(canonical)}">`,
+    `<meta property="og:type" content="article">`,
+    `<meta property="og:site_name" content="DeskTerminal">`,
+    `<meta property="og:title" content="${escapeHtml(post.title)}">`,
+    `<meta property="og:description" content="${escapeHtml(description)}">`,
+    `<meta property="og:url" content="${escapeHtml(canonical)}">`,
+    `<meta property="og:locale" content="en_US">`,
+    published ? `<meta property="article:published_time" content="${escapeHtml(published)}">` : "",
+    `<meta property="article:section" content="${escapeHtml(section)}">`,
+    image ? `<meta property="og:image" content="${escapeHtml(image)}">` : "",
+    `<meta name="twitter:card" content="${image ? "summary_large_image" : "summary"}">`,
+    `<meta name="twitter:title" content="${escapeHtml(post.title)}">`,
+    `<meta name="twitter:description" content="${escapeHtml(description)}">`,
+    image ? `<meta name="twitter:image" content="${escapeHtml(image)}">` : "",
+  ].filter(Boolean).join("\n");
+}
+
+function jsonLdBlocks(post, canonical, description) {
+  const image = safeHttpUrl(post.image_url);
+  const section = DESK_LABELS[post.category] || "News";
+  const article = {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: cleanText(post.title).slice(0, 110),
+    description,
+    url: canonical,
+    mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
+    datePublished: post.published_at || undefined,
+    dateModified: post.published_at || undefined,
+    articleSection: section,
+    inLanguage: "en",
+    isAccessibleForFree: true,
+    author: { "@type": "Organization", name: "DeskTerminal", url: SITE + "/" },
+    publisher: {
+      "@type": "Organization",
+      name: "DeskTerminal",
+      url: SITE + "/",
+      logo: {
+        "@type": "ImageObject",
+        url: SITE + "/assets/apple-touch-icon.png",
+        width: 180,
+        height: 180,
+      },
+    },
+  };
+  if (image) article.image = [image];
+
+  const crumbs = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", "position": 1, "name": "DeskTerminal", "item": SITE + "/" },
+      { "@type": "ListItem", "position": 2, "name": "News", "item": SITE + "/news" },
+      { "@type": "ListItem", "position": 3, "name": section, "item": canonical },
+    ],
+  };
+
+  return [article, crumbs]
+    .map((data) => `<script type="application/ld+json">${JSON.stringify(data)}</script>`)
+    .join("\n");
+}
+
+function heroBlock(post) {
+  const image = safeHttpUrl(post.image_url);
+  if (!image) return "";
+  return `<figure class="article-hero"><img src="${escapeHtml(image)}" alt="${escapeHtml(cleanText(post.title))}" loading="eager" referrerpolicy="no-referrer"></figure>`;
+}
+
+function impactBlock(post) {
+  if (!post.currency || !post.effect) return "";
+  const up = post.effect === "strengthen";
+  return `<aside class="article-impact ${escapeHtml(post.effect)}">` +
+    `<span class="article-impact-dot" aria-hidden="true">${up ? "▲" : "▼"}</span>` +
+    `<span><strong>${escapeHtml(post.currency)}</strong> likely to ${up ? "strengthen" : "weaken"} on this story.</span>` +
+  `</aside>`;
+}
+
+function sourceBlock(post) {
+  const url = safeHttpUrl(post.source_url);
+  if (!url) return "";
+  let host = "";
+  try { host = new URL(url).hostname.replace(/^www\./, ""); } catch (e) { host = "source"; }
+  return `<p class="article-source">Source: <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(post.source_name || host)}</a></p>`;
+}
+
+function relatedBlock(post, related) {
+  const items = (related || []).filter((r) => r && r.slug !== post.slug).slice(0, 3);
+  if (!items.length) return "";
+  const cards = items.map((r) => {
+    const href = storyPath(r);
+    if (!href) return "";
+    return `<li><a href="${escapeHtml(href)}">` +
+      `<span class="related-title">${escapeHtml(r.title)}</span>` +
+      `<span class="related-meta">${escapeHtml(DESK_LABELS[r.category] || "News")} · ${escapeHtml(timeAgo(r.published_at))}</span>` +
+    `</a></li>`;
+  }).join("");
+  if (!cards) return "";
+  return `<section class="article-related" aria-labelledby="relatedTitle">` +
+    `<h2 id="relatedTitle">More from the newsroom</h2>` +
+    `<ul>${cards}</ul>` +
+  `</section>`;
+}
+
+function fillTemplate(template, slots) {
+  return Object.keys(slots).reduce(
+    (html, token) => html.split(token).join(slots[token]),
+    template
+  );
+}
+
+function errorPage(status, heading, message) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>${escapeHtml(heading)} — DeskTerminal</title>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/news.css?v=20261129">
+</head>
+<body>
+<header class="article-topbar">
+  <a class="article-wordmark" href="/"><span class="wordmark-bar"></span>Desk<span>Terminal</span></a>
+  <nav aria-label="Article sections"><a href="/news">News</a><a href="/market">Market</a><a href="/calendar">Calendar</a></nav>
+</header>
+<main class="article-page">
+  <div class="article-missing">
+    <p class="article-kicker">${status}</p>
+    <h1>${escapeHtml(heading)}</h1>
+    <p>${escapeHtml(message)}</p>
+    <a class="article-return-link" href="/news">← Back to all market news</a>
+  </div>
+</main>
+</body>
+</html>`;
+}
+
+async function readTemplate(context) {
+  const res = await context.env.ASSETS.fetch(new URL("/news-article.html", context.request.url));
+  if (!res.ok) throw new Error(`news-article.html returned ${res.status}`);
+  return res.text();
+}
+
+async function fetchRows(base, key, query) {
+  const res = await fetch(`${base}/rest/v1/news_posts?${query}`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
+  });
+  if (!res.ok) throw new Error(`news_posts returned ${res.status}`);
+  const rows = await res.json();
+  if (!Array.isArray(rows)) throw new Error("news_posts returned a non-array body");
+  return rows;
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function handler (event, context) {
+  const url = new URL(context.request.url);
+  const match = url.pathname.match(/^\/news\/([^./]+)\/?$/);
+  if (!match) return context.next();
+
+  let slug;
+  try { slug = decodeURIComponent(match[1]); } catch (e) { slug = match[1]; }
+  if (!slug) return context.next();
+
+  const base = supabaseBase();
+  const key = process.env.SUPABASE_ANON_KEY || (context.env && context.env.SUPABASE_ANON_KEY);
+  if (!base || !key) {
+    return {
+      statusCode: 503,
+      headers: { "Content-Type": "text/html; charset=utf-8", "Retry-After": "300", "Cache-Control": "no-store" },
+      body: errorPage(503, "This story is briefly unavailable", "The newsroom database could not be reached. Please try again in a few minutes."),
+    };
+  }
+
+  let post = null;
+  try {
+    const bySlug = await fetchRows(
+      base, key,
+      `select=${SELECT}&slug=eq.${encodeURIComponent(slug)}&status=eq.published&limit=1`
+    );
+    post = bySlug[0] || null;
+
+    // Older links used the row id. Send them to the canonical slug URL.
+    if (!post && UUID_RE.test(slug)) {
+      const byId = await fetchRows(
+        base, key,
+        `select=${SELECT}&id=eq.${encodeURIComponent(slug)}&status=eq.published&limit=1`
+      );
+      if (byId[0]) {
+        const target = storyPath(byId[0]);
+        if (target) {
+          return { statusCode: 301, headers: { Location: target, "Cache-Control": "public, max-age=3600" }, body: "" };
+        }
+      }
+    }
+  } catch (err) {
+    console.error("news article read failed:", err && err.message ? err.message : err);
+    return {
+      statusCode: 503,
+      headers: { "Content-Type": "text/html; charset=utf-8", "Retry-After": "300", "Cache-Control": "no-store" },
+      body: errorPage(503, "This story is briefly unavailable", "The newsroom database could not be reached. Please try again in a few minutes."),
+    };
+  }
+
+  if (!post) {
+    return {
+      statusCode: 404,
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=60" },
+      body: errorPage(404, "Story not found", "This story may have been unpublished or the link is incorrect. The latest market news is always on the news page."),
+    };
+  }
+
+  let template;
+  try {
+    template = await readTemplate(context);
+  } catch (err) {
+    console.error("news article template read failed:", err && err.message ? err.message : err);
+    return context.next();
+  }
+
+  const canonical = SITE + storyPath(post);
+  const description = cleanText(post.description).slice(0, 160) || cleanText(post.title).slice(0, 160);
+  const desk = DESK_LABELS[post.category] || "News";
+
+  let related = [];
+  try {
+    related = await fetchRows(
+      base, key,
+      `select=id,slug,title,category,published_at&status=eq.published&category=eq.${encodeURIComponent(post.category)}&id=neq.${encodeURIComponent(post.id)}&order=published_at.desc&limit=3`
+    );
+    if (!related.length) {
+      related = await fetchRows(
+        base, key,
+        `select=id,slug,title,category,published_at&status=eq.published&id=neq.${encodeURIComponent(post.id)}&order=published_at.desc&limit=3`
+      );
+    }
+  } catch (err) {
+    // Related stories are optional; the article still renders without them.
+  }
+
+  const relative = timeAgo(post.published_at);
+  const body = fillTemplate(template, {
+    "<!--ARTICLE_META-->": metaBlock(post, canonical, description),
+    "<!--ARTICLE_JSONLD-->": jsonLdBlocks(post, canonical, description),
+    "<!--ARTICLE_DESK-->": escapeHtml(desk),
+    "<!--ARTICLE_TITLE-->": escapeHtml(post.title),
+    "<!--ARTICLE_DEK-->": escapeHtml(cleanText(post.description)),
+    "<!--ARTICLE_DT-->": escapeHtml(post.published_at || ""),
+    "<!--ARTICLE_DATE-->": escapeHtml(longDate(post.published_at)) + (relative ? ` · ${escapeHtml(relative)}` : ""),
+    "<!--ARTICLE_HERO-->": heroBlock(post),
+    "<!--ARTICLE_BODY-->": bodyParagraphs(post.description),
+    "<!--ARTICLE_IMPACT-->": impactBlock(post),
+    "<!--ARTICLE_SOURCE-->": sourceBlock(post),
+    "<!--ARTICLE_RELATED-->": relatedBlock(post, related),
+  });
+
+  return {
+    statusCode: 200,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "public, max-age=60, s-maxage=300",
+      "Content-Language": "en",
+    },
+    body,
+  };
+}
