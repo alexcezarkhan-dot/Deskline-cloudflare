@@ -16,7 +16,7 @@
 // experience changes at all.
 //
 // The injected rows deliberately use the SAME classes as the client-side
-// renderer (.feed-row / .feed-main / .feed-badge / .feed-title / .feed-meta),
+// renderer (.ff-list / .ff-row / .ff-title / .ff-meta),
 // so the first paint is already the finished ForexFactory-style feed —
 // no unstyled flash of plain links before JS takes over.
 //
@@ -33,7 +33,7 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
-// Mirrors timeAgo() / dayLabel() in news.html so the server-rendered feed
+// Mirrors timeAgo() in news.html so the editorial cards read the same way
 // reads exactly like the one the browser builds a moment later.
 function timeAgo(iso) {
   if (!iso) return "—";
@@ -50,62 +50,34 @@ function timeAgo(iso) {
   return new Date(then).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-// The wire list prints the compact stamp ("3 hours"), like ForexFactory.
-function shortTimeAgo(iso) {
+// The headline meta prints "1 hr 29 min ago", matching news.js metaAgo().
+function metaAgo(iso) {
   if (!iso) return "";
   const then = new Date(iso).getTime();
   if (isNaN(then)) return "";
-  const mins = Math.floor((Date.now() - then) / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return mins + (mins === 1 ? " min" : " mins");
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return hrs + (hrs === 1 ? " hour" : " hours");
+  const min = Math.max(0, Math.floor((Date.now() - then) / 60000));
+  if (min < 1) return "just now";
+  if (min < 60) return min + " min ago";
+  const hrs = Math.floor(min / 60), rem = min % 60;
+  if (hrs < 3) return hrs + " hr" + (rem ? " " + rem + " min" : "") + " ago";
+  if (hrs < 24) return hrs + " hr ago";
   const days = Math.floor(hrs / 24);
-  if (days < 7) return days + (days === 1 ? " day" : " days");
-  return new Date(then).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return days + (days === 1 ? " day ago" : " days ago");
 }
 
-function dayLabel(date) {
-  const d = new Date(date);
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const that = new Date(d); that.setHours(0, 0, 0, 0);
-  const diffDays = Math.round((today - that) / 86400000);
-  if (diffDays === 0) return "Today";
-  if (diffDays === 1) return "Yesterday";
-  if (diffDays < 7) return d.toLocaleDateString("en-US", { weekday: "long" });
-  return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
-}
-
-function sourceDomain(link) {
-  try { return new URL(link).hostname.replace(/^www\./, ""); } catch (e) { return ""; }
-}
+const ROW_ICON = '<svg class="ff-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 1.7h7.5L13 4.2v10.1H3z"/><path d="M5.5 7h5M5.5 9.5h5M5.5 12h3"/></svg>';
 
 function renderRow(r) {
-  const domain = sourceDomain(r.link);
-  const favicon = domain
-    ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`
-    : "";
-  const letter = (r.source || "?").trim().charAt(0).toUpperCase() || "?";
-  const level = r.impact === "high" ? "high" : r.impact === "medium" ? "medium" : r.impact === "low" ? "low" : "";
-  const impact = level
-    ? `<span class="feed-tags"><span class="nr-impact-badge ${level}">${level === "high" ? "High" : level === "medium" ? "Med" : "Low"}</span></span>`
-    : "";
-
-  return `
-      <div class="feed-row">
-        <a class="feed-main" href="${escapeHtml(r.link)}" target="_blank" rel="noopener">
-          <span class="feed-badge"><span class="fb-letter">${escapeHtml(letter)}</span>${favicon ? `<img src="${escapeHtml(favicon)}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>
-          <span class="feed-content">
-            <span class="feed-title">${escapeHtml(r.title)}</span>
-            <span class="feed-meta">
-              <span class="feed-src">${escapeHtml(r.source || "Wire")}</span>
-              <span>·</span>
-              <span>${escapeHtml(shortTimeAgo(r.pub_date))}</span>
-            </span>
-          </span>
-          ${impact}
-        </a>
-      </div>`;
+  const level = r.breaking ? "high" : r.impact === "high" ? "high" : r.impact === "medium" ? "medium" : r.impact === "low" ? "low" : "";
+  const cls = level ? ` impact-${level}` : "";
+  const meta = r.source
+    ? `From <span class="ff-source">${escapeHtml(r.source)}</span><span class="ff-sep">|</span><time data-ts="${escapeHtml(r.pub_date || "")}">${escapeHtml(metaAgo(r.pub_date))}</time>`
+    : `<time data-ts="${escapeHtml(r.pub_date || "")}">${escapeHtml(metaAgo(r.pub_date))}</time>`;
+  return `<li class="ff-row${cls}">${ROW_ICON}` +
+    `<div class="ff-body">` +
+      `<a class="ff-title" href="${escapeHtml(r.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.title)}</a>` +
+      `<div class="ff-meta">${meta}</div>` +
+    `</div></li>`;
 }
 
 import { supabaseBase } from "../supabase.js";
@@ -125,36 +97,31 @@ function storyPath(post) {
   return key ? `/news/${encodeURIComponent(String(key))}` : "";
 }
 
-// Mirrors the client's editorial desk blocks (.editorial-block / .editorial-card)
-// so the pre-JS paint already has the finished layout, and every story is a
-// real crawlable link to its article page.
+// Mirrors the client's ff-card markup so the pre-JS paint already has the
+// finished layout, and every story is a real crawlable link to its article.
 function renderStoryCard(post) {
   const href = storyPath(post);
   if (!href) return "";
-  return `<a class="editorial-card" href="${escapeHtml(href)}">` +
-    (post.image_url
-      ? `<span class="editorial-thumb"><img src="${escapeHtml(post.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>`
-      : "") +
-    `<span class="editorial-card-body">` +
-      `<span class="editorial-title">${escapeHtml(post.title)}</span>` +
+  const thumb = post.image_url
+    ? `<img class="ff-thumb" src="${escapeHtml(post.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+    : `<span class="ff-thumb is-blank" aria-hidden="true"></span>`;
+  return `<article class="ff-card">${thumb}` +
+    `<div class="ff-card-body">` +
+      (post.breaking ? `<span class="ff-badge">Breaking</span>` : "") +
+      `<a class="ff-title" href="${escapeHtml(href)}">${escapeHtml(post.title)}</a>` +
+      `<div class="ff-meta">From <span class="ff-source">DeskTerminal</span><span class="ff-sep">|</span><time datetime="${escapeHtml(post.published_at || "")}">${escapeHtml(metaAgo(post.published_at))}</time></div>` +
       (post.description
-        ? `<span class="editorial-dek">${escapeHtml(String(post.description).slice(0, 150))}${String(post.description).length > 150 ? "…" : ""}</span>`
+        ? `<p class="ff-snippet">${escapeHtml(String(post.description).slice(0, 160))}${String(post.description).length > 160 ? "…" : ""}</p>`
         : "") +
-      `<span class="editorial-meta"><time datetime="${escapeHtml(post.published_at || "")}">${escapeHtml(timeAgo(post.published_at))}</time>${post.breaking ? " · <em>Breaking</em>" : ""}</span>` +
-    `</span>` +
-    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>` +
-  `</a>`;
+    `</div>` +
+  `</article>`;
 }
 
 function renderDesks(stories) {
   return DESK_ORDER.map((desk) => {
-    const posts = stories.filter((p) => p.category === desk).slice(0, 8);
+    const posts = stories.filter((p) => p.category === desk).slice(0, 6);
     if (!posts.length) return "";
-    return `<div class="editorial-block">` +
-      `<div class="editorial-block-head"><h3>${escapeHtml(DESK_LABELS[desk])}</h3>` +
-      `<span>${posts.length} ${posts.length === 1 ? "story" : "stories"}</span></div>` +
-      `<div class="editorial-scroller">${posts.map(renderStoryCard).join("")}</div>` +
-    `</div>`;
+    return `<h3 class="ff-desk-title">${escapeHtml(DESK_LABELS[desk])}</h3>` + posts.map(renderStoryCard).join("");
   }).join("");
 }
 
@@ -203,25 +170,7 @@ export async function handler (event, context) {
       );
       const rows = await res.json();
       if (Array.isArray(rows) && rows.length) {
-        // Same sticky day dividers the client renderer produces, so the
-        // raw HTML shows a real, grouped wire feed.
-        const dayKeyOf = (r) => {
-          const d = r.pub_date ? new Date(r.pub_date) : null;
-          return d && !isNaN(d) ? d.toDateString() : "unknown";
-        };
-
-        let lastDayKey = null;
-        realContentHtml = rows.map((r) => {
-          const dayKey = dayKeyOf(r);
-          let out = "";
-          if (dayKey !== lastDayKey) {
-            lastDayKey = dayKey;
-            const dayCount = rows.filter((x) => dayKeyOf(x) === dayKey).length;
-            const label = r.pub_date && !isNaN(new Date(r.pub_date)) ? dayLabel(r.pub_date) : "Undated";
-            out += `<div class="feed-day">${escapeHtml(label)}<span class="feed-day-count">· ${dayCount} ${dayCount === 1 ? "story" : "stories"}</span></div>`;
-          }
-          return out + renderRow(r);
-        }).join("");
+        realContentHtml = rows.map(renderRow).join("");
       }
     }
   } catch (err) {
@@ -253,15 +202,15 @@ export async function handler (event, context) {
   // now, and the existing JS harmlessly overwrites it once it runs.
   if (realContentHtml) {
     htmlContent = htmlContent.replace(
-      '<div id="newsContainer"></div>',
-      `<div id="newsContainer">${realContentHtml}</div>`
+      '<ul class="ff-list" id="newsContainer"></ul>',
+      `<ul class="ff-list" id="newsContainer">${realContentHtml}</ul>`
     );
   }
 
   if (stories.length) {
     htmlContent = htmlContent
       .replace(
-        '<div class="story-empty">Loading editorial desks…</div>',
+        '<div class="ff-empty">Loading editorial desks…</div>',
         renderDesks(stories)
       )
       .replace(

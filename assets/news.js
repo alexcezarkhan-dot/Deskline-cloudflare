@@ -41,17 +41,19 @@
     bonus: 'Forex Bonus'
   };
   var EDITORIAL_DESKS = ['hot', 'fundamental', 'analysis', 'industry', 'education', 'bonus'];
-  var PAGE_SIZE = 30;
-
   var state = {
     items: [],
     filter: 'all',
     query: '',
     impact: 'all',
     currency: 'all',
-    visible: PAGE_SIZE,
-    openId: null,
-    lastFetch: null
+    visible: 20,
+    lastFetch: null,
+    hotItems: [],
+    hotIdx: 0,
+    hotLocked: false,
+    hotTimer: null,
+    view: 'latest'
   };
 
   var liveItems = [];
@@ -133,6 +135,29 @@
     return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
   }
 
+  // ForexFactory-style stamp for the headline meta: "12 min ago", "1 hr 29 min ago".
+  function metaAgo(value) {
+    var d = validDate(value);
+    if (!d) return '';
+    var min = Math.max(0, Math.floor((Date.now() - d.getTime()) / 60000));
+    if (min < 1) return 'just now';
+    if (min < 60) return min + ' min ago';
+    var hr = Math.floor(min / 60), rem = min % 60;
+    if (hr < 3) return hr + ' hr' + (rem ? ' ' + rem + ' min' : '') + ' ago';
+    if (hr < 24) return hr + ' hr ago';
+    var days = Math.floor(hr / 24);
+    return days + (days === 1 ? ' day ago' : ' days ago');
+  }
+
+  function pageSize() {
+    return window.matchMedia && window.matchMedia('(max-width: 700px)').matches ? 10 : 20;
+  }
+
+  function fmtDate(value) {
+    var d = validDate(value);
+    return d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  }
+
   function sourceDomain(link) {
     try { return new URL(link).hostname.replace(/^www\./, ''); } catch (e) { return ''; }
   }
@@ -190,7 +215,7 @@
     (root || document).querySelectorAll('time[data-ts]').forEach(function (el) {
       el.textContent = el.getAttribute('data-fmt') === 'short'
         ? shortTimeAgo(el.getAttribute('data-ts'))
-        : timeAgo(el.getAttribute('data-ts'));
+        : metaAgo(el.getAttribute('data-ts'));
     });
   }
 
@@ -270,14 +295,15 @@
     state.items.forEach(function (item) {
       counts[item.category] = (counts[item.category] || 0) + 1;
     });
-    var order = ['all'].concat(SECTION_ORDER);
-    tabs.innerHTML = order.map(function (key) {
-      var label = key === 'all' ? 'All News' : SECTION_LABELS[key];
-      var count = counts[key] || 0;
-      return '<button type="button" role="tab" data-section="' + key + '"' +
-        ' class="' + (state.filter === key ? 'active' : '') + '"' +
-        ' aria-selected="' + (state.filter === key ? 'true' : 'false') + '">' +
-        escapeHtml(label) + '<span class="tab-count">' + count + '</span></button>';
+    var list = [['all', 'Latest News']];
+    SECTION_ORDER.forEach(function (key) {
+      if (counts[key]) list.push([key, SECTION_LABELS[key]]);
+    });
+    tabs.hidden = list.length < 2;
+    tabs.innerHTML = list.map(function (tab) {
+      return '<button type="button" class="ff-tab" role="tab" data-section="' + tab[0] + '"' +
+        ' aria-selected="' + (state.filter === tab[0] ? 'true' : 'false') + '">' +
+        escapeHtml(tab[1]) + '</button>';
     }).join('');
   }
 
@@ -301,47 +327,37 @@
     });
   }
 
-  function impactBadge(item) {
-    if (item.breaking) return '<span class="nr-impact-badge breaking">Breaking</span>';
-    if (item.impact === 'high') return '<span class="nr-impact-badge high">High</span>';
-    if (item.impact === 'medium') return '<span class="nr-impact-badge medium">Med</span>';
-    if (item.impact === 'low') return '<span class="nr-impact-badge low">Low</span>';
-    return '';
+  var ROW_ICON = '<svg class="ff-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 1.7h7.5L13 4.2v10.1H3z"/><path d="M5.5 7h5M5.5 9.5h5M5.5 12h3"/></svg>';
+
+  function titleLink(item) {
+    var href = item.url || item.link || '';
+    if (!href) return '<span class="ff-title">' + escapeHtml(item.title) + '</span>';
+    var external = !item.url && !!item.link;
+    return '<a class="ff-title" href="' + escapeHtml(href) + '"' +
+      (external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + escapeHtml(item.title) + '</a>';
   }
 
-  function detailHtml(item) {
-    var img = item.image
-      ? '<img class="wire-detail-img" src="' + escapeHtml(item.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
-      : '';
-    var effect = (item.currency && item.effect)
-      ? '<div class="wire-detail-effect ' + item.effect + '">' +
-          (item.effect === 'strengthen' ? '▲' : '▼') + ' ' +
-          escapeHtml(item.currency) + ' likely to ' + (item.effect === 'strengthen' ? 'strengthen' : 'weaken') +
-        '</div>'
-      : '';
-    var sourceLine = item.kind === 'editorial'
-      ? '<span>Published by DeskTerminal</span>'
-      : '<span>Via ' + escapeHtml(item.source) + '</span>';
-    var link = item.url
-      ? '<a class="wire-detail-link" href="' + escapeHtml(item.url) + '">Read the full story →</a>'
-      : (item.link
-        ? '<a class="wire-detail-link" href="' + escapeHtml(item.link) + '" target="_blank" rel="noopener noreferrer">Read at source →</a>'
-        : '');
-    return '<div class="wire-detail" id="detail-' + escapeHtml(item.id) + '">' +
-      '<div class="wire-detail-inner">' +
-        img +
-        '<div class="wire-detail-copy">' +
-          '<div class="wire-detail-meta">' + sourceLine +
-            '<span>' + escapeHtml(dayLabel(item.timestamp)) + ' · ' + escapeHtml(timeAgo(item.timestamp)) + '</span>' +
-          '</div>' +
-          (item.description
-            ? '<p class="wire-detail-text">' + escapeHtml(item.description) + '</p>'
-            : '<p class="wire-detail-text muted">No summary supplied. Open the source for the full story.</p>') +
-          effect +
-          link +
-        '</div>' +
-      '</div>' +
-    '</div>';
+  function metaHtml(item, withDate) {
+    var parts = [];
+    if (item.source) parts.push('From <span class="ff-source">' + escapeHtml(item.source) + '</span>');
+    if (item.timestamp) {
+      parts.push(withDate
+        ? '<span>' + escapeHtml(fmtDate(item.timestamp)) + '</span>'
+        : '<time datetime="' + escapeHtml(item.timestamp) + '" data-ts="' + escapeHtml(item.timestamp) + '">' + escapeHtml(metaAgo(item.timestamp)) + '</time>');
+    }
+    return parts.join('<span class="ff-sep">|</span>');
+  }
+
+  function impactClass(item) {
+    if (item.breaking) return ' impact-high';
+    return item.impact ? ' impact-' + item.impact : '';
+  }
+
+  function rowHtml(item) {
+    return '<li class="ff-row' + impactClass(item) + '">' + ROW_ICON +
+      '<div class="ff-body">' + titleLink(item) +
+        '<div class="ff-meta">' + metaHtml(item, false) + '</div>' +
+      '</div></li>';
   }
 
   function renderWire() {
@@ -351,91 +367,22 @@
 
     var filtered = currentFiltered();
     var visible = filtered.slice(0, state.visible);
-    var highCount = filtered.filter(function (i) { return i.impact === 'high' || i.breaking; }).length;
 
     var status = $('wireStatus');
-    if (status) {
-      status.textContent = filtered.length
-        ? filtered.length + ' ' + (filtered.length === 1 ? 'story' : 'stories') + ' · ' +
-          (highCount ? highCount + ' high impact · ' : '') + 'updated ' + timeAgo(state.lastFetch)
-        : 'No stories match these filters';
-    }
+    if (status) status.textContent = filtered.length ? 'Showing ' + visible.length + ' of' : '';
     var countEl = $('newsResultCount');
     if (countEl) countEl.textContent = String(filtered.length);
 
     if (!filtered.length) {
-      container.innerHTML = '<div class="wire-empty">' +
-        '<strong>Nothing on this desk yet.</strong>' +
-        '<span>Try another section or clear the search.</span>' +
-        '</div>';
+      container.innerHTML = '<li class="ff-empty">No stories match these filters.</li>';
       if (loadWrap) loadWrap.hidden = true;
-      return;
+    } else {
+      container.innerHTML = visible.map(rowHtml).join('');
+      if (loadWrap) loadWrap.hidden = visible.length >= filtered.length;
+      updateRelativeTimes(container);
     }
-
-    var html = '';
-    var lastDay = '';
-    visible.forEach(function (item) {
-      var day = dayLabel(item.timestamp);
-      if (day !== lastDay) {
-        html += '<div class="wire-day"><span>' + escapeHtml(day) + '</span></div>';
-        lastDay = day;
-      }
-      var open = state.openId === item.id;
-      var fav = faviconFor(item.link);
-      var letter = (item.source || '?').trim().charAt(0).toUpperCase() || '?';
-      var deskTag = item.kind === 'editorial'
-        ? '<span class="feed-desk">' + escapeHtml(SECTION_LABELS[item.category]) + '</span><span>·</span>'
-        : '';
-      html += '<article class="wire-item' + (open ? ' open' : '') + '" data-id="' + escapeHtml(item.id) + '">' +
-        '<button class="feed-main" type="button" aria-expanded="' + (open ? 'true' : 'false') + '">' +
-          '<span class="feed-badge"><span class="fb-letter">' + escapeHtml(letter) + '</span>' +
-            (fav ? '<img src="' + escapeHtml(fav) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') +
-          '</span>' +
-          '<span class="feed-content">' +
-            '<span class="feed-title">' + escapeHtml(item.title) + '</span>' +
-            '<span class="feed-meta">' +
-              '<span class="feed-src">' + escapeHtml(item.source || 'DeskTerminal') + '</span><span>·</span>' +
-              deskTag +
-              '<time datetime="' + escapeHtml(item.timestamp || '') + '" data-ts="' + escapeHtml(item.timestamp || '') + '" data-fmt="short">' + escapeHtml(shortTimeAgo(item.timestamp)) + '</time>' +
-            '</span>' +
-          '</span>' +
-          '<span class="feed-tags">' + impactBadge(item) +
-            '<svg class="wire-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
-          '</span>' +
-        '</button>' +
-        (open ? detailHtml(item) : '') +
-      '</article>';
-    });
-    container.innerHTML = html;
-
-    container.querySelectorAll('.wire-detail-img').forEach(function (img) {
-      img.addEventListener('error', function () { img.remove(); });
-    });
-    container.querySelectorAll('.feed-badge img').forEach(function (img) {
-      img.addEventListener('error', function () { img.remove(); });
-    });
-
-    if (loadWrap) {
-      loadWrap.hidden = visible.length >= filtered.length;
-      var remaining = filtered.length - visible.length;
-      var btn = $('loadMoreBtn');
-      if (btn) btn.textContent = 'Load ' + Math.min(PAGE_SIZE, remaining) + ' more stories';
-    }
-    updateRelativeTimes(container);
-  }
-
-  function toggleItem(id) {
-    state.openId = state.openId === id ? null : id;
-    renderWire();
-    if (state.openId) {
-      var el = document.querySelector('.wire-item[data-id="' + (window.CSS && CSS.escape ? CSS.escape(state.openId) : state.openId) + '"]');
-      if (el) {
-        var rect = el.getBoundingClientRect();
-        if (rect.top < 70 || rect.bottom > window.innerHeight) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      }
-    }
+    var wire = $('newsWire');
+    if (wire) wire.setAttribute('aria-busy', 'false');
   }
 
   /* ------------------------------ hot rail -------------------------------- */
@@ -470,54 +417,67 @@
     return merged.slice(0, 12);
   }
 
-  function hotCard(item) {
-    var label = item.breaking ? 'Breaking' : (item.kind === 'editorial' ? SECTION_LABELS[item.category] : 'Latest');
-    var badgeClass = item.breaking ? ' breaking' : '';
-    var link = item.url || item.link || '#latest';
-    var external = !item.url && !!item.link;
+  function blankThumb() {
+    return '<span class="ff-thumb is-blank" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg></span>';
+  }
+
+  function hotSlideHtml(item) {
     var media = item.image
-      ? '<img src="' + escapeHtml(item.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
-      : '<span class="hot-fallback">' + escapeHtml((item.category === 'wire' ? 'FX' : SECTION_LABELS[item.category].slice(0, 3)).toUpperCase()) + '</span>';
-    return '<a class="hot-card' + (item.image ? '' : ' no-image') + '" href="' + escapeHtml(link) + '"' +
-      (external ? ' target="_blank" rel="noopener noreferrer"' : '') +
-      (item.url ? '' : ' data-open-id="' + escapeHtml(item.id) + '"') + '>' +
-      '<div class="hot-card-media">' + media +
-        '<span class="hot-badge' + badgeClass + '">' + escapeHtml(label) + '</span>' +
-      '</div>' +
-      '<div class="hot-card-body">' +
-        '<h3 class="hot-card-title">' + escapeHtml(item.title) + '</h3>' +
-        '<div class="hot-card-meta"><span class="hot-source">' + escapeHtml(item.source) + '</span>' +
-          '<span class="hot-dot">·</span>' +
-          '<time datetime="' + escapeHtml(item.timestamp || '') + '" data-ts="' + escapeHtml(item.timestamp || '') + '">' + escapeHtml(timeAgo(item.timestamp)) + '</time>' +
-        '</div>' +
-      '</div>' +
-    '</a>';
+      ? '<img class="ff-thumb" src="' + escapeHtml(item.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
+      : blankThumb();
+    return '<div class="ff-hot-media">' + media + '</div>' +
+      '<div class="ff-hot-main">' +
+        '<h3 class="ff-hot-title">' +
+          (item.breaking ? '<span class="ff-badge">Breaking</span>' : '') +
+          titleLink(item) +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>' +
+        '</h3>' +
+        '<div class="ff-hot-meta">' + metaHtml(item, true) + '</div>' +
+        (item.description ? '<p class="ff-hot-sum">' + escapeHtml(item.description) + '</p>' : '') +
+      '</div>';
+  }
+
+  function paintHot(animate) {
+    var slide = $('hotSlide');
+    var pager = $('hotPager');
+    if (!slide) return;
+    var items = state.hotItems;
+    if (!items.length) {
+      slide.innerHTML = '<div class="ff-empty">No hot stories right now.</div>';
+      if (pager) pager.innerHTML = '';
+      return;
+    }
+    slide.innerHTML = hotSlideHtml(items[state.hotIdx]);
+    if (animate) { slide.classList.remove('is-swapping'); void slide.offsetWidth; slide.classList.add('is-swapping'); }
+    if (pager) {
+      pager.innerHTML = items.map(function (_, i) {
+        return '<button type="button" role="tab" data-i="' + i + '" aria-selected="' + (i === state.hotIdx) + '" aria-label="Story ' + (i + 1) + '">' + (i + 1) + '</button>';
+      }).join('');
+    }
+  }
+
+  function goHot(i, byUser) {
+    var n = state.hotItems.length;
+    if (!n) return;
+    state.hotIdx = (i + n) % n;
+    if (byUser) state.hotLocked = true;
+    paintHot(true);
   }
 
   function renderHotStories() {
-    var rail = $('hotStoriesRail');
-    if (!rail) return;
     var stories = buildHotStories();
-    if (!stories.length) {
-      rail.innerHTML = '<div class="story-empty">Hot Stories will appear as soon as the wire publishes.</div>';
-      return;
+    var same = stories.length === state.hotItems.length && stories.every(function (st, i) { return st.title === state.hotItems[i].title; });
+    state.hotItems = stories;
+    if (state.hotIdx >= stories.length) state.hotIdx = 0;
+    var slide = $('hotSlide');
+    if (!same || !slide || !slide.firstChild) paintHot(false);
+    clearInterval(state.hotTimer);
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!calm && stories.length > 1) {
+      state.hotTimer = setInterval(function () {
+        if (!state.hotLocked && !document.hidden) goHot(state.hotIdx + 1, false);
+      }, 9000);
     }
-    rail.innerHTML = stories.map(hotCard).join('');
-    rail.querySelectorAll('.hot-card-media img').forEach(function (img) {
-      img.addEventListener('error', function () {
-        img.parentElement.classList.add('no-img');
-        img.remove();
-      });
-    });
-    updateRelativeTimes(rail);
-  }
-
-  function scrollRail(direction) {
-    var rail = $('hotStoriesRail');
-    if (!rail) return;
-    var card = rail.querySelector('.hot-card');
-    var step = card ? card.getBoundingClientRect().width + 16 : 320;
-    rail.scrollBy({ left: direction * step, behavior: 'smooth' });
   }
 
   /* ---------------------------- breaking ticker --------------------------- */
@@ -555,60 +515,61 @@
 
   /* ------------------------------- editorial ------------------------------ */
 
+  function cardHtml(item) {
+    var media = item.image
+      ? '<img class="ff-thumb" src="' + escapeHtml(item.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
+      : blankThumb();
+    return '<article class="ff-card">' + media +
+      '<div class="ff-card-body">' +
+        (item.breaking ? '<span class="ff-badge">Breaking</span>' : '') +
+        titleLink(item) +
+        '<div class="ff-meta">' + metaHtml(item, false) + '</div>' +
+        (item.description ? '<p class="ff-snippet">' + escapeHtml(item.description) + '</p>' : '') +
+      '</div></article>';
+  }
+
+  function allEditorial() {
+    return editorialPosts.concat(publishedPosts).sort(function (a, b) {
+      return (validDate(b.timestamp) || 0) - (validDate(a.timestamp) || 0);
+    });
+  }
+
   function renderEditorial() {
     var wrap = $('editorialSections');
     if (!wrap) return;
-    var html = EDITORIAL_DESKS.map(function (desk) {
-      var posts = editorialPosts.concat(publishedPosts).filter(function (p) { return p.category === desk; })
-        .sort(function (a, b) { return (validDate(b.timestamp) || 0) - (validDate(a.timestamp) || 0); });
-      var cards = posts.length
-        ? posts.slice(0, 8).map(function (post) {
-            var tag = post.url ? 'a' : 'button';
-            var attrs = post.url
-              ? ' href="' + escapeHtml(post.url) + '"'
-              : ' type="button" data-desk="' + desk + '" data-open-id="' + escapeHtml(post.id) + '"';
-            return '<' + tag + ' class="editorial-card"' + attrs + '>' +
-              (post.image ? '<span class="editorial-thumb"><img src="' + escapeHtml(post.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></span>' : '') +
-              '<span class="editorial-card-body">' +
-                '<span class="editorial-title">' + escapeHtml(post.title) + '</span>' +
-                (post.description ? '<span class="editorial-dek">' + escapeHtml(post.description.slice(0, 150)) + (post.description.length > 150 ? '…' : '') + '</span>' : '') +
-                '<span class="editorial-meta"><time datetime="' + escapeHtml(post.timestamp || '') + '" data-ts="' + escapeHtml(post.timestamp || '') + '">' + escapeHtml(timeAgo(post.timestamp)) + '</time>' +
-                  (post.breaking ? ' · <em>Breaking</em>' : '') +
-                '</span>' +
-              '</span>' +
-              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>' +
-            '</' + tag + '>';
-          }).join('')
-        : '<div class="editorial-empty">No stories published on this desk yet — it is open and waiting for the first one.</div>';
-      return '<div class="editorial-block">' +
-        '<div class="editorial-block-head">' +
-          '<h3>' + escapeHtml(DESK_LABELS[desk]) + '</h3>' +
-          '<span>' + posts.length + (posts.length === 1 ? ' story' : ' stories') + '</span>' +
-        '</div>' +
-        '<div class="editorial-scroller">' + cards + '</div>' +
-      '</div>';
-    }).join('');
-    wrap.innerHTML = html;
-    wrap.querySelectorAll('.editorial-thumb img').forEach(function (img) {
-      img.addEventListener('error', function () { img.parentElement.remove(); });
+    var all = allEditorial();
+    var html = '';
+    EDITORIAL_DESKS.forEach(function (desk) {
+      var posts = all.filter(function (post) { return post.category === desk; }).slice(0, 6);
+      if (!posts.length) return;
+      html += '<h3 class="ff-desk-title">' + escapeHtml(DESK_LABELS[desk]) + '</h3>' + posts.map(cardHtml).join('');
     });
+    wrap.innerHTML = html || '<div class="ff-empty">No editorial stories published yet.</div>';
     updateRelativeTimes(wrap);
   }
 
-  function openFromDesk(desk, id) {
+  function renderFundamental() {
+    var el = $('fundamentalRail');
+    if (!el) return;
+    var posts = allEditorial().filter(function (post) { return post.category === 'fundamental' || post.category === 'analysis'; });
+    var high = liveItems.filter(function (item) { return item.impact === 'high'; });
+    var items = dedupe(posts.concat(high)).slice(0, 4);
+    el.innerHTML = items.length ? items.map(cardHtml).join('') : '<div class="ff-empty">No fundamental stories yet.</div>';
+    updateRelativeTimes(el);
+  }
+
+  function openFromDesk(desk) {
     state.filter = desk === 'wire' ? 'all' : desk;
     state.query = '';
     state.impact = 'all';
     state.currency = 'all';
-    state.visible = PAGE_SIZE;
-    state.openId = id;
+    state.visible = pageSize();
     var search = $('newsSearch'); if (search) search.value = '';
     var impact = $('impactFilter'); if (impact) impact.value = 'all';
     var currency = $('currencyFilter'); if (currency) currency.value = 'all';
     renderTabs();
     renderWire();
-    var target = $('latest');
-    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setView('latest', true);
   }
 
   /* --------------------------------- rates -------------------------------- */
@@ -618,7 +579,7 @@
     var stamp = $('ratesStamp');
     if (!grid) return;
     if (!data || !Array.isArray(data.rates) || !data.rates.length) {
-      grid.innerHTML = '<div class="rail-empty">Rate board is not connected yet.</div>';
+      grid.innerHTML = '<div class="ff-empty">Rate board is not connected yet.</div>';
       if (stamp) stamp.textContent = 'Unavailable';
       return;
     }
@@ -626,47 +587,9 @@
       var d = validDate(data.updated);
       stamp.textContent = d ? 'Reviewed ' + d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : 'Policy';
     }
-    grid.innerHTML = data.rates.map(function (row) {
-      return '<div class="cb-item">' +
-        '<div class="cb-left">' +
-          '<span class="cb-bank">' + escapeHtml(row.bank) + '</span>' +
-          '<span class="cb-ccy">' + escapeHtml(row.currency || '') + '</span>' +
-        '</div>' +
-        '<div class="cb-right">' +
-          '<span class="cb-rate">' + escapeHtml(row.rate) + '</span>' +
-          (row.asOf ? '<span class="cb-date">' + escapeHtml(row.asOf) + '</span>' : '') +
-        '</div>' +
-      '</div>';
-    }).join('');
-  }
-
-  /* ------------------------------- brief ---------------------------------- */
-
-  function renderBrief() {
-    var el = $('marketBrief');
-    var stamp = $('briefStamp');
-    if (!el) return;
-    if (!state.items.length) {
-      el.innerHTML = '<div class="rail-empty">The brief appears once the wire loads.</div>';
-      return;
-    }
-    var high = state.items.filter(function (i) { return i.impact === 'high' || i.breaking; }).length;
-    var counts = {};
-    state.items.forEach(function (i) {
-      if (!i.currency) return;
-      counts[i.currency] = (counts[i.currency] || 0) + 1;
-    });
-    var busiest = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; })[0];
-    var latest = state.items.slice().sort(function (a, b) {
-      return (validDate(b.timestamp) || 0) - (validDate(a.timestamp) || 0);
-    })[0];
-    if (stamp) stamp.textContent = 'Updated ' + timeAgo(state.lastFetch);
-
-    el.innerHTML =
-      '<div class="brief-row"><span>Stories on the wire</span><strong>' + state.items.length + '</strong></div>' +
-      '<div class="brief-row"><span>High impact</span><strong class="' + (high ? 'brief-hot' : '') + '">' + high + '</strong></div>' +
-      '<div class="brief-row"><span>Busiest market</span><strong>' + (busiest ? escapeHtml(busiest) + ' · ' + counts[busiest] : '—') + '</strong></div>' +
-      (latest ? '<div class="brief-latest"><span>Latest</span><a href="' + escapeHtml(latest.link || '#latest') + '"' + (latest.link ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + escapeHtml(latest.title) + '</a></div>' : '');
+    grid.innerHTML = '<table class="ff-rates"><tbody>' + data.rates.map(function (row) {
+      return '<tr><td>' + escapeHtml(row.bank) + '</td><td>' + escapeHtml(row.currency || '') + '</td><td>' + escapeHtml(row.rate) + '</td></tr>';
+    }).join('') + '</tbody></table>';
   }
 
   /* ------------------------------- loading -------------------------------- */
@@ -714,9 +637,10 @@
         renderWire();
         renderHotStories();
         renderEditorial();
-        renderBrief();
+        renderFundamental();
         buildTicker();
         updateRelativeTimes(document);
+        tickClock();
       });
   }
 
@@ -1007,6 +931,48 @@
     sb.auth.onAuthStateChange(function (_event, session) { handleSession(session); });
   }
 
+  var VIEWS = { latest: 'latest', comments: 'latestCommentsPanel', analysis: 'fundamental', desks: 'editorial', rates: 'rates' };
+  var HASH_VIEW = { '#latest': 'latest', '#hotStoriesTitle': 'latest', '#fundTitle': 'analysis', '#editorialTitle': 'desks', '#ratesTitle': 'rates', '#commentsTitle': 'comments' };
+
+  var streamOn = localStorage.getItem('dt_news_stream') === '1';
+  var refreshTimer = null;
+
+  function phone() {
+    return !!(window.matchMedia && window.matchMedia('(max-width: 700px)').matches);
+  }
+
+  function scheduleRefresh() {
+    clearInterval(refreshTimer);
+    refreshTimer = setInterval(function () { refreshAll(false); }, streamOn ? 60 * 1000 : 10 * 60 * 1000);
+  }
+
+  function applyView() {
+    var comments = $('latestComments');
+    var hasComments = !!(comments && comments.children.length);
+    var commentTab = document.querySelector('#newsSections [data-view="comments"]');
+    if (commentTab) commentTab.hidden = !hasComments;
+    if (state.view === 'comments' && !hasComments) state.view = 'latest';
+    Object.keys(VIEWS).forEach(function (key) {
+      var panel = $(VIEWS[key]);
+      if (!panel) return;
+      panel.classList.toggle('is-off', phone() && key !== state.view);
+    });
+    document.querySelectorAll('#newsSections [data-view]').forEach(function (btn) {
+      if (btn.getAttribute('data-view') === state.view) btn.setAttribute('aria-current', 'true');
+      else btn.removeAttribute('aria-current');
+    });
+  }
+
+  function setView(view, scroll) {
+    if (!VIEWS[view]) return;
+    state.view = view;
+    applyView();
+    if (scroll) {
+      var target = phone() ? $('newsSections') : $(VIEWS[view]);
+      if (target) target.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+  }
+
   /* -------------------------------- events -------------------------------- */
 
   function bindEvents() {
@@ -1017,8 +983,7 @@
         clearTimeout(searchTimer);
         searchTimer = setTimeout(function () {
           state.query = search.value;
-          state.visible = PAGE_SIZE;
-          state.openId = null;
+          state.visible = pageSize();
           renderWire();
         }, 140);
       });
@@ -1027,16 +992,14 @@
     var impact = $('impactFilter');
     if (impact) impact.addEventListener('change', function () {
       state.impact = impact.value;
-      state.visible = PAGE_SIZE;
-      state.openId = null;
+      state.visible = pageSize();
       renderWire();
     });
 
     var currency = $('currencyFilter');
     if (currency) currency.addEventListener('change', function () {
       state.currency = currency.value;
-      state.visible = PAGE_SIZE;
-      state.openId = null;
+      state.visible = pageSize();
       renderWire();
     });
 
@@ -1045,60 +1008,74 @@
       var btn = e.target.closest('button[data-section]');
       if (!btn) return;
       state.filter = btn.dataset.section;
-      state.visible = PAGE_SIZE;
-      state.openId = null;
+      state.visible = pageSize();
       renderTabs();
       renderWire();
     });
 
-    var container = $('newsContainer');
-    if (container) container.addEventListener('click', function (e) {
-      if (e.target.closest('a')) return;
-      var row = e.target.closest('.feed-main');
-      if (!row) return;
-      var item = row.closest('.wire-item');
-      if (item) toggleItem(item.dataset.id);
+    var sections = $('newsSections');
+    if (sections) sections.addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-view]');
+      if (btn) { setView(btn.dataset.view, true); return; }
+      var jump = e.target.closest('button[data-scroll]');
+      if (jump) {
+        var el = document.getElementById(jump.getAttribute('data-scroll'));
+        if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      }
     });
 
-    var rail = $('hotStoriesRail');
-    if (rail) {
-      rail.addEventListener('click', function (e) {
-        var card = e.target.closest('.hot-card[data-open-id]');
-        if (!card) return;
-        var item = byId.get(card.dataset.openId);
-        // Auto and legacy stories are not part of the wire list; leave those
-        // as direct links so the original article still opens.
-        if (item && item.kind !== 'auto' && item.kind !== 'legacy') {
-          e.preventDefault();
-          state.filter = 'all';
-          state.query = '';
-          state.visible = PAGE_SIZE;
-          state.openId = item.id;
-          renderTabs();
-          renderWire();
-          var wire = $('latest');
-          if (wire) wire.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
-    }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href^="#"]');
+      var view = a && HASH_VIEW[a.getAttribute('href')];
+      if (view && phone()) { state.view = view; applyView(); }
+    });
 
     var prev = $('hotPrev');
-    if (prev) prev.addEventListener('click', function () { scrollRail(-1); });
+    if (prev) prev.addEventListener('click', function () { goHot(state.hotIdx - 1, true); });
     var next = $('hotNext');
-    if (next) next.addEventListener('click', function () { scrollRail(1); });
-
-    var editorial = $('editorialSections');
-    if (editorial) editorial.addEventListener('click', function (e) {
-      var card = e.target.closest('.editorial-card');
-      if (!card || card.tagName === 'A') return;
-      openFromDesk(card.dataset.desk, card.dataset.openId);
+    if (next) next.addEventListener('click', function () { goHot(state.hotIdx + 1, true); });
+    var pager = $('hotPager');
+    if (pager) pager.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-i]');
+      if (btn) goHot(Number(btn.dataset.i), true);
     });
+
+    var slide = $('hotSlide');
+    if (slide) {
+      var sx = null, sy = null;
+      slide.addEventListener('touchstart', function (e) {
+        var t = e.touches[0]; sx = t.clientX; sy = t.clientY;
+      }, { passive: true });
+      slide.addEventListener('touchend', function (e) {
+        if (sx === null) return;
+        var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+        sx = null;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) goHot(state.hotIdx + (dx < 0 ? 1 : -1), true);
+      }, { passive: true });
+    }
 
     var more = $('loadMoreBtn');
     if (more) more.addEventListener('click', function () {
-      state.visible += PAGE_SIZE;
+      state.visible += pageSize();
       renderWire();
     });
+
+    var stream = $('streamToggle');
+    if (stream) {
+      stream.checked = streamOn;
+      stream.addEventListener('change', function () {
+        streamOn = stream.checked;
+        try { localStorage.setItem('dt_news_stream', streamOn ? '1' : '0'); } catch (e) {}
+        scheduleRefresh();
+        if (streamOn) refreshAll(false);
+      });
+    }
+
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(max-width: 700px)');
+      var onMq = function () { state.visible = pageSize(); applyView(); renderWire(); };
+      if (mq.addEventListener) mq.addEventListener('change', onMq);
+    }
 
     var alertBtn = $('alertToggle');
     if (alertBtn) alertBtn.addEventListener('click', function () {
@@ -1140,19 +1117,16 @@
         if (panel) panel.classList.remove('open');
       }
     });
-
-    window.addEventListener('scroll', function () {
-      var bar = $('mobileSubnav');
-      if (bar) bar.classList.toggle('stuck', window.scrollY > 90);
-    }, { passive: true });
   }
 
   /* --------------------------------- boot --------------------------------- */
 
   function boot() {
     if (!$('newsContainer')) return;
+    state.visible = pageSize();
     bindEvents();
     initDeskAi();
+    applyView();
     renderTabs();
     updateAlertUI();
     tickClock();
@@ -1164,9 +1138,7 @@
       .then(function () { return refreshAll(true); })
       .then(loadRates);
 
-    setInterval(function () {
-      refreshAll(false);
-    }, 10 * 60 * 1000);
+    scheduleRefresh();
 
     initAuth();
   }

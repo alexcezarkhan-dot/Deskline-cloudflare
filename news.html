@@ -108,7 +108,8 @@
 </script>
 
 <link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/news.css?v=20261129">
+<link rel="stylesheet" href="assets/news.css?v=20261129f">
+<link rel="stylesheet" href="assets/news-ff.css?v=20261129e">
 <script src="assets/timezone.js"></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5547231211085295" crossorigin="anonymous"></script>
 </head>
@@ -143,15 +144,6 @@
   </div>
 </nav>
 
-<div class="mobile-subnav" id="mobileSubnav" aria-label="News sections">
-  <a href="#latest" class="active">Latest</a>
-  <a href="#hotStoriesTitle">Hot Stories</a>
-  <a href="#editorialTitle">Analysis</a>
-  <a href="#ratesTitle">Rates</a>
-  <a href="calendar">Calendar</a>
-  <a href="market">Market</a>
-</div>
-
 <div class="nav-drawer-overlay" id="navOverlay"></div>
 <div class="nav-drawer" id="navDrawer" aria-hidden="true">
   <div class="nav-drawer-header">
@@ -173,156 +165,129 @@
   <div class="nav-drawer-note">DESKTERMINAL · FULL SITE MENU</div>
 </div>
 
-<main class="news-page">
+<main class="ff-page">
 
-  <header class="news-masthead">
-    <div class="news-masthead-copy">
-      <div class="news-kicker"><span class="live-dot"></span>Live market desk</div>
-      <h1>Market <span>News</span></h1>
-      <p class="news-dek">Breaking headlines, fundamental analysis and the desks serious traders read — wire-first, editor-curated, free to read.</p>
+  <div class="ff-topbar">
+    <h1>News</h1>
+    <div class="ff-topbar-tools">
+      <span class="ff-clock" id="deskClock">--:--</span>
+      <button class="ff-alert" id="alertToggle" type="button" aria-pressed="true" title="Toggle alerts for high-impact stories">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        <span id="alertToggleLabel">Alerts on</span>
+      </button>
     </div>
-    <div class="news-masthead-tools">
-      <div class="news-desk-clock" id="deskClock"><span class="live-dot"></span>Connecting…</div>
-      <div class="news-masthead-actions">
-        <button class="alert-toggle" id="alertToggle" type="button" aria-pressed="true" title="Toggle alerts for high-impact stories">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
-          <span id="alertToggleLabel">Alerts on</span>
-        </button>
-      </div>
-    </div>
-  </header>
+  </div>
 
-  <div class="breaking-ticker" id="breakingTicker" aria-live="polite" aria-atomic="true">
-    <span class="breaking-ticker-label" id="breakingLabel">Breaking</span>
-    <div class="breaking-ticker-track">
-      <a class="breaking-ticker-headline" id="breakingLink" href="#latest">Connecting to the market wire…</a>
-      <span class="breaking-ticker-meta" id="breakingMeta">Live feed</span>
-    </div>
-    <button class="breaking-ticker-next" id="breakingNext" type="button" aria-label="Next breaking headline">
+  <div class="ff-ticker" id="breakingTicker" aria-live="polite" aria-atomic="true">
+    <span class="ff-ticker-label" id="breakingLabel">Latest</span>
+    <a class="ff-ticker-link" id="breakingLink" href="#latest">Connecting to the market wire…</a>
+    <span class="ff-ticker-meta" id="breakingMeta">Live feed</span>
+    <button class="ff-ticker-next" id="breakingNext" type="button" aria-label="Next breaking headline">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
     </button>
   </div>
 
-  <div class="news-columns">
+  <section class="ff-hot" aria-labelledby="hotStoriesTitle" aria-roledescription="carousel">
+    <header class="ff-hot-head"><h2 id="hotStoriesTitle">Hot Stories</h2></header>
+    <div class="ff-hot-body">
+      <div class="ff-hot-slide" id="hotSlide" aria-live="polite"><div class="ff-empty">Loading the market desk…</div></div>
+      <div class="ff-hot-nav">
+        <button type="button" id="hotPrev" aria-label="Previous story"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 5l-8 7 8 7z"/></svg></button>
+        <button type="button" id="hotNext" aria-label="Next story"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 5l8 7-8 7z"/></svg></button>
+      </div>
+    </div>
+    <div class="ff-hot-pager" id="hotPager" role="tablist" aria-label="Hot stories"></div>
+  </section>
 
-    <div class="news-flow">
+  <div class="ff-sectnav" id="newsSections" role="navigation" aria-label="News sections">
+    <button type="button" data-view="latest" aria-current="true">Latest</button>
+    <button type="button" data-scroll="hotStoriesTitle">Hot Stories</button>
+    <button type="button" data-view="analysis">Analysis</button>
+    <button type="button" data-view="desks">Desks</button>
+    <button type="button" data-view="rates">Rates</button>
+    <a href="calendar">Calendar</a>
+  </div>
 
-      <!-- Hot Stories: horizontal, picture-led rail -->
-      <section class="spotlight-section" aria-labelledby="hotStoriesTitle">
-        <div class="section-head">
-          <div>
-            <div class="section-kicker">Editor's pick</div>
-            <h2 id="hotStoriesTitle">Hot Stories</h2>
-          </div>
-          <div class="rail-controls">
-            <span class="rail-hint">Scroll</span>
-            <button class="rail-arrow" id="hotPrev" type="button" aria-label="Scroll Hot Stories left">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-            </button>
-            <button class="rail-arrow" id="hotNext" type="button" aria-label="Scroll Hot Stories right">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
-            </button>
-          </div>
-        </div>
-        <div class="hot-rail" id="hotStoriesRail" aria-live="polite">
-          <div class="story-empty">Loading the market desk…</div>
-        </div>
-      </section>
+  <div class="ff-columns">
 
-      <!-- Latest wire -->
-      <section class="wire-section" id="latest" aria-labelledby="wireTitle">
-        <div class="section-head">
-          <div>
-            <div class="section-kicker">Live wire</div>
-            <h2 id="wireTitle">Latest News</h2>
-          </div>
-          <div class="wire-stamp" id="wireStamp">Refreshing…</div>
-        </div>
+    <div class="ff-col ff-col-main">
 
-        <div class="wire-toolbar">
-          <label class="wire-search">
+      <section class="ff-panel" id="latest" aria-labelledby="wireTitle">
+        <header class="ff-panel-head">
+          <h2 id="wireTitle">News / Latest Stories</h2>
+          <span class="ff-stamp" id="wireStamp">Refreshing…</span>
+          <label class="ff-stream" title="Check for new stories every minute"><input type="checkbox" id="streamToggle"> Stream</label>
+        </header>
+
+        <div class="ff-toolbar">
+          <label class="ff-search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
             <input id="newsSearch" type="search" placeholder="Search headlines, gold, Fed, crypto…" autocomplete="off" aria-label="Search headlines">
           </label>
-          <div class="wire-filters">
-            <select id="impactFilter" aria-label="Filter by market impact">
-              <option value="all">All impact</option>
-              <option value="high">High impact</option>
-              <option value="medium">Medium impact</option>
-            </select>
-            <select id="currencyFilter" aria-label="Filter by currency">
-              <option value="all">All markets</option>
-              <option value="USD">USD</option>
-              <option value="EUR">EUR</option>
-              <option value="GBP">GBP</option>
-              <option value="JPY">JPY</option>
-              <option value="AUD">AUD</option>
-              <option value="CAD">CAD</option>
-              <option value="CHF">CHF</option>
-              <option value="NZD">NZD</option>
-              <option value="XAU">Gold</option>
-            </select>
-          </div>
+          <select id="impactFilter" aria-label="Filter by market impact">
+            <option value="all">All impact</option>
+            <option value="high">High impact</option>
+            <option value="medium">Medium impact</option>
+          </select>
+          <select id="currencyFilter" aria-label="Filter by currency">
+            <option value="all">All markets</option>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+            <option value="GBP">GBP</option>
+            <option value="JPY">JPY</option>
+            <option value="AUD">AUD</option>
+            <option value="CAD">CAD</option>
+            <option value="CHF">CHF</option>
+            <option value="NZD">NZD</option>
+            <option value="XAU">Gold</option>
+          </select>
         </div>
 
-        <div class="source-tabs" id="newsTabs" role="tablist" aria-label="News sections"></div>
+        <div class="ff-tabs" id="newsTabs" role="tablist" aria-label="News sections"></div>
 
-        <div class="wire-summary">
-          <span id="wireStatus">Loading the wire…</span>
-          <strong id="newsResultCount">0</strong>
+        <div class="ff-count"><span id="wireStatus">Loading the wire…</span><strong id="newsResultCount">0</strong></div>
+
+        <div id="newsWire" aria-live="polite" aria-busy="true">
+          <ul class="ff-list" id="newsContainer"></ul>
         </div>
 
-        <div class="wire-body" id="newsWire" aria-live="polite" aria-busy="true">
-          <div id="newsContainer"></div>
-        </div>
-
-        <div class="load-more-wrap" id="loadMoreWrap" hidden>
-          <button class="load-more-btn" id="loadMoreBtn" type="button">Load more stories</button>
+        <div class="ff-more" id="loadMoreWrap" hidden>
+          <button type="button" id="loadMoreBtn">Load more stories</button>
         </div>
       </section>
 
-      <!-- Editorial desks: admin-published, per section -->
-      <section class="editorial-section" aria-labelledby="editorialTitle">
-        <div class="section-head">
-          <div>
-            <div class="section-kicker">Newsroom</div>
-            <h2 id="editorialTitle">Editorial Desks</h2>
-          </div>
-          <a class="section-link" href="#latest">See the wire →</a>
-        </div>
-        <div id="editorialSections" class="editorial-sections" aria-live="polite">
-          <div class="story-empty">Loading editorial desks…</div>
-        </div>
+      <section class="ff-panel" id="editorial" aria-labelledby="editorialTitle">
+        <header class="ff-panel-head">
+          <h2 id="editorialTitle">Editorial Desks</h2>
+        </header>
+        <div id="editorialSections" aria-live="polite"><div class="ff-empty">Loading editorial desks…</div></div>
       </section>
 
     </div>
 
-    <aside class="news-rail" aria-label="Market rail">
+    <aside class="ff-col ff-col-side" aria-label="Side panels">
 
-      <section class="rail-card" aria-labelledby="ratesTitle">
-        <div class="rail-card-head">
-          <h2 id="ratesTitle">Central Bank Rates</h2>
-          <span class="rail-stamp" id="ratesStamp">Policy</span>
-        </div>
-        <div class="cb-grid" id="centralBankRates">
-          <div class="brief-skeleton"></div>
-          <div class="brief-skeleton"></div>
-          <div class="brief-skeleton"></div>
-          <div class="brief-skeleton"></div>
-        </div>
-        <p class="rail-note">Overnight policy rates, newsroom-maintained and date-stamped. Reference only, not tradeable quotes.</p>
+      <section class="ff-panel" id="latestCommentsPanel" aria-labelledby="commentsTitle" hidden>
+        <header class="ff-panel-head">
+          <h2 id="commentsTitle">News / Latest Comments</h2>
+        </header>
+        <div id="latestComments" aria-live="polite"></div>
       </section>
 
-      <section class="rail-card" aria-labelledby="briefTitle">
-        <div class="rail-card-head">
-          <h2 id="briefTitle">Market Brief</h2>
-          <span class="rail-stamp" id="briefStamp">Today</span>
-        </div>
-        <div class="market-brief" id="marketBrief">
-          <div class="brief-skeleton"></div>
-          <div class="brief-skeleton"></div>
-          <div class="brief-skeleton"></div>
-        </div>
+      <section class="ff-panel" id="fundamental" aria-labelledby="fundTitle">
+        <header class="ff-panel-head">
+          <h2 id="fundTitle">Fundamental Analysis / Latest Stories</h2>
+        </header>
+        <div id="fundamentalRail" aria-live="polite"><div class="ff-empty">Loading…</div></div>
+      </section>
+
+      <section class="ff-panel" id="rates" aria-labelledby="ratesTitle">
+        <header class="ff-panel-head">
+          <h2 id="ratesTitle">Central Bank Rates</h2>
+          <span class="ff-stamp" id="ratesStamp"></span>
+        </header>
+        <div id="centralBankRates"><div class="ff-empty">Loading…</div></div>
+        <p class="ff-note">Overnight policy rates, newsroom-maintained and date-stamped. Reference only, not tradeable quotes.</p>
       </section>
 
     </aside>
@@ -416,6 +381,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="assets/auth.js?v=20261128"></script>
-<script src="assets/news.js?v=20261129"></script>
+<script src="assets/news.js?v=20261129c"></script>
 </body>
 </html>
