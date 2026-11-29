@@ -3,8 +3,8 @@
    One file drives the wire, the Hot Stories rail, the editorial desks,
    the central-bank board and DeskAi.
 
-   Data sources, all read-only on load:
-     /api/news-feed              live cached headlines (Supabase-backed)
+   Data sources, all read-only on load. The external wire feed is off:
+   every story on this page is published by DeskTerminal itself.
      news_posts (Supabase)       stories published from the /admin newsroom
      news/admin-posts.json       optional static seed stories
      news/hot-stories.json       legacy curated picks (still honoured)
@@ -56,7 +56,6 @@
     view: 'latest'
   };
 
-  var liveItems = [];
   var editorialPosts = [];
   var publishedPosts = [];
   var legacyHot = [];
@@ -221,28 +220,6 @@
 
   /* ------------------------------ normalise ------------------------------ */
 
-  function normaliseLive(item, index) {
-    var link = safeHttpUrl(item.link);
-    var title = stripTags(item.title);
-    if (!title) return null;
-    return {
-      id: 'live-' + index + '-' + (link || title).slice(-24),
-      kind: 'live',
-      title: title,
-      description: stripTags(item.description),
-      link: link,
-      image: safeHttpUrl(item.image),
-      source: stripTags(item.source) || 'Market wire',
-      timestamp: item.pubDate || null,
-      impact: normImpact(item.impact),
-      currency: normCurrency(item.currency),
-      effect: (item.effect === 'strengthen' || item.effect === 'weaken') ? item.effect : null,
-      category: 'wire',
-      featured: false,
-      breaking: false
-    };
-  }
-
   function storyPath(post) {
     var key = post.slug || post.id;
     return key ? '/news/' + encodeURIComponent(String(key)) : '';
@@ -374,7 +351,9 @@
     if (countEl) countEl.textContent = String(filtered.length);
 
     if (!filtered.length) {
-      container.innerHTML = '<li class="ff-empty">No stories match these filters.</li>';
+      container.innerHTML = '<li class="ff-empty">' +
+        (state.items.length ? 'No stories match these filters.' : 'No stories published yet.') +
+        '</li>';
       if (loadWrap) loadWrap.hidden = true;
     } else {
       container.innerHTML = visible.map(rowHtml).join('');
@@ -395,25 +374,7 @@
       .concat(legacyHot)
       .sort(function (a, b) { return (validDate(b.timestamp) || 0) - (validDate(a.timestamp) || 0); });
 
-    var latest = liveItems[0];
-    var auto = latest ? {
-      id: 'auto-latest',
-      kind: 'auto',
-      title: latest.title,
-      description: latest.description,
-      link: latest.link,
-      image: latest.image,
-      source: latest.source,
-      timestamp: latest.timestamp,
-      category: 'wire',
-      impact: latest.impact,
-      currency: latest.currency,
-      effect: latest.effect,
-      breaking: latest.impact === 'high',
-      featured: false
-    } : null;
-
-    var merged = dedupe(picks.concat(auto ? [auto] : []).concat(rest));
+    var merged = dedupe(picks.concat(rest));
     return merged.slice(0, 12);
   }
 
@@ -483,10 +444,10 @@
   /* ---------------------------- breaking ticker --------------------------- */
 
   function buildTicker() {
-    var breaking = editorialPosts.concat(publishedPosts).filter(function (p) { return p.breaking; })
+    var all = editorialPosts.concat(publishedPosts)
       .sort(function (a, b) { return (validDate(b.timestamp) || 0) - (validDate(a.timestamp) || 0); });
-    var high = liveItems.filter(function (i) { return i.impact === 'high'; });
-    var pool = breaking.concat(high, liveItems.slice(0, 3));
+    var breaking = all.filter(function (p) { return p.breaking; });
+    var pool = breaking.concat(all.slice(0, 3));
     tickerItems = dedupe(pool).slice(0, 6);
     tickerIndex = 0;
     renderTicker();
@@ -498,8 +459,8 @@
     var label = $('breakingLabel');
     if (!link || !meta || !label) return;
     if (!tickerItems.length) {
-      link.textContent = 'The wire is quiet — check the latest stories below.';
-      meta.textContent = 'Live feed';
+      link.textContent = 'No stories published yet — newsroom uploads appear here.';
+      meta.textContent = 'Newsroom';
       label.textContent = 'Latest';
       link.removeAttribute('href');
       return;
@@ -551,9 +512,9 @@
   function renderFundamental() {
     var el = $('fundamentalRail');
     if (!el) return;
-    var posts = allEditorial().filter(function (post) { return post.category === 'fundamental' || post.category === 'analysis'; });
-    var high = liveItems.filter(function (item) { return item.impact === 'high'; });
-    var items = dedupe(posts.concat(high)).slice(0, 4);
+    var items = allEditorial()
+      .filter(function (post) { return post.category === 'fundamental' || post.category === 'analysis'; })
+      .slice(0, 4);
     el.innerHTML = items.length ? items.map(cardHtml).join('') : '<div class="ff-empty">No fundamental stories yet.</div>';
     updateRelativeTimes(el);
   }
@@ -594,15 +555,6 @@
 
   /* ------------------------------- loading -------------------------------- */
 
-  function loadLiveFeed() {
-    return fetchJSON('/api/news-feed', null).then(function (data) {
-      if (!data || !Array.isArray(data.items)) return false;
-      liveItems = data.items.map(normaliseLive).filter(Boolean);
-      state.lastFetch = new Date().toISOString();
-      return true;
-    });
-  }
-
   function loadAdminPosts() {
     if (!sb) return Promise.resolve();
     return sb.from('news_posts').select('id,slug,title,description,category,source_name,source_url,image_url,impact,currency,effect,featured,breaking,published_at')
@@ -616,7 +568,7 @@
   }
 
   function mergeAll() {
-    state.items = dedupe(liveItems.concat(editorialPosts, publishedPosts));
+    state.items = dedupe(editorialPosts.concat(publishedPosts));
     state.items.sort(function (a, b) {
       return (validDate(b.timestamp) || 0) - (validDate(a.timestamp) || 0);
     });
@@ -628,9 +580,10 @@
     if (showSkeleton && container) {
       container.innerHTML = '<div class="wire-skeleton"></div><div class="wire-skeleton"></div><div class="wire-skeleton"></div><div class="wire-skeleton"></div><div class="wire-skeleton"></div>';
     }
-    return loadLiveFeed()
+    return Promise.resolve()
       .then(loadAdminPosts)
       .then(function () {
+        state.lastFetch = new Date().toISOString();
         mergeAll();
         playNewHighImpactAlert();
         renderTabs();
@@ -717,9 +670,9 @@
 
   function playNewHighImpactAlert() {
     var fresh = false;
-    liveItems.forEach(function (item) {
-      if (item.impact !== 'high') return;
-      var key = item.link || item.title;
+    editorialPosts.concat(publishedPosts).forEach(function (item) {
+      if (!item.breaking) return;
+      var key = item.url || item.link || item.title;
       if (!seenHighImpact.has(key)) {
         seenHighImpact.add(key);
         if (!firstFeedLoad) fresh = true;
