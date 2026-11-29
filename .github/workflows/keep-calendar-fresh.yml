@@ -1,12 +1,16 @@
-name: Keep News Cache Fresh
+name: Keep Calendar Cache Fresh
 
 # Runs automatically, on a real schedule, whether or not anyone visits your
-# site — this "warms" the news cache proactively, so real visitors are
+# site — this "warms" the calendar cache proactively, so real visitors are
 # never the ones waiting on a stale 10-minute-old cache to expire.
 #
 # GitHub's cron scheduling is "best effort" — it can occasionally run a
 # few minutes late during high platform load, not a mathematically exact
 # guarantee. In practice this is close, genuinely close, to real-time.
+#
+# News fetching is intentionally off: the scheduled RSS and Marketaux
+# pulls were removed on 2026-11-29, so /api/cache-news is no longer
+# called automatically and the news wire stays at its last snapshot.
 
 on:
   schedule:
@@ -14,14 +18,6 @@ on:
   workflow_dispatch: {}      # lets you also trigger it manually from GitHub's Actions tab
 
 jobs:
-  refresh-news-cache:
-    runs-on: ubuntu-latest
-    env:
-      SITE_URL: ${{ vars.SITE_URL }}
-    steps:
-      - name: Trigger the real news fetch, so the shared cache stays current
-        run: curl -sf "${SITE_URL:-https://deskterminal.com}/api/cache-news" > /dev/null
-
   refresh-calendar-cache:
     runs-on: ubuntu-latest
     env:
