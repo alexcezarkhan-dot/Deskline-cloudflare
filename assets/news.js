@@ -685,12 +685,16 @@
   /* --------------------------------- clock -------------------------------- */
 
   function tickClock() {
+    var now = new Date();
     var el = $('deskClock');
     if (el) {
-      var now = new Date();
       var abbr = window.DTTime ? window.DTTime.abbr() : '';
       el.innerHTML = '<span class="live-dot"></span>' +
         now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + (abbr ? ' · ' + escapeHtml(abbr) : '');
+    }
+    var navEl = $('navClock');
+    if (navEl) {
+      navEl.textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
     }
     var stamp = $('wireStamp');
     if (stamp && state.lastFetch) {
