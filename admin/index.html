@@ -9,7 +9,7 @@
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
 <link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/admin/admin.css?v=20261130c">
+<link rel="stylesheet" href="/admin/admin.css?v=20261130h">
 </head>
 <body class="admin-body">
 
@@ -150,7 +150,7 @@
             <div class="editor-area" id="pBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Story body"></div>
           </div>
           <input type="file" id="pBodyImage" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
-          <small>Select text, then use the toolbar. Images are uploaded and inserted where the cursor is.</small>
+          <small>Select text to turn it into a link, or place the cursor and type the link text in the link box. Ctrl/Cmd+K opens it too; images are inserted where the cursor is.</small>
         </div>
 
         <div class="admin-row admin-row-2">
@@ -210,6 +210,28 @@
 
 </main>
 
+<div class="link-modal" id="linkModal" hidden>
+  <div class="link-modal-card" role="dialog" aria-modal="true" aria-labelledby="linkModalTitle">
+    <h2 id="linkModalTitle">Add link</h2>
+    <p class="link-modal-sub">Link the selected text, or type the text to show. Ctrl/Cmd+K also opens this.</p>
+    <label class="admin-field">
+      <span>Text to display</span>
+      <input type="text" id="linkText" maxlength="300" placeholder="DeskTerminal" autocomplete="off">
+    </label>
+    <label class="admin-field">
+      <span>Web address</span>
+      <input type="text" id="linkUrl" inputmode="url" maxlength="500" placeholder="deskterminal.com" autocomplete="off">
+    </label>
+    <p class="link-modal-note" id="linkModalNote" hidden></p>
+    <div class="link-modal-actions">
+      <button type="button" class="admin-secondary" id="linkRemove" hidden>Remove link</button>
+      <span class="link-modal-spacer"></span>
+      <button type="button" class="admin-secondary" id="linkCancel">Cancel</button>
+      <button type="button" class="admin-primary" id="linkApply">Add link</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
   var SUPABASE_URL = 'https://odlyvhxhktdjrydpkmta.supabase.co';
@@ -218,6 +240,6 @@
   window.dtSb = sb;
 </script>
 <script src="/assets/auth.js?v=20261128"></script>
-<script src="/admin/admin.js?v=20261130e"></script>
+<script src="/admin/admin.js?v=20261130g"></script>
 </body>
 </html>

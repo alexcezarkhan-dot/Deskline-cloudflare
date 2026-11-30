@@ -161,6 +161,9 @@ body.admin-body{
   font-weight:700;
 }
 .admin-field > span em{ color:var(--a-muted); font-style:normal; font-weight:400; }
+/* Story form field titles run at 2x so Headline / Story body stand out. */
+#postForm .admin-field > span{ font-size:1.5rem; line-height:1.25; }
+#postForm .admin-field > span em{ font-size:.8125rem; }
 .admin-field input,
 .admin-field select,
 .admin-field textarea{
@@ -346,6 +349,37 @@ body.admin-body{
 }
 .editor-area a{ color:var(--a-gold); }
 .editor-area img{ max-width:100%; height:auto; border-radius:6px; margin:.4rem 0; display:block; }
+
+/* Link dialog */
+body.link-modal-open{ overflow:hidden; }
+.link-modal{
+  position:fixed;
+  inset:0;
+  z-index:120;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:1rem;
+  background:rgba(4,7,10,.66);
+  backdrop-filter:blur(2px);
+}
+.link-modal-card{
+  width:min(440px, 100%);
+  padding:1.3rem 1.3rem 1.1rem;
+  border:1px solid var(--a-line);
+  border-radius:12px;
+  background:var(--a-surface);
+  box-shadow:0 24px 60px rgba(0,0,0,.55);
+}
+.link-modal-card h2{ margin:0 0 .25rem; font-size:1.05rem; }
+.link-modal-sub{ margin:0 0 1.1rem; color:var(--a-muted); font-size:.75rem; line-height:1.5; }
+.link-modal-card .admin-field{ margin-bottom:.9rem; }
+.link-modal-note{ margin:0 0 .7rem; color:var(--a-red); font-size:.75rem; }
+.link-modal-actions{ display:flex; align-items:center; gap:.55rem; margin-top:.4rem; }
+.link-modal-actions .admin-secondary,
+.link-modal-actions .admin-primary{ min-height:38px; padding:.45rem .95rem; font-size:.8125rem; }
+.link-modal-spacer{ flex:1; }
+
 @media (max-width:720px){
   .editor-area{ min-height:240px; }
   .editor-btn{ min-width:30px; height:28px; padding:0 .4rem; }

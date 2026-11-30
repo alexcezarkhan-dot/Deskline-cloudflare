@@ -188,42 +188,130 @@
     sel.addRange(savedRange);
   }
 
-  function insertLink() {
+  /* Link dialog — replaces the browser prompt. Works both ways: select text
+     and give it an address, or type the display text as you add the link. */
+
+  var linkCtx = { range: null, anchor: null };
+
+  function linkNote(message) {
+    var note = $('linkModalNote');
+    if (!note) return;
+    note.textContent = message || '';
+    note.hidden = !message;
+  }
+
+  function isLinkModalOpen() {
+    var modal = $('linkModal');
+    return !!modal && !modal.hidden;
+  }
+
+  function anchorAtRange(editor, range) {
+    if (!range) return null;
+    var node = range.startContainer;
+    if (node && node.nodeType === 3) node = node.parentNode;
+    var anchor = node && node.closest ? node.closest('a') : null;
+    return anchor && editor.contains(anchor) ? anchor : null;
+  }
+
+  function openLinkDialog() {
+    var editor = editorEl();
+    var modal = $('linkModal');
+    if (!editor || !modal) return;
+
+    saveEditorRange();
+    var range = savedRange ? savedRange.cloneRange() : null;
+    var anchor = anchorAtRange(editor, range);
+    linkCtx.range = range;
+    linkCtx.anchor = anchor;
+
+    var picked = anchor ? anchor.textContent : (range ? range.toString() : '');
+    picked = String(picked || '').replace(/\s+/g, ' ').trim();
+    if (picked.length > 120) picked = picked.slice(0, 120);
+
+    $('linkText').value = picked;
+    $('linkUrl').value = anchor ? (anchor.getAttribute('href') || '') : '';
+    $('linkRemove').hidden = !anchor;
+    $('linkModalTitle').textContent = anchor ? 'Edit link' : 'Add link';
+    $('linkApply').textContent = anchor ? 'Update link' : 'Add link';
+    linkNote('');
+
+    modal.hidden = false;
+    document.body.classList.add('link-modal-open');
+    $('linkUrl').focus();
+    $('linkUrl').select();
+  }
+
+  function closeLinkDialog() {
+    var modal = $('linkModal');
+    if (modal) modal.hidden = true;
+    document.body.classList.remove('link-modal-open');
+    linkNote('');
+    linkCtx.range = null;
+    linkCtx.anchor = null;
+  }
+
+  function cancelLinkDialog() {
+    closeLinkDialog();
+    restoreEditorRange();
+  }
+
+  function applyLink() {
     var editor = editorEl();
     if (!editor) return;
 
-    // window.prompt() steals focus and collapses the selection, so capture
-    // the range first and put it back before formatting.
-    saveEditorRange();
-    var range = savedRange ? savedRange.cloneRange() : null;
+    var safe = safeHttpUrl(withDefaultScheme($('linkUrl').value));
+    if (!safe) { linkNote('Enter a web address like deskterminal.com'); $('linkUrl').focus(); return; }
 
+    var typed = $('linkText').value.replace(/\s+/g, ' ').trim();
+    var range = linkCtx.range;
+    var anchor = linkCtx.anchor;
     var picked = range ? range.toString().replace(/\s+/g, ' ').trim() : '';
-    if (picked.length > 60) picked = picked.slice(0, 57) + '…';
-    var question = picked
-      ? 'Link "' + picked + '" to which address? (e.g. deskterminal.com)'
-      : 'Link address (e.g. deskterminal.com)';
+    var label = typed || picked || safe;
 
-    var url = window.prompt(question, '');
-
+    closeLinkDialog();
     editor.focus();
-    if (range) {
+
+    if (anchor && editor.contains(anchor)) {
+      anchor.setAttribute('href', safe);
+      if (label !== anchor.textContent.replace(/\s+/g, ' ').trim()) anchor.textContent = label;
+      var after = document.createRange();
+      after.selectNodeContents(anchor);
+      after.collapse(false);
       var sel = window.getSelection();
       sel.removeAllRanges();
-      sel.addRange(range);
+      sel.addRange(after);
+      savedRange = after.cloneRange();
+      return;
     }
 
-    if (!url) return;
-    var safe = safeHttpUrl(withDefaultScheme(url));
-    if (!safe) { status('Enter a web address like deskterminal.com or https://…', 'err'); return; }
-
-    if (range && !range.collapsed) {
-      document.execCommand('createLink', false, safe);
-    } else {
-      var anchor = '<a href="' + escapeHtml(safe) + '">' + escapeHtml(safe) + '</a>';
-      document.execCommand('insertHTML', false, anchor);
+    if (range) {
+      var live = window.getSelection();
+      live.removeAllRanges();
+      live.addRange(range);
     }
+    document.execCommand('insertHTML', false,
+      '<a href="' + escapeHtml(safe) + '">' + escapeHtml(label) + '</a>');
     savedRange = null;
     editor.focus();
+  }
+
+  function removeLink() {
+    var editor = editorEl();
+    var anchor = linkCtx.anchor;
+    if (!editor || !anchor || !editor.contains(anchor)) { cancelLinkDialog(); return; }
+
+    var replacement = document.createTextNode(anchor.textContent);
+    anchor.parentNode.replaceChild(replacement, anchor);
+    closeLinkDialog();
+    editor.focus();
+
+    var after = document.createRange();
+    after.setStart(replacement, replacement.length);
+    after.collapse(true);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(after);
+    savedRange = after.cloneRange();
   }
 
   function insertBodyImage(file) {
@@ -267,7 +355,33 @@
     var linkBtn = $('editorLinkBtn');
     if (linkBtn) {
       linkBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });
-      linkBtn.addEventListener('click', insertLink);
+      linkBtn.addEventListener('click', openLinkDialog);
+    }
+
+    editor.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K') && !isLinkModalOpen()) {
+        e.preventDefault();
+        openLinkDialog();
+      }
+    });
+
+    var linkModal = $('linkModal');
+    if (linkModal) {
+      $('linkApply').addEventListener('click', applyLink);
+      $('linkRemove').addEventListener('click', removeLink);
+      $('linkCancel').addEventListener('click', cancelLinkDialog);
+      linkModal.addEventListener('mousedown', function (e) {
+        if (e.target === linkModal) cancelLinkDialog();
+      });
+      linkModal.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          cancelLinkDialog();
+        } else if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') {
+          e.preventDefault();
+          applyLink();
+        }
+      });
     }
 
     var imageBtn = $('editorImageBtn');
