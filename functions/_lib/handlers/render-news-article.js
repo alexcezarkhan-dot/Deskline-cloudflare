@@ -232,11 +232,37 @@ function impactBlock(post) {
   `</div>`;
 }
 
+function sourceHost(post) {
+  const url = safeHttpUrl(post.source_url);
+  if (!url) return "";
+  try { return new URL(url).hostname.replace(/^www\./, ""); } catch (e) { return ""; }
+}
+
+// Byline under the headline: the outlet's own favicon inside a round avatar,
+// with the outlet initial behind it as a fallback if the icon fails to load.
+function bylineAuthor(post) {
+  const url = safeHttpUrl(post.source_url);
+  const host = sourceHost(post);
+  const name = cleanText(post.source_name) || host || "DeskTerminal";
+  const initial = (name.replace(/[^a-z0-9]/gi, "").charAt(0) || "D").toUpperCase();
+  const logo = host ? `https://${host}/favicon.ico` : "";
+
+  const avatar =
+    `<span class="article-byline-avatar" aria-hidden="true">` +
+      `<span class="article-byline-initial">${escapeHtml(initial)}</span>` +
+      (logo ? `<img src="${escapeHtml(logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "") +
+    `</span>`;
+  const text = `<span class="article-byline-name">By <strong>${escapeHtml(name)}</strong></span>`;
+
+  return url
+    ? `<a class="article-byline-author" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${avatar}${text}</a>`
+    : `<span class="article-byline-author">${avatar}${text}</span>`;
+}
+
 function sourceBlock(post) {
   const url = safeHttpUrl(post.source_url);
   if (!url) return "";
-  let host = "";
-  try { host = new URL(url).hostname.replace(/^www\./, ""); } catch (e) { host = "source"; }
+  const host = sourceHost(post) || "source";
   return `<p class="article-source">Source: <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(post.source_name || host)}</a></p>`;
 }
 
@@ -274,7 +300,7 @@ function errorPage(status, heading, message) {
 <meta name="robots" content="noindex">
 <title>${escapeHtml(heading)} — DeskTerminal</title>
 <link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/news.css?v=20261130c">
+<link rel="stylesheet" href="/assets/news.css?v=20261130d">
 </head>
 <body>
 <nav class="site-nav" aria-label="Primary">
@@ -425,6 +451,7 @@ export async function handler (event, context) {
     "<!--ARTICLE_TITLE-->": escapeHtml(post.title),
     "<!--ARTICLE_CRUMB-->": escapeHtml(crumbTitle.length > 70 ? crumbTitle.slice(0, 70).trimEnd() + "…" : crumbTitle),
     "<!--ARTICLE_DEK-->": escapeHtml(cleanText(post.description)),
+    "<!--ARTICLE_BYLINE_AUTHOR-->": bylineAuthor(post),
     "<!--ARTICLE_DT-->": escapeHtml(post.published_at || ""),
     "<!--ARTICLE_DATE-->": escapeHtml(longDate(post.published_at)) + (relative ? ` · ${escapeHtml(relative)}` : ""),
     "<!--ARTICLE_HERO-->": heroBlock(post),
