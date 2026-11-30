@@ -40,6 +40,13 @@
     } catch (e) { return ''; }
   }
 
+  function withDefaultScheme(value) {
+    var v = String(value == null ? '' : value).trim();
+    if (!v) return '';
+    // "deskterminal.com" is what people type; add https:// unless a scheme is present.
+    return /^[a-z][a-z0-9+.-]*:/i.test(v) ? v : 'https://' + v;
+  }
+
   function setView(view) {
     $('adminGate').hidden = view !== 'gate';
     $('adminDenied').hidden = view !== 'denied';
@@ -190,7 +197,13 @@
     saveEditorRange();
     var range = savedRange ? savedRange.cloneRange() : null;
 
-    var url = window.prompt('Link address (https://…)', 'https://');
+    var picked = range ? range.toString().replace(/\s+/g, ' ').trim() : '';
+    if (picked.length > 60) picked = picked.slice(0, 57) + '…';
+    var question = picked
+      ? 'Link "' + picked + '" to which address? (e.g. deskterminal.com)'
+      : 'Link address (e.g. deskterminal.com)';
+
+    var url = window.prompt(question, '');
 
     editor.focus();
     if (range) {
@@ -200,8 +213,8 @@
     }
 
     if (!url) return;
-    var safe = safeHttpUrl(url);
-    if (!safe) { status('Links must start with http:// or https://', 'err'); return; }
+    var safe = safeHttpUrl(withDefaultScheme(url));
+    if (!safe) { status('Enter a web address like deskterminal.com or https://…', 'err'); return; }
 
     if (range && !range.collapsed) {
       document.execCommand('createLink', false, safe);
