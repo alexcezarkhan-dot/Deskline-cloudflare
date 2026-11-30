@@ -39,23 +39,24 @@ create index if not exists news_posts_feed_idx
 -- Rich article body written in the /admin editor (sanitised HTML).
 alter table public.news_posts add column if not exists body text;
 
+-- Article URLs (/news/<slug>).
+alter table public.news_posts add column if not exists slug text;
+
 -- Category model v2: Hot Stories / Latest News (general) / Fundamental
 -- Analysis / Technical Analysis / Educational News / Forex Bonuses.
--- Older rows are remapped first so the new constraint accepts every row.
+-- Drop the old check constraint FIRST: it still rejects "general", so the
+-- remapping updates below would fail while it is in place.
+alter table public.news_posts drop constraint if exists news_posts_category_check;
+
 update public.news_posts set category = 'general'   where category in ('wire', 'industry');
 update public.news_posts set category = 'technical' where category = 'analysis';
 
 alter table public.news_posts alter column category set default 'general';
 
-alter table public.news_posts drop constraint if exists news_posts_category_check;
 alter table public.news_posts add constraint news_posts_category_check
   check (category in ('hot', 'general', 'fundamental', 'technical', 'education', 'bonus'));
 
--- Article URLs (/news/<slug>) need unique slugs. Re-running this file on an
--- existing table is safe: it adds the column, backfills old rows from their
--- titles, then enforces uniqueness.
-alter table public.news_posts add column if not exists slug text;
-
+-- Backfill article slugs once; re-running is safe.
 update public.news_posts
 set slug = trim(both '-' from lower(regexp_replace(title, '[^a-zA-Z0-9]+', '-', 'g')))
            || '-' || substring(id::text, 1, 6)
