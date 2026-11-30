@@ -184,17 +184,32 @@
   function insertLink() {
     var editor = editorEl();
     if (!editor) return;
+
+    // window.prompt() steals focus and collapses the selection, so capture
+    // the range first and put it back before formatting.
+    saveEditorRange();
+    var range = savedRange ? savedRange.cloneRange() : null;
+
     var url = window.prompt('Link address (https://…)', 'https://');
+
+    editor.focus();
+    if (range) {
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+
     if (!url) return;
     var safe = safeHttpUrl(url);
     if (!safe) { status('Links must start with http:// or https://', 'err'); return; }
-    var sel = window.getSelection();
-    if (sel && !sel.isCollapsed) {
+
+    if (range && !range.collapsed) {
       document.execCommand('createLink', false, safe);
     } else {
       var anchor = '<a href="' + escapeHtml(safe) + '">' + escapeHtml(safe) + '</a>';
       document.execCommand('insertHTML', false, anchor);
     }
+    savedRange = null;
     editor.focus();
   }
 
