@@ -6,16 +6,15 @@
   var MAX_IMAGE_BYTES = 5 * 1024 * 1024;
   var IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
   var DESK_LABELS = {
+    general: 'Latest News',
     hot: 'Hot Stories',
-    wire: 'Market Wire',
-    fundamental: 'Fundamental News',
-    analysis: 'Analysis',
-    industry: 'Forex Industry',
-    education: 'Education',
-    bonus: 'Forex Bonus'
+    fundamental: 'Fundamental Analysis',
+    technical: 'Technical Analysis',
+    education: 'Educational News',
+    bonus: 'Forex Bonuses'
   };
 
-  var state = { user: null, admin: false, busy: false };
+  var state = { user: null, admin: false, busy: false, editingId: null, editImageUrl: '' };
 
   function $(id) { return document.getElementById(id); }
 
@@ -158,15 +157,202 @@
     if (deniedOut) deniedOut.addEventListener('click', signOut);
   }
 
+  /* ------------------------------ editor --------------------------------- */
+
+  var savedRange = null;
+
+  function editorEl() { return $('pBody'); }
+
+  function saveEditorRange() {
+    var editor = editorEl();
+    var sel = window.getSelection();
+    if (!editor || !sel || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (editor.contains(range.commonAncestorContainer)) savedRange = range.cloneRange();
+  }
+
+  function restoreEditorRange() {
+    var editor = editorEl();
+    if (!editor) return;
+    editor.focus();
+    if (!savedRange) return;
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(savedRange);
+  }
+
+  function insertLink() {
+    var editor = editorEl();
+    if (!editor) return;
+    var url = window.prompt('Link address (https://…)', 'https://');
+    if (!url) return;
+    var safe = safeHttpUrl(url);
+    if (!safe) { status('Links must start with http:// or https://', 'err'); return; }
+    var sel = window.getSelection();
+    if (sel && !sel.isCollapsed) {
+      document.execCommand('createLink', false, safe);
+    } else {
+      var anchor = '<a href="' + escapeHtml(safe) + '">' + escapeHtml(safe) + '</a>';
+      document.execCommand('insertHTML', false, anchor);
+    }
+    editor.focus();
+  }
+
+  function insertBodyImage(file) {
+    var problem = validateFile(file);
+    if (problem) { status(problem, 'err'); return; }
+    status('Uploading image…', 'busy');
+    uploadImage(file)
+      .then(function (url) {
+        if (!url) throw new Error('Upload returned no image URL.');
+        restoreEditorRange();
+        document.execCommand('insertImage', false, url);
+        var editor = editorEl();
+        if (editor) editor.focus();
+        status('Image inserted.', 'ok');
+      })
+      .catch(function (err) {
+        status(err.message || 'Could not insert the image.', 'err');
+      });
+  }
+
+  function initEditor() {
+    var editor = editorEl();
+    if (!editor) return;
+
+    document.querySelectorAll('.editor-btn[data-cmd], .editor-btn[data-block]').forEach(function (btn) {
+      btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      btn.addEventListener('click', function () {
+        var editorNow = editorEl();
+        if (!editorNow) return;
+        editorNow.focus();
+        if (btn.dataset.block) {
+          document.execCommand('formatBlock', false, '<' + btn.dataset.block + '>');
+        } else if (btn.dataset.cmd) {
+          document.execCommand(btn.dataset.cmd, false, null);
+        }
+        editorNow.focus();
+        saveEditorRange();
+      });
+    });
+
+    var linkBtn = $('editorLinkBtn');
+    if (linkBtn) {
+      linkBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      linkBtn.addEventListener('click', insertLink);
+    }
+
+    var imageBtn = $('editorImageBtn');
+    var imageInput = $('pBodyImage');
+    if (imageBtn && imageInput) {
+      imageBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      imageBtn.addEventListener('click', function () {
+        saveEditorRange();
+        imageInput.value = '';
+        imageInput.click();
+      });
+    }
+    if (imageInput) imageInput.addEventListener('change', function () {
+      var file = this.files ? this.files[0] : null;
+      if (file) insertBodyImage(file);
+    });
+
+    // Keep pasted content plain so articles never inherit foreign styles.
+    editor.addEventListener('paste', function (e) {
+      e.preventDefault();
+      var text = (e.clipboardData || window.clipboardData).getData('text/plain') || '';
+      if (!text) return;
+      text.split(/\r?\n/).forEach(function (line, i) {
+        if (i) document.execCommand('insertParagraph');
+        if (line) document.execCommand('insertText', false, line);
+      });
+    });
+
+    document.addEventListener('selectionchange', saveEditorRange);
+  }
+
   /* ------------------------------- form ---------------------------------- */
 
   function setWhenNow() {
     var el = $('pWhen');
     if (!el) return;
-    var d = new Date();
+    el.value = localInput(new Date());
+  }
+
+  function localInput(d) {
     var pad = function (n) { return String(n).padStart(2, '0'); };
-    el.value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
       'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function setEditMode(post) {
+    state.editingId = post.id;
+    state.editImageUrl = post.image_url || '';
+    $('adminFormTitle').textContent = 'Edit story';
+    $('adminFormDek').textContent = 'Editing “' + post.title + '”. Saving updates the live story and keeps its URL.';
+    $('pPublish').textContent = 'Update story';
+    $('pDraft').textContent = 'Save as draft';
+    $('pCancel').hidden = false;
+  }
+
+  function exitEditMode() {
+    state.editingId = null;
+    state.editImageUrl = '';
+    $('adminFormTitle').textContent = 'New story';
+    $('adminFormDek').textContent = 'Stories published here appear on the news page immediately, with a live “x ago” timestamp.';
+    $('pPublish').textContent = 'Publish story';
+    $('pDraft').textContent = 'Save draft';
+    $('pCancel').hidden = true;
+  }
+
+  function fillForm(row) {
+    $('pTitle').value = row.title || '';
+    $('pDesk').value = row.category || 'general';
+    $('pImpact').value = row.impact || '';
+    $('pCurrency').value = row.currency || '';
+    $('pEffect').value = row.effect || '';
+    $('pDesc').value = row.description || '';
+    $('pSource').value = row.source_name || '';
+    $('pSourceUrl').value = row.source_url || '';
+    $('pFeatured').checked = !!row.featured;
+    $('pBreaking').checked = !!row.breaking;
+
+    var editor = editorEl();
+    if (editor) editor.innerHTML = row.body || '';
+
+    var when = row.published_at ? new Date(row.published_at) : null;
+    if (when && !isNaN(when.getTime())) $('pWhen').value = localInput(when);
+    else setWhenNow();
+
+    if (row.image_url) {
+      setImageTab('url');
+      $('pImageUrl').value = row.image_url;
+      previewImage(row.image_url);
+    } else {
+      setImageTab('upload');
+      $('pImageUrl').value = '';
+      previewImage('');
+    }
+    var file = $('pImageFile');
+    if (file) file.value = '';
+
+    setEditMode(row);
+  }
+
+  function loadPost(id) {
+    if (!sb || !id) return;
+    status('Loading story…', 'busy');
+    sb.from('news_posts').select('*').eq('id', id).single()
+      .then(function (res) {
+        if (res.error || !res.data) throw new Error(res.error ? res.error.message : 'Story not found.');
+        fillForm(res.data);
+        status('Editing “' + res.data.title + '”.', 'ok');
+        var form = $('postForm');
+        if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      })
+      .catch(function (err) {
+        status(err.message || 'Could not load the story.', 'err');
+      });
   }
 
   function selectedImageTab() {
@@ -223,6 +409,7 @@
     }
     var input = $('pImageFile');
     var file = input && input.files ? input.files[0] : null;
+    if (!file && state.editingId && state.editImageUrl) return Promise.resolve(state.editImageUrl);
     var problem = validateFile(file);
     if (problem) return Promise.reject(new Error(problem));
     return uploadImage(file);
@@ -233,9 +420,11 @@
     var description = ($('pDesc').value || '').trim();
     var sourceUrl = ($('pSourceUrl').value || '').trim();
     var when = $('pWhen').value;
+    var editor = editorEl();
+    var body = editor && editor.textContent.trim() ? editor.innerHTML.trim() : '';
 
     if (title.length < 8) throw new Error('Add a headline of at least 8 characters.');
-    if (!description) throw new Error('Add a description for the story.');
+    if (!description) throw new Error('Add a summary for the story.');
     if (sourceUrl && !safeHttpUrl(sourceUrl)) throw new Error('The source URL must start with http:// or https://');
 
     var currency = $('pCurrency').value || '';
@@ -249,7 +438,8 @@
       title: title,
       slug: slugify(title),
       description: description,
-      category: $('pDesk').value || 'wire',
+      body: body || null,
+      category: $('pDesk').value || 'general',
       source_name: ($('pSource').value || '').trim() || null,
       source_url: sourceUrl ? safeHttpUrl(sourceUrl) : null,
       impact: $('pImpact').value || null,
@@ -266,10 +456,13 @@
     ['pTitle', 'pDesc', 'pSource', 'pSourceUrl', 'pImageUrl'].forEach(function (id) {
       var el = $(id); if (el) el.value = '';
     });
+    var editor = editorEl();
+    if (editor) editor.innerHTML = '';
     var file = $('pImageFile');
     if (file) file.value = '';
     $('pFeatured').checked = false;
     $('pBreaking').checked = false;
+    $('pDesk').value = 'general';
     $('pImpact').value = '';
     $('pCurrency').value = '';
     $('pEffect').value = '';
@@ -290,16 +483,24 @@
     if (!sb) { status('Supabase is not loaded — reload the page.', 'err'); return; }
 
     state.busy = true;
-    var label = button ? button.textContent : '';
-    if (button) { button.disabled = true; button.textContent = statusValue === 'draft' ? 'Saving…' : 'Publishing…'; }
+    var editingId = state.editingId;
+    if (button) { button.disabled = true; button.textContent = editingId ? 'Updating…' : (statusValue === 'draft' ? 'Saving…' : 'Publishing…'); }
     status(statusValue === 'draft' ? 'Saving draft…' : 'Publishing…', 'busy');
 
-    row.author_id = state.user.id;
+    if (editingId) {
+      // Keep the existing public URL and original author on edits.
+      delete row.slug;
+    } else {
+      row.author_id = state.user.id;
+    }
 
     resolveImage()
       .then(function (imageUrl) {
         row.image_url = imageUrl || null;
-        return sb.from('news_posts').insert(row).select('id').single();
+        var query = editingId
+          ? sb.from('news_posts').update(row).eq('id', editingId).select('id').single()
+          : sb.from('news_posts').insert(row).select('id').single();
+        return query;
       })
       .then(function (res) {
         if (res.error) {
@@ -309,7 +510,8 @@
           }
           throw new Error(msg);
         }
-        status(statusValue === 'draft' ? 'Draft saved.' : 'Published — live at /news/' + row.slug, 'ok');
+        status(editingId ? 'Story updated.' : (statusValue === 'draft' ? 'Draft saved.' : 'Published — live at /news/' + row.slug), 'ok');
+        exitEditMode();
         clearForm();
         loadList();
       })
@@ -318,7 +520,12 @@
       })
       .then(function () {
         state.busy = false;
-        if (button) { button.disabled = false; button.textContent = label; }
+        if (button) {
+          button.disabled = false;
+          button.textContent = state.editingId
+            ? (statusValue === 'draft' ? 'Save as draft' : 'Update story')
+            : (statusValue === 'draft' ? 'Save draft' : 'Publish story');
+        }
       });
   }
 
@@ -365,12 +572,13 @@
             '<div>' +
               '<div class="admin-item-title">' + escapeHtml(row.title) + '</div>' +
               '<div class="admin-item-meta">' + pills +
-                '<span>' + escapeHtml(DESK_LABELS[row.category] || row.category || 'Wire') + '</span>' +
+                '<span>' + escapeHtml(DESK_LABELS[row.category] || row.category || 'Latest News') + '</span>' +
                 '<span>·</span><span>' + escapeHtml(timeAgo(row.published_at)) + '</span>' +
               '</div>' +
             '</div>' +
             '<div class="admin-item-actions">' +
               (row.status === 'published' && row.slug ? '<a class="admin-view" href="/news/' + escapeHtml(encodeURIComponent(row.slug)) + '" target="_blank" rel="noopener">View</a>' : '') +
+              '<button type="button" class="admin-edit" data-edit="' + escapeHtml(row.id) + '">Edit</button>' +
               '<button type="button" class="admin-del" data-del="' + escapeHtml(row.id) + '">Delete</button>' +
             '</div>' +
           '</div>';
@@ -396,6 +604,11 @@
       }
       var item = button.closest('.admin-item');
       if (item) item.remove();
+      if (state.editingId === id) {
+        exitEditMode();
+        clearForm();
+        status('Story deleted.', 'ok');
+      }
     });
   }
 
@@ -405,6 +618,7 @@
     if (!$('postForm')) return;
     bootAuth();
     setWhenNow();
+    initEditor();
 
     $('postForm').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -432,8 +646,17 @@
     $('adminRefresh').addEventListener('click', loadList);
 
     $('adminList').addEventListener('click', function (e) {
-      var btn = e.target.closest('[data-del]');
-      if (btn) removePost(btn);
+      var del = e.target.closest('[data-del]');
+      if (del) { removePost(del); return; }
+      var edit = e.target.closest('[data-edit]');
+      if (edit) loadPost(edit.dataset.edit);
+    });
+
+    var cancel = $('pCancel');
+    if (cancel) cancel.addEventListener('click', function () {
+      exitEditMode();
+      clearForm();
+      status('Edit cancelled.', '');
     });
 
     setInterval(function () {

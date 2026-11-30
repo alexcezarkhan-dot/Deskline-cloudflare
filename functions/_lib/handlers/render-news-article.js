@@ -9,17 +9,25 @@
 import { supabaseBase } from "../supabase.js";
 
 const SITE = "https://deskterminal.com";
-const DESK_LABELS = {
+const CATEGORY_LABELS = {
   hot: "Hot Stories",
-  wire: "Market Wire",
-  fundamental: "Fundamental News",
-  analysis: "Analysis",
-  industry: "Forex Industry",
-  education: "Education",
-  bonus: "Forex Bonus",
+  general: "Latest News",
+  fundamental: "Fundamental Analysis",
+  technical: "Technical Analysis",
+  education: "Educational News",
+  bonus: "Forex Bonuses",
 };
+// Rows created before the category rename still need a readable label.
+const LEGACY_LABELS = {
+  wire: "Latest News",
+  analysis: "Technical Analysis",
+  industry: "Latest News",
+};
+function sectionLabel(category) {
+  return CATEGORY_LABELS[category] || LEGACY_LABELS[category] || "Latest News";
+}
 
-const SELECT = "id,slug,title,description,category,source_name,source_url,image_url,published_at,impact,currency,effect,breaking";
+const SELECT = "id,slug,title,description,body,category,source_name,source_url,image_url,published_at,impact,currency,effect,breaking";
 
 function escapeHtml(str) {
   if (str === null || str === undefined) return "";
@@ -77,10 +85,68 @@ function bodyParagraphs(description) {
   return blocks.map((b) => `<p>${escapeHtml(b).replace(/\n/g, "<br>")}</p>`).join("\n      ");
 }
 
+// ---- Rich body HTML ------------------------------------------------------
+// The admin editor stores a small Blogger-style subset. Everything is
+// rebuilt against an allowlist so a stored post can never inject scripts,
+// event handlers or javascript: URLs into the public page.
+const ALLOWED_TAGS = {
+  p: 1, br: 1, strong: 1, b: 1, em: 1, i: 1, u: 1,
+  h2: 1, h3: 1, h4: 1, ul: 1, ol: 1, li: 1,
+  blockquote: 1, a: 1, img: 1, figure: 1, figcaption: 1, hr: 1,
+};
+const VOID_TAGS = { br: 1, img: 1, hr: 1 };
+
+function attrValue(attrs, name) {
+  const re = new RegExp(`\\b${name}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, "i");
+  const m = re.exec(attrs || "");
+  if (!m) return "";
+  return m[2] !== undefined ? m[2] : m[3] !== undefined ? m[3] : m[4] || "";
+}
+
+function sanitizeHtml(input) {
+  let html = String(input || "");
+  const dangerous = "script|style|iframe|object|embed|form|input|button|textarea|select|option|svg|math|link|meta|video|audio|canvas|template";
+  html = html.replace(new RegExp(`<\\s*(${dangerous})\\b[^>]*>[\\s\\S]*?<\\s*\\/\\s*\\1\\s*>`, "gi"), "");
+  html = html.replace(new RegExp(`<\\s*\\/?\\s*(${dangerous})\\b[^>]*>`, "gi"), "");
+  html = html.replace(/<!--[\s\S]*?-->/g, "");
+
+  return html.replace(/<(\/?)([a-zA-Z][a-zA-Z0-9]*)((?:\s+[^<>]*?)?)\s*(\/?)>/g, (match, close, rawTag, attrs) => {
+    let tag = rawTag.toLowerCase();
+    if (tag === "div") tag = "p";
+    if (!ALLOWED_TAGS[tag]) return "";
+    if (close) return VOID_TAGS[tag] ? "" : `</${tag}>`;
+
+    let out = `<${tag}`;
+    if (tag === "a" || tag === "img") {
+      const title = attrValue(attrs, "title");
+      if (tag === "a") {
+        const href = safeHttpUrl(attrValue(attrs, "href"));
+        if (!href) return "";
+        out += ` href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer"`;
+      } else {
+        const src = safeHttpUrl(attrValue(attrs, "src"));
+        if (!src) return "";
+        out += ` src="${escapeHtml(src)}" alt="${escapeHtml(attrValue(attrs, "alt"))}" loading="lazy" decoding="async"`;
+      }
+      if (title) out += ` title="${escapeHtml(title)}"`;
+    }
+    return out + ">";
+  });
+}
+
+function articleBody(post) {
+  const raw = String(post.body || "").trim();
+  if (raw) {
+    const clean = sanitizeHtml(raw).trim();
+    if (clean && /[a-z0-9]/i.test(clean.replace(/<[^>]*>/g, ""))) return clean;
+  }
+  return bodyParagraphs(post.description);
+}
+
 function metaBlock(post, canonical, description) {
   const title = `${post.title} — DeskTerminal`;
   const image = safeHttpUrl(post.image_url);
-  const section = DESK_LABELS[post.category] || "News";
+  const section = sectionLabel(post.category);
   const published = post.published_at || "";
   return [
     `<title>${escapeHtml(title)}</title>`,
@@ -107,7 +173,7 @@ function metaBlock(post, canonical, description) {
 
 function jsonLdBlocks(post, canonical, description) {
   const image = safeHttpUrl(post.image_url);
-  const section = DESK_LABELS[post.category] || "News";
+  const section = sectionLabel(post.category);
   const article = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
@@ -141,7 +207,8 @@ function jsonLdBlocks(post, canonical, description) {
     itemListElement: [
       { "@type": "ListItem", "position": 1, "name": "DeskTerminal", "item": SITE + "/" },
       { "@type": "ListItem", "position": 2, "name": "News", "item": SITE + "/news" },
-      { "@type": "ListItem", "position": 3, "name": section, "item": canonical },
+      { "@type": "ListItem", "position": 3, "name": section, "item": SITE + "/news" },
+      { "@type": "ListItem", "position": 4, "name": cleanText(post.title).slice(0, 90), "item": canonical },
     ],
   };
 
@@ -159,10 +226,10 @@ function heroBlock(post) {
 function impactBlock(post) {
   if (!post.currency || !post.effect) return "";
   const up = post.effect === "strengthen";
-  return `<aside class="article-impact ${escapeHtml(post.effect)}">` +
+  return `<div class="article-impact ${up ? "strengthen" : "weaken"}">` +
     `<span class="article-impact-dot" aria-hidden="true">${up ? "▲" : "▼"}</span>` +
-    `<span><strong>${escapeHtml(post.currency)}</strong> likely to ${up ? "strengthen" : "weaken"} on this story.</span>` +
-  `</aside>`;
+    `<span><strong>${escapeHtml(post.currency)}</strong> likely to ${up ? "strengthen" : "weaken"}</span>` +
+  `</div>`;
 }
 
 function sourceBlock(post) {
@@ -181,7 +248,7 @@ function relatedBlock(post, related) {
     if (!href) return "";
     return `<li><a href="${escapeHtml(href)}">` +
       `<span class="related-title">${escapeHtml(r.title)}</span>` +
-      `<span class="related-meta">${escapeHtml(DESK_LABELS[r.category] || "News")} · ${escapeHtml(timeAgo(r.published_at))}</span>` +
+      `<span class="related-meta">${escapeHtml(sectionLabel(r.category))} · ${escapeHtml(timeAgo(r.published_at))}</span>` +
     `</a></li>`;
   }).join("");
   if (!cards) return "";
@@ -207,14 +274,34 @@ function errorPage(status, heading, message) {
 <meta name="robots" content="noindex">
 <title>${escapeHtml(heading)} — DeskTerminal</title>
 <link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/news.css?v=20261129">
+<link rel="stylesheet" href="/assets/news.css?v=20261130c">
 </head>
 <body>
-<header class="article-topbar">
-  <a class="article-wordmark" href="/"><span class="wordmark-bar"></span>Desk<span>Terminal</span></a>
-  <nav aria-label="Article sections"><a href="/news">News</a><a href="/market">Market</a><a href="/calendar">Calendar</a></nav>
-</header>
-<main class="article-page">
+<nav class="site-nav" aria-label="Primary">
+  <div class="nav-left">
+    <a class="wordmark-wrap" href="/" aria-label="DeskTerminal home">
+      <span class="wordmark-bar"></span>
+      <span class="wordmark">Desk<span>Terminal</span></span>
+    </a>
+  </div>
+  <div class="navlinks">
+    <a href="/">Home</a>
+    <a href="/market">Market</a>
+    <a href="/calendar">Economic Calendar</a>
+    <a href="/news" class="active">News</a>
+    <a href="/forex-tools">Forex Tools</a>
+    <a href="/brokers/">Brokers</a>
+  </div>
+</nav>
+<div class="mobile-subnav">
+  <a href="/">Home</a>
+  <a href="/market">Market</a>
+  <a href="/news" class="active">News</a>
+  <a href="/calendar">Calendar</a>
+  <a href="/forex-tools">Forex Tools</a>
+  <a href="/brokers/">Brokers</a>
+</div>
+<main class="article-page article-page-solo">
   <div class="article-missing">
     <p class="article-kicker">${status}</p>
     <h1>${escapeHtml(heading)}</h1>
@@ -311,7 +398,7 @@ export async function handler (event, context) {
 
   const canonical = SITE + storyPath(post);
   const description = cleanText(post.description).slice(0, 160) || cleanText(post.title).slice(0, 160);
-  const desk = DESK_LABELS[post.category] || "News";
+  const desk = sectionLabel(post.category);
 
   let related = [];
   try {
@@ -330,16 +417,18 @@ export async function handler (event, context) {
   }
 
   const relative = timeAgo(post.published_at);
+  const crumbTitle = cleanText(post.title);
   const body = fillTemplate(template, {
     "<!--ARTICLE_META-->": metaBlock(post, canonical, description),
     "<!--ARTICLE_JSONLD-->": jsonLdBlocks(post, canonical, description),
     "<!--ARTICLE_DESK-->": escapeHtml(desk),
     "<!--ARTICLE_TITLE-->": escapeHtml(post.title),
+    "<!--ARTICLE_CRUMB-->": escapeHtml(crumbTitle.length > 70 ? crumbTitle.slice(0, 70).trimEnd() + "…" : crumbTitle),
     "<!--ARTICLE_DEK-->": escapeHtml(cleanText(post.description)),
     "<!--ARTICLE_DT-->": escapeHtml(post.published_at || ""),
     "<!--ARTICLE_DATE-->": escapeHtml(longDate(post.published_at)) + (relative ? ` · ${escapeHtml(relative)}` : ""),
     "<!--ARTICLE_HERO-->": heroBlock(post),
-    "<!--ARTICLE_BODY-->": bodyParagraphs(post.description),
+    "<!--ARTICLE_BODY-->": articleBody(post),
     "<!--ARTICLE_IMPACT-->": impactBlock(post),
     "<!--ARTICLE_SOURCE-->": sourceBlock(post),
     "<!--ARTICLE_RELATED-->": relatedBlock(post, related),

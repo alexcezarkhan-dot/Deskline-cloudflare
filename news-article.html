@@ -17,33 +17,85 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/news.css?v=20261129g">
+<link rel="stylesheet" href="/assets/news.css?v=20261130c">
 <!--ARTICLE_JSONLD-->
 </head>
 <body>
 
-<header class="article-topbar">
-  <a class="article-wordmark" href="/" aria-label="DeskTerminal home"><span class="wordmark-bar"></span>Desk<span>Terminal</span></a>
-  <nav aria-label="Article sections">
+<a class="skip-link" href="#articleBody">Skip to the article</a>
+
+<nav class="site-nav" aria-label="Primary">
+  <div class="nav-left">
+    <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+    <a class="wordmark-wrap" href="/" aria-label="DeskTerminal home">
+      <span class="wordmark-bar"></span>
+      <span class="wordmark">Desk<span>Terminal</span></span>
+    </a>
+  </div>
+  <div class="navlinks">
+    <a href="/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Home</a>
+    <a href="/market"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 3 3 5-5"/></svg>Market</a>
+    <a href="/calendar"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Economic Calendar</a>
+    <a href="/news" class="active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h13a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg>News</a>
+    <a href="/forex-tools"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h2M8 15h2M12 15h2M16 15h2"/></svg>Forex Tools</a>
+    <a href="/brokers/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M4 21V9l8-6 8 6v12M9 21v-6h6v6"/></svg>Brokers</a>
+  </div>
+  <div class="nav-right">
+    <span class="nav-clock mono" id="navClock"></span>
+    <div class="auth-slot" id="authSlot">
+      <button class="auth-btn" id="loginBtn">Sign in</button>
+      <button class="auth-btn primary" id="signupBtn">Sign up</button>
+    </div>
+  </div>
+</nav>
+
+<div class="mobile-subnav" id="mobileSubnav">
+  <a href="/">Home</a>
+  <a href="/market">Market</a>
+  <a href="/news" class="active">News</a>
+  <a href="/calendar">Calendar</a>
+  <a href="/forex-tools">Forex Tools</a>
+  <a href="/brokers/">Brokers</a>
+</div>
+
+<div class="nav-drawer-overlay" id="navOverlay"></div>
+<div class="nav-drawer" id="navDrawer" aria-hidden="true">
+  <div class="nav-drawer-header">
+    <a class="wordmark" href="/" aria-label="DeskTerminal home">Desk<span>Terminal</span></a>
+    <button class="drawer-close" id="drawerClose" aria-label="Close menu">✕</button>
+  </div>
+  <div class="nav-drawer-links">
     <a href="/">Home</a>
     <a href="/market">Market</a>
-    <a href="/calendar">Calendar</a>
-    <a href="/news">News</a>
-  </nav>
-</header>
+    <a href="/instruments">Instruments</a>
+    <a href="/forex-tools">Forex Tools</a>
+    <a href="/journal">Trading Journal</a>
+    <a href="/news" class="active">News</a>
+    <a href="/calendar">Economic Calendar</a>
+    <a href="/opinion/">Opinion</a>
+    <a href="/academy/">Academy</a>
+    <a href="/brokers/">Brokers</a>
+  </div>
+  <div class="nav-drawer-note">DESKTERMINAL · FULL SITE MENU</div>
+</div>
 
 <main class="article-page">
   <nav class="article-crumbs" aria-label="Breadcrumb">
     <a href="/">Home</a>
-    <span aria-hidden="true">/</span>
+    <span class="sep" aria-hidden="true">/</span>
     <a href="/news">News</a>
-    <span aria-hidden="true">/</span>
-    <span aria-current="page"><!--ARTICLE_DESK--></span>
+    <span class="sep" aria-hidden="true">/</span>
+    <a href="/news"><!--ARTICLE_DESK--></a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span aria-current="page"><!--ARTICLE_CRUMB--></span>
   </nav>
 
   <article class="article-doc">
     <p class="article-kicker"><!--ARTICLE_DESK--></p>
     <h1 class="article-headline"><!--ARTICLE_TITLE--></h1>
+    <!--ARTICLE_IMPACT-->
     <p class="article-standfirst"><!--ARTICLE_DEK--></p>
     <div class="article-bylines">
       <span>By <strong>DeskTerminal Newsroom</strong></span>
@@ -53,11 +105,9 @@
 
     <!--ARTICLE_HERO-->
 
-    <div class="article-body">
+    <div class="article-body" id="articleBody">
       <!--ARTICLE_BODY-->
     </div>
-
-    <!--ARTICLE_IMPACT-->
 
     <!--ARTICLE_SOURCE-->
 
@@ -73,5 +123,36 @@
   <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/legal/privacy-policy">Privacy</a> · <a href="/legal/terms">Terms</a>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="/assets/auth.js?v=20261128"></script>
+<script>
+(function () {
+  var clock = document.getElementById('navClock');
+  function tick() {
+    if (clock) clock.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+  }
+  tick();
+  setInterval(tick, 30000);
+
+  var btn = document.getElementById('hamburgerBtn');
+  var drawer = document.getElementById('navDrawer');
+  var overlay = document.getElementById('navOverlay');
+  var closeBtn = document.getElementById('drawerClose');
+  function openDrawer() {
+    if (drawer) { drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false'); }
+    if (overlay) overlay.classList.add('open');
+  }
+  function closeDrawer() {
+    if (drawer) { drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); }
+    if (overlay) overlay.classList.remove('open');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+  });
+})();
+</script>
 </body>
 </html>

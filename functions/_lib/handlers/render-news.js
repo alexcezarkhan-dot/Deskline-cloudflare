@@ -2,11 +2,8 @@
 // -----------------------------------------------------------------------
 // News content comes only from the newsroom: published news_posts rows are
 // rendered as crawlable cards in the initial HTML, exactly like the client
-// build. The external wire cache is deliberately not read any more, so a
-// crawler sees the same stories a visitor does.
-//
-// This function reads the REAL news.html file directly from the static
-// asset store rather than keeping a duplicate copy that could drift.
+// build. This function reads the REAL news.html file directly from the
+// static asset store rather than keeping a duplicate copy that could drift.
 
 function escapeHtml(str) {
   if (str === null || str === undefined) return "";
@@ -33,49 +30,128 @@ function metaAgo(iso) {
   return days + (days === 1 ? " day ago" : " days ago");
 }
 
+function fullDate(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
 import { supabaseBase } from "../supabase.js";
 
-const DESK_ORDER = ["hot", "fundamental", "analysis", "industry", "education", "bonus"];
-const DESK_LABELS = {
+const SECTIONS = ["hot", "fundamental", "technical", "education", "bonus"];
+const SECTION_LABELS = {
   hot: "Hot Stories",
-  fundamental: "Fundamental News",
-  analysis: "Analysis",
-  industry: "Forex Industry",
-  education: "Education",
-  bonus: "Forex Bonus",
+  general: "Latest News",
+  fundamental: "Fundamental Analysis",
+  technical: "Technical Analysis",
+  education: "Educational News",
+  bonus: "Forex Bonuses",
 };
+const IMPACT_LABEL = { high: "High impact", medium: "Medium impact", low: "Low impact" };
+const HOT_LIMIT = 8;
 
 function storyPath(post) {
   const key = post.slug || post.id;
   return key ? `/news/${encodeURIComponent(String(key))}` : "";
 }
 
-// Mirrors the client's ff-card markup so the pre-JS paint already has the
-// finished layout, and every story is a real crawlable link to its article.
-function renderStoryCard(post) {
+function isHot(post) {
+  if (post.category === "education" || post.category === "bonus") return false;
+  return post.category === "hot" || !!post.featured || !!post.breaking;
+}
+
+function newestFirst(a, b) {
+  return new Date(b.published_at || 0) - new Date(a.published_at || 0);
+}
+
+function impactLevel(post) {
+  if (post.impact) return post.impact;
+  return post.breaking ? "high" : "";
+}
+
+function impactChip(post) {
+  const level = impactLevel(post);
+  if (!level) return "";
+  const label = IMPACT_LABEL[level] || "";
+  return `<span class="ff-impact ${level}" tabindex="0" role="img" aria-label="${label}" data-tip="${label}" title="${label}"></span>`;
+}
+
+function impactClass(post) {
+  const level = impactLevel(post);
+  return level ? ` impact-${level}` : "";
+}
+
+function titleLink(post) {
   const href = storyPath(post);
-  if (!href) return "";
-  const thumb = post.image_url
-    ? `<img class="ff-thumb" src="${escapeHtml(post.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
-    : `<span class="ff-thumb is-blank" aria-hidden="true"></span>`;
-  return `<article class="ff-card">${thumb}` +
+  return href
+    ? `<a class="ff-title" href="${escapeHtml(href)}">${escapeHtml(post.title)}</a>`
+    : `<span class="ff-title">${escapeHtml(post.title)}</span>`;
+}
+
+function metaHtml(post, withDate) {
+  const stamp = post.published_at
+    ? (withDate
+      ? `<span>${escapeHtml(fullDate(post.published_at))}</span>`
+      : `<time datetime="${escapeHtml(post.published_at)}" data-ts="${escapeHtml(post.published_at)}">${escapeHtml(metaAgo(post.published_at))}</time>`)
+    : "";
+  return impactChip(post) +
+    `From <span class="ff-source">DeskTerminal</span>` +
+    (stamp ? `<span class="ff-sep">|</span>${stamp}` : "");
+}
+
+function snippet(post) {
+  const text = String(post.description || "");
+  if (!text) return "";
+  return `<p class="ff-snippet">${escapeHtml(text.slice(0, 160))}${text.length > 160 ? "…" : ""}</p>`;
+}
+
+function blankThumb() {
+  return '<span class="ff-thumb is-blank" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg></span>';
+}
+
+function mediaFor(post) {
+  const image = String(post.image_url || "");
+  return /^https?:\/\//i.test(image)
+    ? `<img class="ff-thumb" src="${escapeHtml(image)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+    : blankThumb();
+}
+
+// Card used by the speciality panels (Fundamental / Technical / Education / Bonus).
+function renderStoryCard(post) {
+  if (!storyPath(post)) return "";
+  return `<article class="ff-card">${mediaFor(post)}` +
     `<div class="ff-card-body">` +
       (post.breaking ? `<span class="ff-badge">Breaking</span>` : "") +
-      `<a class="ff-title" href="${escapeHtml(href)}">${escapeHtml(post.title)}</a>` +
-      `<div class="ff-meta">From <span class="ff-source">DeskTerminal</span><span class="ff-sep">|</span><time datetime="${escapeHtml(post.published_at || "")}">${escapeHtml(metaAgo(post.published_at))}</time></div>` +
-      (post.description
-        ? `<p class="ff-snippet">${escapeHtml(String(post.description).slice(0, 160))}${String(post.description).length > 160 ? "…" : ""}</p>`
-        : "") +
+      titleLink(post) +
+      `<div class="ff-meta">${metaHtml(post, false)}</div>` +
+      snippet(post) +
     `</div>` +
   `</article>`;
 }
 
-function renderDesks(stories) {
-  return DESK_ORDER.map((desk) => {
-    const posts = stories.filter((p) => p.category === desk).slice(0, 6);
-    if (!posts.length) return "";
-    return `<h3 class="ff-desk-title">${escapeHtml(DESK_LABELS[desk])}</h3>` + posts.map(renderStoryCard).join("");
-  }).join("");
+// Row used by the Latest News list.
+function renderRow(post) {
+  if (!storyPath(post)) return "";
+  const chip = impactChip(post) ||
+    '<svg class="ff-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 1.7h7.5L13 4.2v10.1H3z"/><path d="M5.5 7h5M5.5 9.5h5M5.5 12h3"/></svg>';
+  return `<li class="ff-row${impactClass(post)}">${chip}` +
+    `<div class="ff-body">${titleLink(post)}` +
+      `<div class="ff-meta">${metaHtml(post, false)}</div>` +
+    `</div></li>`;
+}
+
+function renderHotSlide(post) {
+  if (!post || !storyPath(post)) return "";
+  return `<div class="ff-hot-media">${mediaFor(post)}</div>` +
+    `<div class="ff-hot-main">` +
+      `<h3 class="ff-hot-title">` +
+        (post.breaking ? `<span class="ff-badge">Breaking</span>` : "") +
+        titleLink(post) +
+        `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>` +
+      `</h3>` +
+      `<div class="ff-hot-meta">${metaHtml(post, true)}</div>` +
+      snippet(post) +
+    `</div>`;
 }
 
 function itemListJsonLd(stories) {
@@ -101,47 +177,51 @@ export async function handler (event, context) {
 
   let htmlContent;
   try {
-    // Serves the real, actual news.html from the static asset store —
-    // the Cloudflare equivalent of Netlify's included_files bundling.
     const assetRes = await context.env.ASSETS.fetch(new URL("/news.html", context.request.url));
     if (!assetRes.ok) throw new Error(`static asset returned ${assetRes.status}`);
     htmlContent = await assetRes.text();
   } catch (err) {
-    // A missing asset must not become an error screen: fall through to the
-    // normal asset pipeline, which serves news.html exactly as it would
-    // have without this function. (The old Netlify fallback redirected to
-    // /news.html — the very route this function now serves — so it looped.)
     return context.next();
   }
 
-  // Published newsroom stories are the site's own articles: each one has a
-  // /news/<slug> page, so they belong in the first-paint HTML with real
-  // links, plus an ItemList that shows search engines the whole published
-  // set in one block.
   let stories = [];
   try {
     if (supabaseUrl && anonKey) {
       const res = await fetch(
-        `${supabaseUrl}/rest/v1/news_posts?select=id,slug,title,description,category,image_url,published_at,breaking&status=eq.published&order=published_at.desc&limit=40`,
+        `${supabaseUrl}/rest/v1/news_posts?select=id,slug,title,description,category,image_url,published_at,impact,breaking,featured&status=eq.published&order=published_at.desc&limit=60`,
         { headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` } }
       );
       const rows = await res.json();
-      if (Array.isArray(rows)) stories = rows.filter((r) => r && r.title);
+      if (Array.isArray(rows)) stories = rows.filter((r) => r && r.title).sort(newestFirst);
     }
   } catch (err) {
     // A Supabase miss just means "no extra markup".
   }
 
   if (stories.length) {
+    const latest = stories.filter((p) => p.category !== "education" && p.category !== "bonus");
+    const hot = latest.filter(isHot).slice(0, HOT_LIMIT);
+
     htmlContent = htmlContent
       .replace(
-        '<div class="ff-empty">Loading editorial desks…</div>',
-        renderDesks(stories)
+        '<div class="ff-empty" id="hotPlaceholder">Loading hot stories…</div>',
+        renderHotSlide(hot[0] || latest[0])
       )
       .replace(
-        "</head>",
-        `${itemListJsonLd(stories)}\n</head>`
+        '<ul class="ff-list" id="newsContainer"></ul>',
+        `<ul class="ff-list" id="newsContainer">${latest.slice(0, 20).map(renderRow).join("")}</ul>`
       );
+
+    SECTIONS.forEach((key) => {
+      const posts = stories.filter((p) => p.category === key).slice(0, 6);
+      const cards = posts.map(renderStoryCard).join("");
+      htmlContent = htmlContent.replace(
+        `<div class="ff-empty" data-ssr="${key}">Loading…</div>`,
+        cards || `<div class="ff-empty">No ${escapeHtml(SECTION_LABELS[key])} stories yet.</div>`
+      );
+    });
+
+    htmlContent = htmlContent.replace("</head>", `${itemListJsonLd(latest.slice(0, 20))}\n</head>`);
   }
 
   return {

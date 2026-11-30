@@ -14,8 +14,9 @@ create table if not exists public.news_posts (
   title text not null,
   slug text,
   description text,
-  category text not null default 'fundamental'
-    check (category in ('hot', 'wire', 'fundamental', 'analysis', 'industry', 'education', 'bonus')),
+  body text,
+  category text not null default 'general'
+    check (category in ('hot', 'general', 'fundamental', 'technical', 'education', 'bonus')),
   source_name text,
   source_url text,
   image_url text,
@@ -35,11 +36,20 @@ create table if not exists public.news_posts (
 create index if not exists news_posts_feed_idx
   on public.news_posts (status, published_at desc);
 
--- Hot Stories became a desk of its own after the first release. Swapping the
--- check constraint lets an existing table accept it; re-running is safe.
+-- Rich article body written in the /admin editor (sanitised HTML).
+alter table public.news_posts add column if not exists body text;
+
+-- Category model v2: Hot Stories / Latest News (general) / Fundamental
+-- Analysis / Technical Analysis / Educational News / Forex Bonuses.
+-- Older rows are remapped first so the new constraint accepts every row.
+update public.news_posts set category = 'general'   where category in ('wire', 'industry');
+update public.news_posts set category = 'technical' where category = 'analysis';
+
+alter table public.news_posts alter column category set default 'general';
+
 alter table public.news_posts drop constraint if exists news_posts_category_check;
 alter table public.news_posts add constraint news_posts_category_check
-  check (category in ('hot', 'wire', 'fundamental', 'analysis', 'industry', 'education', 'bonus'));
+  check (category in ('hot', 'general', 'fundamental', 'technical', 'education', 'bonus'));
 
 -- Article URLs (/news/<slug>) need unique slugs. Re-running this file on an
 -- existing table is safe: it adds the column, backfills old rows from their
@@ -127,8 +137,8 @@ create policy "Admins can upload news images"
 
 -- Newsroom owner account. The profiles row is created automatically the
 -- first time an account signs in, so this promotes that email on insert and
--- immediately if the row already exists. Sign-in itself is Google OAuth —
--- there is no password column anywhere in this schema.
+-- immediately if the row already exists. The password itself lives in
+-- Supabase Auth (Authentication → Users), never in this table.
 create or replace function public.promote_newsroom_admin()
 returns trigger
 language plpgsql

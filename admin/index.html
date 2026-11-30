@@ -9,7 +9,7 @@
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
 <link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/admin/admin.css?v=20261130">
+<link rel="stylesheet" href="/admin/admin.css?v=20261130c">
 </head>
 <body class="admin-body">
 
@@ -30,8 +30,6 @@
       <div class="admin-kicker">DeskTerminal</div>
       <h1>Newsroom sign-in</h1>
       <p>This page publishes stories to <strong>deskterminal.com/news</strong>. Sign in with the newsroom email and password, or continue with the admin Google account.</p>
-      <button type="button" class="admin-signin" id="adminSignin">Continue with Google</button>
-      <div class="admin-or"><span>or</span></div>
       <form class="admin-login" id="adminPasswordForm" novalidate>
         <label class="admin-field">
           <span>Email</span>
@@ -43,6 +41,8 @@
         </label>
         <button type="submit" class="admin-signin" id="adminPwSubmit">Sign in with email</button>
       </form>
+      <div class="admin-or"><span>or</span></div>
+      <button type="button" class="admin-signin" id="adminSignin">Continue with Google</button>
       <p class="admin-note" id="adminGateNote" hidden></p>
     </div>
   </section>
@@ -63,8 +63,8 @@
     <div class="admin-dash-head">
       <div>
         <div class="admin-kicker">Publish</div>
-        <h1>New story</h1>
-        <p class="admin-dek">Stories published here appear on the news page immediately, with a live “x ago” timestamp.</p>
+        <h1 id="adminFormTitle">New story</h1>
+        <p class="admin-dek" id="adminFormDek">Stories published here appear on the news page immediately, with a live “x ago” timestamp.</p>
       </div>
       <a class="admin-opennews" href="/news" target="_blank" rel="noopener">Open news page ↗</a>
     </div>
@@ -78,15 +78,14 @@
 
         <div class="admin-row admin-row-4">
           <label class="admin-field">
-            <span>Desk</span>
+            <span>Category</span>
             <select id="pDesk">
+              <option value="general" selected>Latest News</option>
               <option value="hot">Hot Stories</option>
-              <option value="wire">Market Wire</option>
-              <option value="fundamental" selected>Fundamental News</option>
-              <option value="analysis">Analysis</option>
-              <option value="industry">Forex Industry</option>
-              <option value="education">Education</option>
-              <option value="bonus">Forex Bonus</option>
+              <option value="fundamental">Fundamental Analysis</option>
+              <option value="technical">Technical Analysis</option>
+              <option value="education">Educational News</option>
+              <option value="bonus">Forex Bonuses</option>
             </select>
           </label>
           <label class="admin-field">
@@ -95,6 +94,7 @@
               <option value="">None</option>
               <option value="high">High</option>
               <option value="medium">Medium</option>
+              <option value="low">Low</option>
             </select>
           </label>
           <label class="admin-field">
@@ -113,7 +113,7 @@
             </select>
           </label>
           <label class="admin-field">
-            <span>Effect</span>
+            <span>Currency effect</span>
             <select id="pEffect">
               <option value="">None</option>
               <option value="strengthen">Strengthen</option>
@@ -123,9 +123,35 @@
         </div>
 
         <label class="admin-field">
-          <span>Description</span>
-          <textarea id="pDesc" rows="5" maxlength="1200" placeholder="What happened and why it matters." required></textarea>
+          <span>Summary <em>— one or two sentences for cards, search results and the article’s standfirst</em></span>
+          <textarea id="pDesc" rows="3" maxlength="400" placeholder="What happened and why it matters." required></textarea>
         </label>
+
+        <div class="admin-field">
+          <span>Story body</span>
+          <div class="editor-shell">
+            <div class="editor-toolbar" role="toolbar" aria-label="Formatting">
+              <button type="button" class="editor-btn" data-cmd="bold" title="Bold" aria-label="Bold"><strong>B</strong></button>
+              <button type="button" class="editor-btn" data-cmd="italic" title="Italic" aria-label="Italic"><em>I</em></button>
+              <button type="button" class="editor-btn" data-cmd="underline" title="Underline" aria-label="Underline"><u>U</u></button>
+              <span class="editor-sep" aria-hidden="true"></span>
+              <button type="button" class="editor-btn" data-block="h2" title="Heading">H2</button>
+              <button type="button" class="editor-btn" data-block="h3" title="Subheading">H3</button>
+              <button type="button" class="editor-btn" data-block="p" title="Body text">¶</button>
+              <span class="editor-sep" aria-hidden="true"></span>
+              <button type="button" class="editor-btn" data-cmd="insertUnorderedList" title="Bulleted list" aria-label="Bulleted list">• List</button>
+              <button type="button" class="editor-btn" data-cmd="insertOrderedList" title="Numbered list" aria-label="Numbered list">1. List</button>
+              <button type="button" class="editor-btn" data-block="blockquote" title="Quote" aria-label="Quote">Quote</button>
+              <span class="editor-sep" aria-hidden="true"></span>
+              <button type="button" class="editor-btn" id="editorLinkBtn" title="Insert link">Link</button>
+              <button type="button" class="editor-btn" id="editorImageBtn" title="Insert image">Image</button>
+              <button type="button" class="editor-btn" data-cmd="removeFormat" title="Clear formatting">Clear</button>
+            </div>
+            <div class="editor-area" id="pBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Story body"></div>
+          </div>
+          <input type="file" id="pBodyImage" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+          <small>Select text, then use the toolbar. Images are uploaded and inserted where the cursor is.</small>
+        </div>
 
         <div class="admin-row admin-row-2">
           <label class="admin-field">
@@ -158,13 +184,14 @@
         </label>
 
         <div class="admin-checks">
-          <label class="admin-check"><input type="checkbox" id="pFeatured"> Feature in Hot Stories</label>
+          <label class="admin-check"><input type="checkbox" id="pFeatured"> Also show in Hot Stories</label>
           <label class="admin-check"><input type="checkbox" id="pBreaking"> Mark as breaking</label>
         </div>
 
         <div class="admin-actions">
           <button type="submit" class="admin-primary" id="pPublish">Publish story</button>
           <button type="button" class="admin-secondary" id="pDraft">Save draft</button>
+          <button type="button" class="admin-secondary" id="pCancel" hidden>Cancel edit</button>
         </div>
         <p class="admin-status" id="pStatus" role="status"></p>
       </form>
@@ -191,6 +218,6 @@
   window.dtSb = sb;
 </script>
 <script src="/assets/auth.js?v=20261128"></script>
-<script src="/admin/admin.js?v=20261130"></script>
+<script src="/admin/admin.js?v=20261130c"></script>
 </body>
 </html>

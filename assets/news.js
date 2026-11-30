@@ -1,10 +1,11 @@
 /* DeskTerminal — News page
    ------------------------------------------------------------------
-   One file drives the wire, the Hot Stories rail, the editorial desks,
-   the central-bank board and DeskAi.
+   One file drives the Latest News feed, the Hot Stories rail, the
+   Fundamental / Technical / Education / Bonus panels, the central-bank
+   board and DeskAi.
 
-   Data sources, all read-only on load. The external wire feed is off:
-   every story on this page is published by DeskTerminal itself.
+   Data sources, all read-only on load. The external feed is off: every
+   story on this page is published by DeskTerminal itself.
      news_posts (Supabase)       stories published from the /admin newsroom
      news/admin-posts.json       optional static seed stories
      news/hot-stories.json       legacy curated picks (still honoured)
@@ -21,26 +22,20 @@
   var sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
   window.dtSb = sb;
 
-  var SECTION_ORDER = ['hot', 'wire', 'fundamental', 'analysis', 'industry', 'education', 'bonus'];
   var SECTION_LABELS = {
     hot: 'Hot Stories',
-    wire: 'Market Wire',
-    fundamental: 'Fundamental',
-    analysis: 'Analysis',
-    industry: 'Forex Industry',
-    education: 'Education',
-    bonus: 'Forex Bonus'
+    general: 'Latest News',
+    fundamental: 'Fundamental Analysis',
+    technical: 'Technical Analysis',
+    education: 'Educational News',
+    bonus: 'Forex Bonuses'
   };
-  var DESK_LABELS = {
-    hot: 'Hot Stories',
-    wire: 'Market Wire',
-    fundamental: 'Fundamental News',
-    analysis: 'Analysis',
-    industry: 'Forex Industry',
-    education: 'Education',
-    bonus: 'Forex Bonus'
-  };
-  var EDITORIAL_DESKS = ['hot', 'fundamental', 'analysis', 'industry', 'education', 'bonus'];
+  // Categories that make up the Latest News feed. Education and Bonus stay in
+  // their own panels and never appear in Latest.
+  var LATEST_CATEGORIES = ['hot', 'general', 'fundamental', 'technical'];
+  // Panels that sit to the side of Latest, each filtered to one category.
+  var SIDE_SECTIONS = ['fundamental', 'technical', 'education', 'bonus'];
+  var HOT_LIMIT = 8;
   var state = {
     items: [],
     filter: 'all',
@@ -192,13 +187,22 @@
 
   function mapCategory(value) {
     var v = String(value || '').toLowerCase();
-    if (v.indexOf('hot') !== -1) return 'hot';
+    if (v.indexOf('hot') !== -1 || v.indexOf('break') !== -1) return 'hot';
     if (v.indexOf('bonus') !== -1) return 'bonus';
     if (v.indexOf('educat') !== -1) return 'education';
-    if (v.indexOf('industr') !== -1 || v.indexOf('broker') !== -1) return 'industry';
+    if (v.indexOf('tech') !== -1 || v.indexOf('chart') !== -1 || v.indexOf('analy') !== -1) return 'technical';
     if (v.indexOf('fundamental') !== -1 || v.indexOf('macro') !== -1) return 'fundamental';
-    if (v.indexOf('analy') !== -1) return 'analysis';
-    return 'wire';
+    return 'general';
+  }
+
+  function isHotStory(item) {
+    if (item.category === 'hot') return true;
+    if (item.category === 'education' || item.category === 'bonus') return false;
+    return !!(item.featured || item.breaking);
+  }
+
+  function inLatest(item) {
+    return item.category !== 'education' && item.category !== 'bonus';
   }
 
   function fetchJSON(url, fallback) {
@@ -268,12 +272,17 @@
   function renderTabs() {
     var tabs = $('newsTabs');
     if (!tabs) return;
-    var counts = { all: state.items.length };
+    var counts = { all: 0 };
     state.items.forEach(function (item) {
-      counts[item.category] = (counts[item.category] || 0) + 1;
+      if (!inLatest(item)) return;
+      counts.all += 1;
+      var key = item.category;
+      counts[key] = (counts[key] || 0) + 1;
     });
     var list = [['all', 'Latest News']];
-    SECTION_ORDER.forEach(function (key) {
+    LATEST_CATEGORIES.forEach(function (key) {
+      // "Latest News" is already the collection tab; don't repeat it for general.
+      if (key === 'general') return;
       if (counts[key]) list.push([key, SECTION_LABELS[key]]);
     });
     tabs.hidden = list.length < 2;
@@ -284,12 +293,18 @@
     }).join('');
   }
 
-  /* -------------------------------- wire --------------------------------- */
+  /* ------------------------------ latest feed ----------------------------- */
 
   function currentFiltered() {
     var query = state.query.trim().toLowerCase();
     return state.items.filter(function (item) {
-      if (state.filter !== 'all' && item.category !== state.filter) return false;
+      if (state.filter === 'all') {
+        if (!inLatest(item)) return false;
+      } else if (state.filter === 'hot') {
+        if (!isHotStory(item)) return false;
+      } else if (item.category !== state.filter) {
+        return false;
+      }
       if (state.impact !== 'all' && item.impact !== state.impact) return false;
       if (state.currency !== 'all') {
         if (!item.currency) return false;
@@ -297,7 +312,7 @@
         else if (item.currency !== state.currency) return false;
       }
       if (query) {
-        var haystack = (item.title + ' ' + item.description + ' ' + item.source + ' ' + DESK_LABELS[item.category]).toLowerCase();
+        var haystack = (item.title + ' ' + item.description + ' ' + item.source + ' ' + (SECTION_LABELS[item.category] || '')).toLowerCase();
         if (haystack.indexOf(query) === -1) return false;
       }
       return true;
@@ -305,6 +320,19 @@
   }
 
   var ROW_ICON = '<svg class="ff-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 1.7h7.5L13 4.2v10.1H3z"/><path d="M5.5 7h5M5.5 9.5h5M5.5 12h3"/></svg>';
+
+  var IMPACT_LABEL = { high: 'High impact', medium: 'Medium impact', low: 'Low impact' };
+
+  // Economic-calendar style impact square: red = high, amber = medium, grey = low.
+  // Hovering or focusing it shows the level, like an OS file tooltip.
+  function impactChip(item) {
+    var level = item.impact;
+    if (!level && item.breaking) level = 'high';
+    if (!level) return '';
+    var label = IMPACT_LABEL[level] || '';
+    return '<span class="ff-impact ' + level + '" tabindex="0" role="img" aria-label="' + label + '"' +
+      ' data-tip="' + label + '" title="' + label + '"></span>';
+  }
 
   function titleLink(item) {
     var href = item.url || item.link || '';
@@ -326,12 +354,13 @@
   }
 
   function impactClass(item) {
-    if (item.breaking) return ' impact-high';
-    return item.impact ? ' impact-' + item.impact : '';
+    var level = item.impact || (item.breaking ? 'high' : '');
+    return level ? ' impact-' + level : '';
   }
 
   function rowHtml(item) {
-    return '<li class="ff-row' + impactClass(item) + '">' + ROW_ICON +
+    var chip = impactChip(item);
+    return '<li class="ff-row' + impactClass(item) + '">' + (chip || ROW_ICON) +
       '<div class="ff-body">' + titleLink(item) +
         '<div class="ff-meta">' + metaHtml(item, false) + '</div>' +
       '</div></li>';
@@ -366,16 +395,18 @@
 
   /* ------------------------------ hot rail -------------------------------- */
 
-  function buildHotStories() {
-    var editors = editorialPosts.concat(publishedPosts);
-    var picks = editors.filter(function (p) { return p.featured || p.breaking || p.category === 'hot'; })
-      .slice().sort(function (a, b) { return (validDate(b.timestamp) || 0) - (validDate(a.timestamp) || 0); });
-    var rest = editors.filter(function (p) { return !p.featured && !p.breaking; })
-      .concat(legacyHot)
-      .sort(function (a, b) { return (validDate(b.timestamp) || 0) - (validDate(a.timestamp) || 0); });
+  function newestFirst(a, b) {
+    return (validDate(b.timestamp) || 0) - (validDate(a.timestamp) || 0);
+  }
 
-    var merged = dedupe(picks.concat(rest));
-    return merged.slice(0, 12);
+  // Hot Stories is a hard cap of 8. Anything older than the eighth hot story
+  // simply falls back into the Latest News list, which always carries every
+  // hot story as well.
+  function buildHotStories() {
+    var all = editorialPosts.concat(publishedPosts, legacyHot);
+    var pool = all.filter(isHotStory).sort(newestFirst);
+    if (!pool.length) pool = all.filter(inLatest).sort(newestFirst);
+    return dedupe(pool).slice(0, HOT_LIMIT);
   }
 
   function blankThumb() {
@@ -393,7 +424,7 @@
           titleLink(item) +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>' +
         '</h3>' +
-        '<div class="ff-hot-meta">' + metaHtml(item, true) + '</div>' +
+        '<div class="ff-hot-meta">' + impactChip(item) + metaHtml(item, true) + '</div>' +
         (item.description ? '<p class="ff-hot-sum">' + escapeHtml(item.description) + '</p>' : '') +
       '</div>';
   }
@@ -484,53 +515,28 @@
       '<div class="ff-card-body">' +
         (item.breaking ? '<span class="ff-badge">Breaking</span>' : '') +
         titleLink(item) +
-        '<div class="ff-meta">' + metaHtml(item, false) + '</div>' +
+        '<div class="ff-meta">' + impactChip(item) + metaHtml(item, false) + '</div>' +
         (item.description ? '<p class="ff-snippet">' + escapeHtml(item.description) + '</p>' : '') +
       '</div></article>';
   }
 
-  function allEditorial() {
-    return editorialPosts.concat(publishedPosts).sort(function (a, b) {
-      return (validDate(b.timestamp) || 0) - (validDate(a.timestamp) || 0);
+  function allPosts() {
+    return editorialPosts.concat(publishedPosts).sort(newestFirst);
+  }
+
+  // One panel per speciality category. Education and Bonus live only here and
+  // in their own panels — never in the Latest News feed.
+  function renderSections() {
+    var all = allPosts();
+    SIDE_SECTIONS.forEach(function (key) {
+      var el = $(key + 'Rail');
+      if (!el) return;
+      var posts = all.filter(function (post) { return post.category === key; }).slice(0, 6);
+      el.innerHTML = posts.length
+        ? posts.map(cardHtml).join('')
+        : '<div class="ff-empty">No ' + escapeHtml(SECTION_LABELS[key]) + ' stories yet.</div>';
+      updateRelativeTimes(el);
     });
-  }
-
-  function renderEditorial() {
-    var wrap = $('editorialSections');
-    if (!wrap) return;
-    var all = allEditorial();
-    var html = '';
-    EDITORIAL_DESKS.forEach(function (desk) {
-      var posts = all.filter(function (post) { return post.category === desk; }).slice(0, 6);
-      if (!posts.length) return;
-      html += '<h3 class="ff-desk-title">' + escapeHtml(DESK_LABELS[desk]) + '</h3>' + posts.map(cardHtml).join('');
-    });
-    wrap.innerHTML = html || '<div class="ff-empty">No editorial stories published yet.</div>';
-    updateRelativeTimes(wrap);
-  }
-
-  function renderFundamental() {
-    var el = $('fundamentalRail');
-    if (!el) return;
-    var items = allEditorial()
-      .filter(function (post) { return post.category === 'fundamental' || post.category === 'analysis'; })
-      .slice(0, 4);
-    el.innerHTML = items.length ? items.map(cardHtml).join('') : '<div class="ff-empty">No fundamental stories yet.</div>';
-    updateRelativeTimes(el);
-  }
-
-  function openFromDesk(desk) {
-    state.filter = desk === 'wire' ? 'all' : desk;
-    state.query = '';
-    state.impact = 'all';
-    state.currency = 'all';
-    state.visible = pageSize();
-    var search = $('newsSearch'); if (search) search.value = '';
-    var impact = $('impactFilter'); if (impact) impact.value = 'all';
-    var currency = $('currencyFilter'); if (currency) currency.value = 'all';
-    renderTabs();
-    renderWire();
-    setView('latest', true);
   }
 
   /* --------------------------------- rates -------------------------------- */
@@ -546,10 +552,28 @@
     }
     if (stamp) {
       var d = validDate(data.updated);
-      stamp.textContent = d ? 'Reviewed ' + d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : 'Policy';
+      stamp.innerHTML = '<span class="live-dot"></span>' +
+        (d ? 'Updated ' + escapeHtml(timeAgo(d)) : 'Policy rates');
     }
-    grid.innerHTML = '<table class="ff-rates"><tbody>' + data.rates.map(function (row) {
-      return '<tr><td>' + escapeHtml(row.bank) + '</td><td>' + escapeHtml(row.currency || '') + '</td><td>' + escapeHtml(row.rate) + '</td></tr>';
+    var order = ['AUD', 'USD', 'GBP', 'NZD', 'EUR', 'CAD', 'JPY', 'CHF'];
+    var rows = data.rates.slice().sort(function (a, b) {
+      var ia = order.indexOf(String(a.currency || '').toUpperCase());
+      var ib = order.indexOf(String(b.currency || '').toUpperCase());
+      if (ia === -1) ia = 99;
+      if (ib === -1) ib = 99;
+      return ia - ib;
+    });
+    grid.innerHTML = '<table class="ff-rates"><tbody>' + rows.map(function (row) {
+      var code = String(row.currency || '').toUpperCase();
+      var flag = String(row.flag || code).toLowerCase();
+      var name = row.bank || row.country || code;
+      return '<tr title="' + escapeHtml(name) + '">' +
+        '<td class="ff-rate-cc">' +
+          '<span class="ff-flag"><img src="https://flagcdn.com/w40/' + escapeHtml(flag) + '.png" alt="" width="22" height="15" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.className=\'ff-flag noimg\';this.remove()"><span class="ff-flag-code">' + escapeHtml(code) + '</span></span>' +
+          '<span class="ff-rate-bank">' + escapeHtml(name) + '</span>' +
+        '</td>' +
+        '<td class="ff-rate-val">' + escapeHtml(row.rate) + '</td>' +
+      '</tr>';
     }).join('') + '</tbody></table>';
   }
 
@@ -569,9 +593,7 @@
 
   function mergeAll() {
     state.items = dedupe(editorialPosts.concat(publishedPosts));
-    state.items.sort(function (a, b) {
-      return (validDate(b.timestamp) || 0) - (validDate(a.timestamp) || 0);
-    });
+    state.items.sort(newestFirst);
     rebuildIndex();
   }
 
@@ -589,8 +611,7 @@
         renderTabs();
         renderWire();
         renderHotStories();
-        renderEditorial();
-        renderFundamental();
+        renderSections();
         buildTicker();
         updateRelativeTimes(document);
         tickClock();
@@ -620,7 +641,7 @@
           impact: null,
           currency: null,
           effect: null,
-          category: 'wire',
+          category: 'general',
           featured: true,
           breaking: false
         };
@@ -628,10 +649,16 @@
     });
   }
 
+  var ratesData = null;
+
   function loadRates() {
-    return fetchJSON('news/central-bank-rates.json', null).then(function (data) {
-      renderRates(data);
-    });
+    return fetch('news/central-bank-rates.json?v=' + Date.now(), { headers: { accept: 'application/json' }, cache: 'no-store' })
+      .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+      .then(function (data) {
+        ratesData = data;
+        renderRates(data);
+      })
+      .catch(function () { if (ratesData) renderRates(ratesData); });
   }
 
   /* ------------------------------ alerts sound ---------------------------- */
@@ -700,6 +727,12 @@
     if (stamp && state.lastFetch) {
       var d = validDate(state.lastFetch);
       stamp.textContent = d ? 'Updated ' + timeAgo(d) : 'Live';
+    }
+    var rateStamp = $('ratesStamp');
+    if (rateStamp && ratesData) {
+      var rd = validDate(ratesData.updated);
+      rateStamp.innerHTML = '<span class="live-dot"></span>' +
+        (rd ? 'Updated ' + escapeHtml(timeAgo(rd)) : 'Policy rates');
     }
   }
 
@@ -888,8 +921,8 @@
     sb.auth.onAuthStateChange(function (_event, session) { handleSession(session); });
   }
 
-  var VIEWS = { latest: 'latest', comments: 'latestCommentsPanel', analysis: 'fundamental', desks: 'editorial', rates: 'rates' };
-  var HASH_VIEW = { '#latest': 'latest', '#hotStoriesTitle': 'latest', '#fundTitle': 'analysis', '#editorialTitle': 'desks', '#ratesTitle': 'rates', '#commentsTitle': 'comments' };
+  var VIEWS = { latest: 'latest', fundamental: 'fundamental', technical: 'technical', education: 'education', bonus: 'bonus', rates: 'rates' };
+  var HASH_VIEW = { '#latest': 'latest', '#hotStoriesTitle': 'latest', '#fundTitle': 'fundamental', '#techTitle': 'technical', '#eduTitle': 'education', '#bonusTitle': 'bonus', '#ratesTitle': 'rates' };
 
   var streamOn = localStorage.getItem('dt_news_stream') === '1';
   var refreshTimer = null;
@@ -904,11 +937,6 @@
   }
 
   function applyView() {
-    var comments = $('latestComments');
-    var hasComments = !!(comments && comments.children.length);
-    var commentTab = document.querySelector('#newsSections [data-view="comments"]');
-    if (commentTab) commentTab.hidden = !hasComments;
-    if (state.view === 'comments' && !hasComments) state.view = 'latest';
     Object.keys(VIEWS).forEach(function (key) {
       var panel = $(VIEWS[key]);
       if (!panel) return;
@@ -1078,6 +1106,14 @@
 
   /* --------------------------------- boot --------------------------------- */
 
+  // A dead thumbnail URL must never leave a broken-image icon in the feed.
+  document.addEventListener('error', function (e) {
+    var img = e.target;
+    if (img && img.tagName === 'IMG' && img.classList.contains('ff-thumb')) {
+      img.classList.add('is-blank-img');
+    }
+  }, true);
+
   function boot() {
     if (!$('newsContainer')) return;
     state.visible = pageSize();
@@ -1095,6 +1131,7 @@
       .then(function () { return refreshAll(true); })
       .then(loadRates);
 
+    setInterval(loadRates, 60 * 1000);
     scheduleRefresh();
 
     initAuth();

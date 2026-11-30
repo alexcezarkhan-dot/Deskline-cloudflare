@@ -18,12 +18,12 @@
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="author" content="DeskTerminal">
 <meta name="theme-color" content="#0E1116">
-<link rel="canonical" href="https://deskterminal.com/">
+<link rel="canonical" href="https://deskterminal.com/index.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DeskTerminal">
 <meta property="og:title" content="DeskTerminal — Trading Sessions, Today's Events & Latest Market News">
 <meta property="og:description" content="Your trading day at a glance: live forex session times, today's key economic events, and the latest market news — all in one dashboard.">
-<meta property="og:url" content="https://deskterminal.com/">
+<meta property="og:url" content="https://deskterminal.com/index.html">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="DeskTerminal — Trading Sessions, Events & News | DeskTerminal">
@@ -34,12 +34,12 @@
   "@type": "WebPage",
   "name": "DeskTerminal — Trading Sessions, Today's Events & Latest Market News",
   "description": "Your trading day at a glance: live forex session times, today's key economic events, and the latest market news.",
-  "url": "https://deskterminal.com/",
+  "url": "https://deskterminal.com/index.html",
   "isPartOf": { "@type": "WebSite", "name": "DeskTerminal", "url": "https://deskterminal.com/" },
   "breadcrumb": {
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://deskterminal.com/" }
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://deskterminal.com/index.html" }
     ]
   }
 }
@@ -489,6 +489,39 @@
   .home-news-meta .sep{ opacity:.5; }
   .home-news-read{ color:var(--gold); text-decoration:none; }
   .home-news-read:hover{ text-decoration:underline; }
+  .home-news-imp{
+    position:relative;
+    display:inline-block;
+    width:9px; height:9px;
+    margin-right:.4rem;
+    border-radius:2px;
+    vertical-align:1px;
+  }
+  .home-news-imp.high{ background:#FB6B5B; }
+  .home-news-imp.medium{ background:#E8B15C; }
+  .home-news-imp.low{ background:#7C8598; }
+  .home-news-imp::after{
+    content:attr(data-tip);
+    position:absolute;
+    left:50%; bottom:calc(100% + 7px);
+    transform:translateX(-50%);
+    padding:.28rem .5rem;
+    border:1px solid #25313E;
+    border-radius:4px;
+    background:#1B2531;
+    color:#B7C0CC;
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:0.6875rem;
+    font-weight:600;
+    line-height:1.2;
+    white-space:nowrap;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .12s;
+    z-index:20;
+  }
+  .home-news-imp:hover::after,
+  .home-news-imp:focus-visible::after{ opacity:1; }
 
   .home-event-head,
   .home-event-row{
@@ -943,18 +976,18 @@
     <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open menu">
       <span></span><span></span><span></span>
     </button>
-    <a class="wordmark-wrap" href="/" aria-label="DeskTerminal home">
+    <a class="wordmark-wrap" href="index.html" aria-label="DeskTerminal home">
       <span class="wordmark-bar"></span>
       <span class="wordmark">Desk<span>Terminal</span></span>
     </a>
   </div>
   <div class="navlinks">
-    <a href="/" class="active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Home</a>
-    <a href="market"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 3 3 5-5"/></svg>Market</a>
-    <a href="calendar"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Economic Calendar</a>
-    <a href="news"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h13a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg>News</a>
-    <a href="forex-tools"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h2M8 15h2M12 15h2M16 15h2"/></svg>Forex Tools</a>
-  <a href="brokers/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M4 21V9l8-6 8 6v12M9 21v-6h6v6"/></svg>Brokers</a>
+    <a href="index.html" class="active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Home</a>
+    <a href="market.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 3 3 5-5"/></svg>Market</a>
+    <a href="calendar.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Economic Calendar</a>
+    <a href="news.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h13a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg>News</a>
+    <a href="forex-tools.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h2M8 15h2M12 15h2M16 15h2"/></svg>Forex Tools</a>
+  <a href="brokers/index.html"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M4 21V9l8-6 8 6v12M9 21v-6h6v6"/></svg>Brokers</a>
   </div>
   <div class="nav-right">
     <span class="nav-clock mono" id="navClock"></span>
@@ -966,31 +999,31 @@
 </nav>
 
 <div class="mobile-subnav" id="mobileSubnav">
-  <a href="/" class="active">Home</a>
-  <a href="market">Market</a>
-  <a href="news">News</a>
-  <a href="calendar">Calendar</a>
-  <a href="forex-tools">Forex Tools</a>
-  <a href="brokers/">Brokers</a>
+  <a href="index.html" class="active">Home</a>
+  <a href="market.html">Market</a>
+  <a href="news.html">News</a>
+  <a href="calendar.html">Calendar</a>
+  <a href="forex-tools.html">Forex Tools</a>
+  <a href="brokers/index.html">Brokers</a>
 </div>
 
 <div class="nav-drawer-overlay" id="navOverlay"></div>
 <div class="nav-drawer" id="navDrawer">
   <div class="nav-drawer-header">
-    <a class="wordmark" href="/" aria-label="DeskTerminal home">Desk<span>Terminal</span></a>
+    <a class="wordmark" href="index.html" aria-label="DeskTerminal home">Desk<span>Terminal</span></a>
     <button class="drawer-close" id="drawerClose">✕</button>
   </div>
   <div class="nav-drawer-links">
-    <a href="/" class="active">Home</a>
-    <a href="market">Market</a>
-    <a href="instruments">Instruments</a>
-    <a href="forex-tools">Forex Tools</a>
-    <a href="journal">Trading Journal</a>
-    <a href="news">News</a>
-    <a href="calendar">Economic Calendar</a>
-    <a href="opinion/">Opinion</a>
-    <a href="academy/">Academy</a>
-    <a href="brokers/">Brokers</a>
+    <a href="index.html" class="active">Home</a>
+    <a href="market.html">Market</a>
+    <a href="instruments.html">Instruments</a>
+    <a href="forex-tools.html">Forex Tools</a>
+    <a href="journal.html">Trading Journal</a>
+    <a href="news.html">News</a>
+    <a href="calendar.html">Economic Calendar</a>
+    <a href="opinion/index.html">Opinion</a>
+    <a href="academy/index.html">Academy</a>
+    <a href="brokers/index.html">Brokers</a>
   </div>
   <div class="nav-drawer-note">DESKTERMINAL · FULL SITE MENU</div>
 </div>
@@ -1021,12 +1054,12 @@
 
   <div class="home-grid">
     <div class="home-card">
-      <div class="home-card-title">Today's Events <a href="calendar">More →</a></div>
+      <div class="home-card-title">Today's Events <a href="calendar.html">More →</a></div>
       <div class="section-rule" aria-hidden="true"></div>
       <div id="homeCalendarPreview" class="home-card-loading">Loading today's events…</div>
     </div>
     <div class="home-card">
-      <div class="home-card-title">Latest News <a href="news">More →</a></div>
+      <div class="home-card-title">Latest News <a href="/news">More →</a></div>
       <div class="section-rule" aria-hidden="true"></div>
       <div id="homeNewsPreview" class="home-card-loading">Loading latest headlines…</div>
     </div>
@@ -1082,7 +1115,7 @@
 
 <footer>
   Prices for information only — not financial advice.<br>
-  <a href="about">About</a> · <a href="contact">Contact</a> · <a href="legal/privacy-policy">Privacy</a> · <a href="legal/terms">Terms</a>
+  <a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="legal/privacy-policy.html">Privacy</a> · <a href="legal/terms.html">Terms</a>
 </footer>
 
 <script>
@@ -1209,7 +1242,7 @@ async function loadScanner(){
   const tableEl = document.getElementById('scannerTable');
   const strengthBodyEl = document.getElementById('strengthBody');
   try{
-    const res = await fetch('/api/scanner-data');
+    const res = await fetch('/.netlify/functions/scanner-data');
     const data = await res.json();
     if(data.error || !data.pairs){
       tableEl.innerHTML = `<tbody><tr><td class="home-card-loading scanner-loading">${escapeHtml(data.error || "Market scanner isn't available right now.")}</td></tr></tbody>`;
@@ -1227,12 +1260,12 @@ async function loadScanner(){
       CHF: 'forex/usd-chf/',
       CAD: 'forex/usd-cad/',
       AUD: 'forex/aud-usd/',
-      NZD: 'market', // no dedicated NZD/USD instrument page yet — falls back honestly
+      NZD: 'market.html', // no dedicated NZD/USD instrument page yet — falls back honestly
     };
 
     const pairs = data.pairs;
     const wl = data.window === '6h' ? '6 hr' : '48 hr';
-    const hrefFor = p => SCANNER_LINKS[p.code] || 'market';
+    const hrefFor = p => SCANNER_LINKS[p.code] || 'market.html';
     const subEl = document.getElementById('scannerSub');
     if(subEl) subEl.textContent = 'Majors · last ' + wl;
     const titleEl = document.getElementById('strengthTitle');
@@ -1243,7 +1276,7 @@ async function loadScanner(){
       <thead>
         <tr>
           <th class="scanner-rowlabel"></th>
-          ${pairs.map(p => `<th><a class="scanner-pair-link" href="${SCANNER_LINKS[p.code] || 'market'}"><span class="scanner-pair-pill">${escapeHtml(p.label)}</span><span class="scanner-pair-caret ${p.pctChange >= 0 ? 'up' : 'down'}${isMarketClosed() ? ' closed' : ''}" aria-hidden="true"></span></a></th>`).join('')}
+          ${pairs.map(p => `<th><a class="scanner-pair-link" href="${SCANNER_LINKS[p.code] || 'market.html'}"><span class="scanner-pair-pill">${escapeHtml(p.label)}</span><span class="scanner-pair-caret ${p.pctChange >= 0 ? 'up' : 'down'}${isMarketClosed() ? ' closed' : ''}" aria-hidden="true"></span></a></th>`).join('')}
         </tr>
       </thead>
       <tbody>
@@ -1491,7 +1524,7 @@ async function loadHomeCalendarPreview(){
   try{
     const stale = Date.now() - homeCalFetchedAt > 5 * 60 * 1000;
     if(!homeCalData || stale){
-      const res = await fetch('/api/econ-calendar');
+      const res = await fetch('/.netlify/functions/econ-calendar');
       homeCalData = await res.json();
       homeCalFetchedAt = Date.now();
     }
@@ -1522,29 +1555,43 @@ function newsTimeAgo(value){
   return days + ' day' + (days === 1 ? '' : 's') + ' ago';
 }
 
+/* The home page always shows the five newest newsroom stories, read straight
+   from the published news_posts rows so the home page and /news never drift. */
+const HOME_NEWS_URL = 'https://odlyvhxhktdjrydpkmta.supabase.co';
+const HOME_NEWS_KEY = 'sb_publishable_8mQirQVDHgBFP63rsVrPgw_43dWQv07';
+const HOME_IMPACT_LABEL = { high: 'High impact', medium: 'Medium impact', low: 'Low impact' };
+
 async function loadHomeNewsPreview(){
   const el = document.getElementById('homeNewsPreview');
   if(!el) return;
   try{
-    const res = await fetch('/api/news-feed');
-    const data = await res.json();
-    if(!data.items || !data.items.length){ el.textContent = 'News feed isn\'t available right now.'; return; }
+    const query = 'select=title,slug,category,published_at,impact,breaking&status=eq.published&order=published_at.desc&limit=12';
+    const res = await fetch(HOME_NEWS_URL + '/rest/v1/news_posts?' + query, {
+      headers: { apikey: HOME_NEWS_KEY, Authorization: 'Bearer ' + HOME_NEWS_KEY }
+    });
+    if(!res.ok) throw new Error('news ' + res.status);
+    const rows = await res.json();
+    const items = Array.isArray(rows)
+      ? rows.filter(r => r && r.title && r.category !== 'education' && r.category !== 'bonus').slice(0, 5)
+      : [];
+    if(!items.length){ el.textContent = 'No newsroom stories published yet.'; return; }
     el.classList.remove('home-card-loading');
-    el.innerHTML = data.items.slice(0, 5).map(item => {
+    el.innerHTML = items.map(item => {
       const title = escapeHtml(item.title || '');
-      const source = escapeHtml(item.source || '');
-      const rawLink = item.link || item.url || 'news';
-      const link = /^https?:\/\//i.test(rawLink) || rawLink === 'news' ? rawLink : 'news';
-      const ago = newsTimeAgo(item.publishedAt || item.pubDate || item.published || item.date || item.time || item.timestamp);
-      const ext = link === 'news' ? '' : ' target="_blank" rel="noopener noreferrer"';
+      const link = item.slug ? '/news/' + encodeURIComponent(item.slug) : 'news.html';
+      const ago = newsTimeAgo(item.published_at);
+      const level = item.impact || (item.breaking ? 'high' : '');
+      const tip = HOME_IMPACT_LABEL[level] || '';
+      const chip = level
+        ? `<span class="home-news-imp ${level}" tabindex="0" role="img" aria-label="${tip}" data-tip="${tip}"></span>`
+        : '';
       return `<div class="home-news-item">
-        <a class="home-news-headline" href="${escapeHtml(link)}"${ext}>${title}</a>
+        <a class="home-news-headline" href="${escapeHtml(link)}">${chip}${title}</a>
         <div class="home-news-meta">
-          ${source ? `<span>From ${source}</span>` : ''}
-          ${source && ago ? '<span class="sep">|</span>' : ''}
-          ${ago ? `<span>${ago}</span>` : ''}
+          <span>From DeskTerminal</span>
+          ${ago ? `<span class="sep">|</span><span>${ago}</span>` : ''}
           <span class="sep">|</span>
-          <a class="home-news-read" href="${escapeHtml(link)}"${ext}>Read full story →</a>
+          <a class="home-news-read" href="${escapeHtml(link)}">Read full story →</a>
         </div>
       </div>`;
     }).join('');
@@ -1583,10 +1630,10 @@ loadHomeNewsPreview();
     <button class="deskai-close" id="deskaiClose">✕</button>
   </div>
   <div class="deskai-messages" id="deskaiMessages">
-    <div class="deskai-welcome" id="deskaiWelcome">Hi! I'm DeskAi — ask me about any market, instrument or trading question.</div>
+    <div class="deskai-welcome" id="deskaiWelcome">Hi! I'm DeskAi — ask me about market moves, trends, or any symbol you're watching.</div>
   </div>
-  <div class="deskai-quick" id="deskaiQuick"><button data-q="What happened to gold today?">What happened to gold today?</button>
-  <button data-q="How do interest rates move the dollar?">How interest rates move the dollar</button></div>
+  <div class="deskai-quick" id="deskaiQuick"><button data-q="What happened today in gold?">What happened today in gold?</button>
+  <button data-q="Explain the recent trend on the current chart in plain language.">Explain this chart's trend</button></div>
   <div class="deskai-input-row">
     <input type="text" class="deskai-input" id="deskaiInput" placeholder="Ask DeskAi…" autocomplete="off">
     <button class="deskai-send" id="deskaiSend" aria-label="Send">
@@ -1598,8 +1645,23 @@ loadHomeNewsPreview();
 </div>
 <script>
 
-/* DeskAi answers about any instrument on every page, so the chat is not tied
-   to whichever chart happens to be open here. */
+window.getDeskAiContext = async function(){
+  const tv = (typeof currentSymbol !== 'undefined') ? currentSymbol : null;
+  if(!tv) return null;
+  let code = null;
+  if(tv.includes('XAUUSD')) code = 'XAU';
+  else if(tv.includes('XAGUSD')) code = 'XAG';
+  else if(tv.includes('BTCUSD')) code = 'BTC';
+  else if(tv.includes('ETHUSD')) code = 'ETH';
+  if(code){
+    try{
+      const res = await fetch(`https://api.gold-api.com/price/${code}`);
+      const data = await res.json();
+      return { symbol: tv, currentPrice: data.price };
+    } catch(e){ return { symbol: tv }; }
+  }
+  return { symbol: tv };
+};
 
 
 /* ---------------- DeskAi floating chatbox (v2) ---------------- */
@@ -1628,38 +1690,6 @@ loadHomeNewsPreview();
     panel.classList.remove('open');
   });
 
-  // Renders the assistant's plain-text answer: **bold**, # headings and
-  // standalone questions become real bold blocks; everything else is escaped.
-  function renderDeskAiText(text){
-    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
-    const inline = (s) => s
-      .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
-      .replace(/__([^_\n]+)__/g, '<strong>$1</strong>');
-    const lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
-    const out = [];
-    let inList = false;
-    const closeList = () => { if(inList){ out.push('</ul>'); inList = false; } };
-    for (const raw of lines) {
-      const line = raw.trim();
-      if (!line) { closeList(); continue; }
-      const heading = line.match(/^#{1,4}\s+(.*)$/);
-      if (heading) { closeList(); out.push('<div class="deskai-h">' + inline(esc(heading[1])) + '</div>'); continue; }
-      const bullet = line.match(/^[-*•]\s+(.*)$/);
-      if (bullet) {
-        if (!inList) { out.push('<ul class="deskai-list">'); inList = true; }
-        out.push('<li>' + inline(esc(bullet[1])) + '</li>');
-        continue;
-      }
-      closeList();
-      const boldLine = line.match(/^\*\*([^*]+)\*\*:?$/) || line.match(/^__([^_]+)__:?$/);
-      const shortQuestion = line.length <= 90 && line.split(/\s+/).length <= 14 && /\?$/.test(line);
-      if (boldLine) out.push('<div class="deskai-h">' + inline(esc(boldLine[1])) + '</div>');
-      else if (shortQuestion) out.push('<div class="deskai-h">' + inline(esc(line)) + '</div>');
-      else out.push('<p>' + inline(esc(line)) + '</p>');
-    }
-    closeList();
-    return out.join('');
-  }
   function addMessage(role, text){
     const row = document.createElement('div');
     row.className = 'deskai-row ' + (role === 'user' ? 'user' : '');
@@ -1668,7 +1698,7 @@ loadHomeNewsPreview();
     }
     const bubble = document.createElement('div');
     bubble.className = 'deskai-msg ' + role;
-    if(role === 'assistant'){ bubble.innerHTML = renderDeskAiText(text); } else { bubble.textContent = text; }
+    bubble.textContent = text;
     row.appendChild(bubble);
     messagesEl.appendChild(row);
     messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -1699,7 +1729,7 @@ loadHomeNewsPreview();
     }
 
     try{
-      const res = await fetch('/api/deskai', {
+      const res = await fetch('/.netlify/functions/deskai', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ section: SECTION, question, context, history: history.slice(0,-1) })
@@ -1767,7 +1797,7 @@ loadHomeNewsPreview();
 </div>
 
 
-<script src="assets/auth.js?v=20261121"></script>
+<script src="assets/auth.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 /* ---------------- Supabase Auth ---------------- */

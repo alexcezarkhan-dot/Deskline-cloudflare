@@ -1,15 +1,15 @@
 {
-  "updated": "2026-11-27",
+  "updated": "2026-11-30",
   "source": "DeskTerminal newsroom reference board",
-  "note": "Overnight policy rates last reviewed 27 Nov 2026. Reference only — confirm with the central bank before trading.",
+  "note": "Overnight policy rates, reviewed by the newsroom. Reference only — confirm with the central bank before trading.",
   "rates": [
-    { "bank": "Federal Reserve", "currency": "USD", "rate": "4.00%", "asOf": "27 Nov" },
-    { "bank": "European Central Bank", "currency": "EUR", "rate": "2.65%", "asOf": "27 Nov" },
-    { "bank": "Bank of England", "currency": "GBP", "rate": "4.00%", "asOf": "27 Nov" },
-    { "bank": "Bank of Japan", "currency": "JPY", "rate": "<1.25%", "asOf": "27 Nov" },
-    { "bank": "Reserve Bank of Australia", "currency": "AUD", "rate": "4.85%", "asOf": "27 Nov" },
-    { "bank": "Bank of Canada", "currency": "CAD", "rate": "2.50%", "asOf": "27 Nov" },
-    { "bank": "Swiss National Bank", "currency": "CHF", "rate": "0.00%", "asOf": "27 Nov" },
-    { "bank": "Reserve Bank of New Zealand", "currency": "NZD", "rate": "2.75%", "asOf": "27 Nov" }
+    { "bank": "Reserve Bank of Australia", "currency": "AUD", "country": "Australia", "flag": "au", "rate": "4.85%", "asOf": "30 Nov" },
+    { "bank": "Federal Reserve", "currency": "USD", "country": "United States", "flag": "us", "rate": "4.00%", "asOf": "30 Nov" },
+    { "bank": "Bank of England", "currency": "GBP", "country": "United Kingdom", "flag": "gb", "rate": "4.00%", "asOf": "30 Nov" },
+    { "bank": "Reserve Bank of New Zealand", "currency": "NZD", "country": "New Zealand", "flag": "nz", "rate": "2.75%", "asOf": "30 Nov" },
+    { "bank": "European Central Bank", "currency": "EUR", "country": "Euro area", "flag": "eu", "rate": "2.65%", "asOf": "30 Nov" },
+    { "bank": "Bank of Canada", "currency": "CAD", "country": "Canada", "flag": "ca", "rate": "2.50%", "asOf": "30 Nov" },
+    { "bank": "Bank of Japan", "currency": "JPY", "country": "Japan", "flag": "jp", "rate": "<1.25%", "asOf": "30 Nov" },
+    { "bank": "Swiss National Bank", "currency": "CHF", "country": "Switzerland", "flag": "ch", "rate": "0.00%", "asOf": "30 Nov" }
   ]
 }
