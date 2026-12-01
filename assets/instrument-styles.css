@@ -78,6 +78,9 @@ nav{ display:flex; justify-content:space-between; align-items:center; padding: 1
   color:var(--gold); margin-bottom:1.2rem; display:flex; align-items:center; gap:.6rem;
 }
 .section-label::after{ content:""; flex:1; height:1px; background:var(--line); }
+/* Block titles sit 25% above the 12px caption size (site.css sets .section-label
+   to --text-xs after this file loads, so the extra class wins on specificity). */
+.section .section-label{ font-size:0.9375rem; }
 
 /* ---------------- Chart ---------------- */
 .chart-panel{ position:relative; height:520px; background:var(--panel); border:1px solid var(--line-soft); border-radius:8px; overflow:hidden; }
@@ -189,3 +192,126 @@ footer{
   font-size:0.75rem; color: var(--dim); border-top:1px solid var(--line-soft);
 }
 footer a{ color:var(--gold); text-decoration:none; }
+
+/* ---------------- Instrument SEO data sections ---------------- */
+/* Added for the /commodities/gold and /forex/eur-usd SEO build. New class
+   names only — nothing above this line is overridden. */
+.section h2.section-label{ margin-top:0; }
+.content-note{
+  font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim);
+  line-height:1.65; margin-top:.8rem;
+}
+.content-note a{ color:var(--gold); text-decoration:none; }
+.brief-meta{
+  display:flex; align-items:center; gap:.45rem; flex-wrap:wrap;
+  font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim);
+  margin-bottom:.9rem;
+}
+.brief-meta .live-dot{ width:6px; height:6px; border-radius:50%; background:var(--up); }
+.brief-meta time{ color:var(--ink); }
+
+/* Data tables (technical levels, specifications) */
+.data-panel{
+  border:1px solid var(--line-soft); border-radius:8px; background:var(--panel);
+  overflow-x:auto;
+}
+.data-table{ width:100%; border-collapse:collapse; min-width:520px; }
+.data-table thead th{
+  font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; font-weight:500;
+  letter-spacing:0; text-transform:none; color:var(--dim); text-align:left;
+  padding:.7rem 1rem; border-bottom:1px solid var(--line);
+}
+.data-table tbody th, .data-table tbody td{
+  padding:.65rem 1rem; font-size:0.875rem; text-align:left;
+  border-bottom:1px solid var(--line-soft);
+}
+.data-table tbody th{ font-weight:500; color:var(--ink); }
+.data-table tbody tr:last-child th, .data-table tbody tr:last-child td{ border-bottom:none; }
+.data-table .num{ text-align:right; font-family:Arial,Helvetica,sans-serif; white-space:nowrap; }
+.data-table .sig{ font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim); }
+.data-table .sig.up{ color:var(--up); }
+.data-table .sig.down{ color:var(--down); }
+
+/* Evergreen prose */
+.prose{ max-width:840px; font-size:0.9rem; line-height:1.75; color:#D7DAE1; }
+.prose p{ margin-bottom:.9rem; }
+.prose p:last-child{ margin-bottom:0; }
+.prose a{ color:var(--gold); text-decoration:none; }
+.two-col{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+@media (max-width:800px){ .two-col{ grid-template-columns:1fr; } }
+
+/* Position size calculator */
+.calc-panel{
+  background:var(--panel); border:1px solid var(--line-soft); border-radius:8px;
+  padding:1.3rem; max-width:680px;
+}
+.calc-fields{ display:grid; grid-template-columns:repeat(3,1fr); gap:.8rem; }
+@media (max-width:640px){ .calc-fields{ grid-template-columns:1fr; } }
+.calc-row{ display:flex; flex-direction:column; gap:.35rem; }
+.calc-row label{ font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim); }
+.calc-row input{
+  background:var(--panel-2); border:1px solid var(--line-soft); border-radius:6px;
+  color:var(--ink); padding:.55rem .7rem; font-family:Arial,Helvetica,sans-serif;
+  font-size:0.875rem; outline:none; width:100%;
+}
+.calc-row input:focus{ border-color:var(--gold); }
+.calc-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:1px; margin-top:1rem;
+  background:var(--line-soft); border:1px solid var(--line-soft); border-radius:8px; overflow:hidden; }
+@media (max-width:720px){ .calc-grid{ grid-template-columns:1fr 1fr; } }
+.calc-out{ background:var(--panel-2); padding:.8rem .9rem; }
+.calc-out-label{ font-family:Arial,Helvetica,sans-serif; font-size:0.7rem; color:var(--dim); margin-bottom:.35rem; }
+.calc-out-value{ font-family:Arial,Helvetica,sans-serif; font-size:1rem; font-weight:600; }
+
+/* Upcoming catalysts */
+.catalyst-list{
+  display:flex; flex-direction:column; gap:1px;
+  background:var(--line-soft); border:1px solid var(--line-soft); border-radius:8px; overflow:hidden;
+}
+.catalyst{ background:var(--panel); padding:.9rem 1.1rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap; }
+.catalyst-date{ font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--gold); min-width:92px; line-height:1.5; }
+.catalyst-name{ font-size:0.875rem; flex:1; min-width:180px; }
+.catalyst-meta{ font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim); }
+
+/* Correlated markets with live mini-tickers */
+.corr-grid{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:1px;
+  background:var(--line-soft); border:1px solid var(--line-soft); border-radius:8px; overflow:hidden;
+}
+.corr-card{ background:var(--panel); padding:1rem 1.1rem; text-decoration:none; display:flex; flex-direction:column; gap:.35rem; }
+.corr-card:hover{ background:var(--panel-2); }
+.corr-card:hover .corr-name{ color:var(--gold); }
+.corr-name{ font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; color:var(--dim); }
+.corr-price{ font-size:1.05rem; font-weight:600; }
+.corr-change{ font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; font-weight:600; color:var(--dim); }
+.corr-change.up{ color:var(--up); }
+.corr-change.down{ color:var(--down); }
+
+/* Trust & attribution block */
+.trust-block{
+  border:1px solid var(--line-soft); border-radius:8px; background:var(--panel);
+  padding:1.3rem 1.4rem; font-family:Arial,Helvetica,sans-serif;
+  font-size:0.8rem; line-height:1.7; color:var(--dim);
+}
+.trust-block p{ margin-bottom:.8rem; }
+.trust-block p:last-of-type{ margin-bottom:0; }
+.trust-block strong{ color:var(--ink); font-weight:600; }
+.trust-block a{ color:var(--gold); text-decoration:none; }
+.trust-links{ display:flex; flex-wrap:wrap; gap:1rem; margin-top:1rem; font-size:0.8rem; }
+.prose h3{ font-size:0.95rem; font-weight:600; color:var(--ink); margin:1.2rem 0 .4rem; }
+.prose h3:first-child{ margin-top:0; }
+.data-table.compact{ min-width:0; }
+.data-table.compact tbody th{ white-space:nowrap; }
+
+/* Fit the technical-levels table on phones without horizontal scroll:
+   drop the fixed min-width, tighten padding, and let the signal text
+   wrap under nothing — values stay readable at 360–390 px. */
+@media (max-width:600px){
+  .data-table{ min-width:0; }
+  .data-table thead th, .data-table tbody th, .data-table tbody td{
+    padding:.5rem .4rem; font-size:0.78rem; line-height:1.35;
+  }
+  .data-table thead th:first-child, .data-table tbody th{ padding-left:.7rem; }
+  .data-table thead th:last-child, .data-table tbody td:last-child{ padding-right:.7rem; }
+  .data-table .sig{ font-size:0.66rem; line-height:1.3; }
+  .data-table.compact tbody th{ white-space:normal; }
+}

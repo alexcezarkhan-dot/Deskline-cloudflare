@@ -9,6 +9,11 @@
   const inst = window.INSTRUMENTS[key];
   if (!inst) { console.error('Unknown instrument key:', key); return; }
 
+  // Pages that author their own H1, title, FAQ and related-markets block opt
+  // out with window.INSTRUMENT_SEO_MODE = true so the engine doesn't overwrite
+  // them. Every other instrument page runs exactly as before.
+  const seoMode = !!window.INSTRUMENT_SEO_MODE;
+
   // Escapes HTML special characters before inserting external text (news
   // headlines, economic event names, AI-generated analysis) into the page.
   // Since this one file drives all 18 instrument pages, this single fix
@@ -160,8 +165,10 @@
 
   /* ---------------- Render hero ---------------- */
   async function renderHero() {
-    document.getElementById('instTitle').textContent = inst.name;
-    document.getElementById('instSubtitle').textContent = inst.fullName;
+    if (!seoMode) {
+      document.getElementById('instTitle').textContent = inst.name;
+      document.getElementById('instSubtitle').textContent = inst.fullName;
+    }
     const priceData = await fetchPrice();
     window.__priceData = priceData;
 
@@ -195,6 +202,7 @@
 
   /* ---------------- Dynamic SEO (title/description reflect live price) ---------------- */
   function updateSeo(priceData) {
+    if (seoMode) return;
     if (priceData.price === null) return;
     const priceStr = fmtPrice(priceData.price);
     const changeStr = priceData.changePct !== null ? fmtChangePct(priceData.changePct) : '';
@@ -280,6 +288,7 @@
 
   /* ---------------- FAQ (visible + matching schema) ---------------- */
   function renderFaq(faqItems) {
+    if (seoMode) return; // page ships its own visible FAQ and matching schema
     const container = document.getElementById('faqContainer');
     if (!faqItems.length) {
       container.innerHTML = '<p class="insight-loading">FAQ not available right now.</p>';
@@ -420,6 +429,7 @@
 
   /* ---------------- Related markets (internal linking) ---------------- */
   function renderRelated() {
+    if (seoMode) return; // instrument SEO pages render live correlated tickers instead
     document.getElementById('relatedGrid').innerHTML = inst.related.map(r =>
       `<a class="related-chip" href="/${r.cat}/${r.key}/">${r.label}</a>`
     ).join('');
