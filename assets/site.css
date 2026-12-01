@@ -260,6 +260,18 @@ a.wordmark:focus-visible{
 /* Top menu: regular weight, bold only on the current page */
 .mobile-subnav a{ font-weight: 400; }
 body .mobile-subnav a.active{ font-weight: 700; }
+/* The breadcrumb is a <nav> too, so the toolbar's space-between rule was
+   spreading Home / Forex Tools / tool name across the full page width. */
+nav.breadcrumb-nav{
+  display: flex; align-items: center; flex-wrap: wrap;
+  justify-content: flex-start;
+  padding-top: 1rem; padding-bottom: 0;
+  border-bottom: 0;
+}
+/* Article pages already pad their column, so the toolbar's 6vw gutter
+   would indent the breadcrumb twice. */
+article nav.breadcrumb-nav{ padding: 0; }
+nav.breadcrumb-nav .sep{ margin: 0 .45rem; }
 .nav-clock,
 .util-clock{
   font-size: var(--text-xs);
