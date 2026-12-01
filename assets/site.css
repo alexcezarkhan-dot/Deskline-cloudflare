@@ -1024,3 +1024,8 @@ body .auth-modal-overlay[data-loading="true"] .auth-google-icon{ display:none; }
 @media (max-width: 600px){
   .profile-dropdown{ right:4vw; left:4vw; width:auto; }
 }
+
+/* Desktop header: bolder hamburger bars */
+@media (min-width: 761px){
+  .hamburger-btn span{ width:18px; height:3px; border-radius:2px; background:var(--ink); }
+}
