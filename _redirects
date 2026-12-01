@@ -1,1 +1,11 @@
 /.netlify/functions/*  /api/:splat  308
+/calculator   /forex-tools  301
+/calculator/  /forex-tools  301
+/forex        /instruments  301
+/forex/       /instruments  301
+/commodities  /instruments  301
+/commodities/ /instruments  301
+/indices      /instruments  301
+/indices/     /instruments  301
+/crypto       /instruments  301
+/crypto/      /instruments  301
