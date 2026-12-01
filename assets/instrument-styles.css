@@ -315,3 +315,66 @@ footer a{ color:var(--gold); text-decoration:none; }
   .data-table .sig{ font-size:0.66rem; line-height:1.3; }
   .data-table.compact tbody th{ white-space:normal; }
 }
+
+/* ---------------- Organised data sections ---------------- */
+/* Technical levels split into a pivot panel and a trend/momentum panel.
+   Same ten values and data hooks as the single table, just grouped. */
+.tech-grid{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; align-items:start; }
+@media (max-width:880px){ .tech-grid{ grid-template-columns:1fr; } }
+.tech-grid .data-table{ min-width:0; }
+.data-panel-head{
+  display:flex; align-items:baseline; justify-content:space-between; gap:1rem;
+  padding:.72rem 1rem; border-bottom:1px solid var(--line);
+  font-family:Arial,Helvetica,sans-serif; font-size:.8rem; font-weight:600; color:var(--ink);
+}
+.data-panel-head span:last-child{ font-size:.7rem; font-weight:400; letter-spacing:0; color:var(--dim); }
+.data-table tbody tr:hover{ background:rgba(255,255,255,.02); }
+.data-table .num{ font-variant-numeric:tabular-nums; }
+.data-table .sig{
+  display:inline-block; padding:.15rem .55rem; border-radius:999px;
+  border:1px solid var(--line-soft); background:var(--panel-2);
+  font-size:.7rem; line-height:1.4; white-space:nowrap;
+}
+.data-table .sig.up{
+  color:var(--up); border-color:color-mix(in srgb, var(--up) 32%, transparent);
+  background:color-mix(in srgb, var(--up) 12%, transparent);
+}
+.data-table .sig.down{
+  color:var(--down); border-color:color-mix(in srgb, var(--down) 32%, transparent);
+  background:color-mix(in srgb, var(--down) 12%, transparent);
+}
+
+/* Calculator uses the full section width instead of a 680px island. */
+.calc-panel{ max-width:none; }
+.calc-panel .content-note{ max-width:900px; }
+
+/* Catalysts: impact chip sits as a pill so rows read as a table. */
+.catalyst .catalyst-meta{
+  padding:.16rem .6rem; border-radius:999px; border:1px solid var(--line-soft);
+  background:var(--panel-2); white-space:nowrap;
+}
+
+/* Correlated tickers: four equal cards on desktop. */
+@media (min-width:900px){
+  .corr-grid{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .corr-card{ padding:1.15rem 1.25rem; }
+  .corr-price{ font-size:1.2rem; }
+  .perf-cell{ padding:1rem .7rem; }
+  .perf-value{ font-size:1rem; }
+}
+
+/* FAQ: two columns of cards; long answers stay readable. */
+@media (min-width:1000px){
+  #faqContainer{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; align-items:start; }
+  #faqContainer .faq-item{
+    border:1px solid var(--line-soft); border-radius:8px; background:var(--panel);
+    padding:1rem 1.15rem;
+  }
+  #faqContainer .faq-item:last-child{ border-bottom:1px solid var(--line-soft); }
+}
+
+/* Disclosure: three equal blocks across the section. */
+@media (min-width:1000px){
+  .trust-block{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.4rem; }
+  .trust-block p{ margin-bottom:0; }
+}

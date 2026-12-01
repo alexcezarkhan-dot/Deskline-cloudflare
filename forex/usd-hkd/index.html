@@ -636,24 +636,37 @@
 
 <section class="section" id="technical-levels">
   <h2 class="section-label">Daily Technical Levels</h2>
-  <div class="data-panel">
-    <table class="data-table" aria-label="Daily pivot points, moving averages and RSI for USD/HKD">
-      <thead>
-        <tr><th scope="col">Level</th><th scope="col" class="num">Rate (HKD per USD)</th><th scope="col">Signal</th></tr>
-      </thead>
-      <tbody>
-        <tr><th scope="row">Resistance 2 (R2)</th><td class="num" data-tech="r2">—</td><td class="sig" data-signal="r2"></td></tr>
-        <tr><th scope="row">Resistance 1 (R1)</th><td class="num" data-tech="r1">—</td><td class="sig" data-signal="r1"></td></tr>
-        <tr><th scope="row">Pivot point (P)</th><td class="num" data-tech="p">—</td><td class="sig" data-signal="p"></td></tr>
-        <tr><th scope="row">Support 1 (S1)</th><td class="num" data-tech="s1">—</td><td class="sig" data-signal="s1"></td></tr>
-        <tr><th scope="row">Support 2 (S2)</th><td class="num" data-tech="s2">—</td><td class="sig" data-signal="s2"></td></tr>
-        <tr><th scope="row">50-day moving average</th><td class="num" data-tech="sma50">—</td><td class="sig" data-signal="sma50"></td></tr>
-        <tr><th scope="row">200-day moving average</th><td class="num" data-tech="sma200">—</td><td class="sig" data-signal="sma200"></td></tr>
-        <tr><th scope="row">RSI (14, daily)</th><td class="num" data-tech="rsi14">—</td><td class="sig" data-signal="rsi14"></td></tr>
-        <tr><th scope="row">52-week high</th><td class="num" data-tech="w52h">—</td><td class="sig" data-signal="w52h"></td></tr>
-        <tr><th scope="row">52-week low</th><td class="num" data-tech="w52l">—</td><td class="sig" data-signal="w52l"></td></tr>
-      </tbody>
-    </table>
+  <div class="tech-grid">
+    <div class="data-panel">
+      <div class="data-panel-head"><span>Pivot levels</span><span>Intraday reference</span></div>
+      <table class="data-table" aria-label="Daily pivot points, moving averages and RSI for USD/HKD">
+        <thead>
+          <tr><th scope="col">Level</th><th scope="col" class="num">Rate (HKD per USD)</th><th scope="col">Signal</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Resistance 2 (R2)</th><td class="num" data-tech="r2">—</td><td class="sig" data-signal="r2"></td></tr>
+          <tr><th scope="row">Resistance 1 (R1)</th><td class="num" data-tech="r1">—</td><td class="sig" data-signal="r1"></td></tr>
+          <tr><th scope="row">Pivot point (P)</th><td class="num" data-tech="p">—</td><td class="sig" data-signal="p"></td></tr>
+          <tr><th scope="row">Support 1 (S1)</th><td class="num" data-tech="s1">—</td><td class="sig" data-signal="s1"></td></tr>
+          <tr><th scope="row">Support 2 (S2)</th><td class="num" data-tech="s2">—</td><td class="sig" data-signal="s2"></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="data-panel">
+      <div class="data-panel-head"><span>Trend &amp; momentum</span><span>Daily</span></div>
+      <table class="data-table" aria-label="Daily pivot points, moving averages and RSI for USD/HKD">
+        <thead>
+          <tr><th scope="col">Indicator</th><th scope="col" class="num">Rate (HKD per USD)</th><th scope="col">Signal</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">50-day moving average</th><td class="num" data-tech="sma50">—</td><td class="sig" data-signal="sma50"></td></tr>
+          <tr><th scope="row">200-day moving average</th><td class="num" data-tech="sma200">—</td><td class="sig" data-signal="sma200"></td></tr>
+          <tr><th scope="row">RSI (14, daily)</th><td class="num" data-tech="rsi14">—</td><td class="sig" data-signal="rsi14"></td></tr>
+          <tr><th scope="row">52-week high</th><td class="num" data-tech="w52h">—</td><td class="sig" data-signal="w52h"></td></tr>
+          <tr><th scope="row">52-week low</th><td class="num" data-tech="w52l">—</td><td class="sig" data-signal="w52l"></td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
   <p class="content-note" id="techNote">Daily levels are loading…</p>
   <p class="content-note"><span id="techAsOf"></span> Pivot points use the classic floor-trader formula on the previous session's high, low and close. They are reference levels, not trade signals. Size any trade with the <a href="../../forex-tools/position-size-calculator/">position size calculator</a> first.</p>
