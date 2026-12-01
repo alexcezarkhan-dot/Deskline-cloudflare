@@ -16,6 +16,7 @@ import * as renderCalendar from "./_lib/handlers/render-calendar.js";
 import * as renderNews from "./_lib/handlers/render-news.js";
 import * as renderNewsArticle from "./_lib/handlers/render-news-article.js";
 import * as renderSitemap from "./_lib/handlers/render-sitemap.js";
+import * as renderNewsSitemap from "./_lib/handlers/render-news-sitemap.js"; // ADDED: Google News sitemap
 import * as replayDataForex from "./_lib/handlers/replay-data-forex.js";
 import * as replayData from "./_lib/handlers/replay-data.js";
 import * as scannerData from "./_lib/handlers/scanner-data.js";
@@ -49,6 +50,7 @@ const PAGE_ROUTES = {
   "/news": renderNews.handler,
   "/calendar": renderCalendar.handler,
   "/sitemap.xml": renderSitemap.handler,
+  "/news-sitemap.xml": renderNewsSitemap.handler, // ADDED: Google News sitemap
 };
 
 const ARTICLE_PATH = /^\/news\/[^./]+\/?$/;

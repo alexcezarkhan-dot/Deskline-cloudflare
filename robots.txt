@@ -3,3 +3,4 @@ Allow: /
 Disallow: /admin/
 
 Sitemap: https://deskterminal.com/sitemap.xml
+Sitemap: https://deskterminal.com/news-sitemap.xml
