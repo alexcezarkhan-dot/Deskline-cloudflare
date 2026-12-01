@@ -1039,6 +1039,28 @@
       }, { passive: true });
     }
 
+    /* trackpad two-finger swipe: horizontal wheel gestures move the hot rail */
+    var hotRail = document.querySelector('.ff-hot');
+    if (hotRail) {
+      var wheelX = 0, wheelReset = null, wheelCool = 0;
+      hotRail.addEventListener('wheel', function (e) {
+        if (e.ctrlKey) return;
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        e.preventDefault();
+        var now = Date.now();
+        if (now < wheelCool) return;
+        var scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1;
+        wheelX += e.deltaX * scale;
+        clearTimeout(wheelReset);
+        wheelReset = setTimeout(function () { wheelX = 0; }, 220);
+        if (Math.abs(wheelX) >= 60) {
+          goHot(state.hotIdx + (wheelX > 0 ? 1 : -1), true);
+          wheelX = 0;
+          wheelCool = now + 600;
+        }
+      }, { passive: false });
+    }
+
     var more = $('loadMoreBtn');
     if (more) more.addEventListener('click', function () {
       state.visible += pageSize();
