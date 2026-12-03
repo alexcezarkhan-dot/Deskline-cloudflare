@@ -2,3 +2,9 @@
 # without a hard refresh.
 /assets/auth.js
   Cache-Control: public, max-age=0, must-revalidate
+
+# Images and icons rarely change: let repeat visitors keep them for 30 days.
+/assets/*.png
+  Cache-Control: public, max-age=2592000
+/assets/*.ico
+  Cache-Control: public, max-age=2592000

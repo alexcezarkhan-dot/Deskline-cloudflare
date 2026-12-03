@@ -13,6 +13,7 @@ import * as instrumentInsight from "./_lib/handlers/instrument-insight.js";
 import * as marketQuotes from "./_lib/handlers/market-quotes.js";
 import * as newsFeed from "./_lib/handlers/news-feed.js";
 import * as renderCalendar from "./_lib/handlers/render-calendar.js";
+import * as renderHome from "./_lib/handlers/render-home.js";
 import * as renderNews from "./_lib/handlers/render-news.js";
 import * as renderNewsArticle from "./_lib/handlers/render-news-article.js";
 import * as renderSitemap from "./_lib/handlers/render-sitemap.js";
@@ -47,6 +48,7 @@ const API_ROUTES = {
 // These pages are rendered server-side before the browser's JS runs,
 // replacing what netlify.toml used to do with status-200 rewrites.
 const PAGE_ROUTES = {
+  "/": renderHome.handler, // homepage: Latest News rendered into the first HTML
   "/news": renderNews.handler,
   "/calendar": renderCalendar.handler,
   "/sitemap.xml": renderSitemap.handler,

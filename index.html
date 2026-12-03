@@ -1,29 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-1G086VGN7W"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-1G086VGN7W');
-</script>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Home | DeskTerminal</title>
+<title>DeskTerminal – Forex Sessions, Today's Events &amp; Market News</title>
 <meta name="description" content="Your trading day at a glance: live forex session times, today's key economic events, and the latest market news — all in one dashboard on DeskTerminal.">
 <meta name="keywords" content="forex trading sessions, forex market hours, today's economic events, forex news today, trading session times, London New York session overlap">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="author" content="DeskTerminal">
 <meta name="theme-color" content="#0E1116">
-<link rel="canonical" href="https://deskterminal.com/index.html">
+<link rel="canonical" href="https://deskterminal.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DeskTerminal">
 <meta property="og:title" content="DeskTerminal — Trading Sessions, Today's Events & Latest Market News">
 <meta property="og:description" content="Your trading day at a glance: live forex session times, today's key economic events, and the latest market news — all in one dashboard.">
-<meta property="og:url" content="https://deskterminal.com/index.html">
+<meta property="og:url" content="https://deskterminal.com/">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="DeskTerminal — Trading Sessions, Events & News | DeskTerminal">
@@ -34,12 +25,12 @@
   "@type": "WebPage",
   "name": "DeskTerminal — Trading Sessions, Today's Events & Latest Market News",
   "description": "Your trading day at a glance: live forex session times, today's key economic events, and the latest market news.",
-  "url": "https://deskterminal.com/index.html",
+  "url": "https://deskterminal.com/",
   "isPartOf": { "@type": "WebSite", "name": "DeskTerminal", "url": "https://deskterminal.com/" },
   "breadcrumb": {
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://deskterminal.com/index.html" }
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://deskterminal.com/" }
     ]
   }
 }
@@ -469,6 +460,12 @@
   }
   .home-card-title a{ font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; color:var(--gold); text-decoration:none; font-weight:400; }
   .home-card-loading{ font-family:Arial,Helvetica,sans-serif; font-size:0.875rem; color:var(--dim); }
+  /* Reserve the final size of each data widget so content that arrives later
+     fills the space instead of pushing the page down (CLS). */
+  .scanner-table-wrap{ min-height:186px; }
+  #homeCalendarPreview{ min-height:250px; }
+  #homeNewsPreview{ min-height:300px; }
+  @media (max-width:700px){ #homeNewsPreview{ min-height:380px; } }
   .home-preview-row{
     display:flex; justify-content:space-between; gap:.6rem;
     padding:.45rem 0; border-bottom:1px solid var(--line-soft); font-size:0.875rem;
@@ -961,13 +958,38 @@
 
 </style>
 <link rel="stylesheet" href="assets/site.css">
-<script src="assets/timezone.js"></script>
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5547231211085295"
-     crossorigin="anonymous"></script>
+<script>
+/* Google tag + AdSense: queued now, loaded only after the page has painted
+   (first interaction, or 4 s after the load event) so they never compete with
+   the content on a slow phone connection. gtag() calls made before the
+   library arrives are queued in dataLayer and sent when it loads. */
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', 'G-1G086VGN7W');
+(function(){
+  var started = false;
+  function add(src, crossorigin){
+    var s = document.createElement('script');
+    s.async = true; s.src = src;
+    if(crossorigin) s.crossOrigin = 'anonymous';
+    document.head.appendChild(s);
+  }
+  function start(){
+    if(started) return; started = true;
+    add('https://www.googletagmanager.com/gtag/js?id=G-1G086VGN7W');
+    add('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5547231211085295', true);
+  }
+  ['pointerdown','keydown','touchstart','scroll'].forEach(function(t){
+    addEventListener(t, start, { once:true, passive:true });
+  });
+  addEventListener('load', function(){ setTimeout(start, 4000); });
+})();
+</script>
 </head>
 <body>
 
@@ -1118,6 +1140,7 @@
   <a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="legal/privacy-policy">Privacy</a> · <a href="legal/terms">Terms</a>
 </footer>
 
+<script src="assets/timezone.js"></script>
 <script>
 function updateNavClock(){
   const el = document.getElementById('navClock');
@@ -1242,7 +1265,7 @@ async function loadScanner(){
   const tableEl = document.getElementById('scannerTable');
   const strengthBodyEl = document.getElementById('strengthBody');
   try{
-    const res = await fetch('/.netlify/functions/scanner-data');
+    const res = await fetch('/api/scanner-data');
     const data = await res.json();
     if(data.error || !data.pairs){
       tableEl.innerHTML = `<tbody><tr><td class="home-card-loading scanner-loading">${escapeHtml(data.error || "Market scanner isn't available right now.")}</td></tr></tbody>`;
@@ -1524,7 +1547,8 @@ async function loadHomeCalendarPreview(){
   try{
     const stale = Date.now() - homeCalFetchedAt > 5 * 60 * 1000;
     if(!homeCalData || stale){
-      const res = await fetch('/.netlify/functions/econ-calendar');
+      const dayStr = off => new Date(Date.now() + off * 86400000).toISOString().slice(0, 10);
+      const res = await fetch('/api/econ-calendar?start=' + dayStr(-1) + '&end=' + dayStr(1));
       homeCalData = await res.json();
       homeCalFetchedAt = Date.now();
     }
@@ -1599,7 +1623,13 @@ async function loadHomeNewsPreview(){
     el.textContent = 'Could not load news right now.';
   }
 }
-loadHomeNewsPreview();
+// When the server already rendered the headlines, skip the immediate re-fetch
+// (it would only compete with the first paint) and refresh a minute later.
+if(document.querySelector('#homeNewsPreview .home-news-item')){
+  setTimeout(loadHomeNewsPreview, 60 * 1000);
+} else {
+  loadHomeNewsPreview();
+}
 
 </script>
 
@@ -1729,7 +1759,7 @@ window.getDeskAiContext = async function(){
     }
 
     try{
-      const res = await fetch('/.netlify/functions/deskai', {
+      const res = await fetch('/api/deskai', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ section: SECTION, question, context, history: history.slice(0,-1) })
@@ -1797,9 +1827,52 @@ window.getDeskAiContext = async function(){
 </div>
 
 
-<script src="assets/auth.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
+/* Auth stack (auth.js + Supabase JS + the auth block below) is not needed to
+   show the page, so it loads after the page is idle. It loads immediately when
+   the visitor clicks Sign in / Sign up, is returning from Google sign-in, or
+   already has a saved session (so their profile appears without delay). */
+(function(){
+  var p = null;
+  function loadJs(src){
+    return new Promise(function(res, rej){
+      var s = document.createElement('script');
+      s.src = src; s.onload = res; s.onerror = rej;
+      document.body.appendChild(s);
+    });
+  }
+  window.__dtLoadAuth = function(){
+    if(p) return p;
+    p = loadJs('assets/auth.js')
+      .then(function(){ return loadJs('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js'); })
+      .then(function(){
+        var s = document.createElement('script');
+        s.text = document.getElementById('dtAuthInline').textContent;
+        document.body.appendChild(s);
+      });
+    return p;
+  };
+  ['loginBtn','signupBtn'].forEach(function(id){
+    var b = document.getElementById(id);
+    if(!b) return;
+    b.addEventListener('click', function pre(){
+      b.removeEventListener('click', pre);
+      window.__dtLoadAuth().then(function(){ b.click(); }); // auth.js opens the right (sign in / sign up) dialog
+    });
+  });
+  var saved = false;
+  try { for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(/^sb-.*-auth-token$/.test(k)) saved = true; } } catch(e){}
+  var returning = /access_token|[?&]code=/.test(location.hash + location.search);
+  if(saved || returning){
+    window.__dtLoadAuth();
+  } else {
+    addEventListener('load', function(){
+      (window.requestIdleCallback || function(f){ setTimeout(f, 1500); })(window.__dtLoadAuth, { timeout: 4000 });
+    });
+  }
+})();
+</script>
+<script type="text/plain" id="dtAuthInline">
 /* ---------------- Supabase Auth ---------------- */
 // ⚠️ Fill these in with your own Supabase project's values (Project Settings → API).
 // The publishable/anon key is safe to expose in frontend code by design —
