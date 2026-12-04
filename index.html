@@ -191,19 +191,16 @@
   .tape-chip .chg.down{ color:#FB6B5B; }
 
   /* ---------------- Page head ---------------- */
-  .home-hero{ padding: 1.7rem 6vw 0; }
-  .home-hero h1{
-    max-width:900px;
-    font-size:clamp(1.55rem, 3.1vw, 2.2rem); line-height:1.18; letter-spacing:-.01em;
+  /* One compact line directly above the scanner; the scanner is the first
+     visible section. The full intro sentence lives in the end-of-page block. */
+  .home-title{
+    padding: 1.5rem 6vw 0;
+    font-size:1.1rem; font-weight:700; line-height:1.3; letter-spacing:0;
     color:var(--ink);
-  }
-  .home-hero p{
-    margin-top:.65rem; max-width:760px;
-    font-family:Arial,Helvetica,sans-serif; font-size:.95rem; line-height:1.55; color:var(--dim);
   }
   /* ---------------- Home dashboard (date, sessions, mini previews) ---------------- */
   /* ---------------- Market Scanner (dense majors table) ---------------- */
-  .scanner-section{ padding: 1.4rem 6vw 0; }
+  .scanner-section{ padding: .7rem 6vw 0; }
   .scanner-head{
     display:flex; align-items:center; justify-content:space-between;
     gap:1rem; margin-bottom:.7rem;
@@ -489,6 +486,10 @@
     margin:2.5rem 0 3rem;
     padding:0 6vw;
     text-align:left;
+  }
+  .seo-content .seo-intro{
+    font-size:.95rem; line-height:1.6; color:var(--ink);
+    margin:0 0 1.1rem;
   }
   .seo-content .seo-about{
     font-size:.95rem; line-height:1.6; color:var(--ink);
@@ -1087,10 +1088,7 @@ gtag('config', 'G-1G086VGN7W');
   <div class="nav-drawer-note">DESKTERMINAL · FULL SITE MENU</div>
 </div>
 
-<header class="home-hero">
-  <h1>Live Forex Prices, Economic Calendar and Market News</h1>
-  <p>Live prices for forex, gold, crypto and major indices, today's economic events, breaking market news and free trading tools — everything for your trading day, in one dashboard.</p>
-</header>
+<h1 class="home-title">Live Forex Prices, Economic Calendar and Market News</h1>
 
 <div class="scanner-section">
   <div class="scanner-head">
@@ -1154,6 +1152,7 @@ gtag('config', 'G-1G086VGN7W');
 </div>
 
 <section class="seo-content">
+  <p class="seo-intro">Live prices for forex, gold, crypto and major indices, today's economic events, breaking market news and free trading tools — everything for your trading day, in one dashboard.</p>
   <p class="seo-about">DeskTerminal is a free trading dashboard built around the working day of a retail trader. It brings live forex, gold, silver, crypto and index prices together with an economic calendar, breaking market news with impact labels, a currency-strength scanner, free calculators and a trading journal. DeskAi, the built-in assistant, explains price moves and market context in plain language across the site. No account is needed for the core tools and data.</p>
 
   <h2>Frequently Asked Questions</h2>
