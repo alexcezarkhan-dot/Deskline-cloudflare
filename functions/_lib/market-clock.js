@@ -151,6 +151,29 @@ export function buildMarketNotice (status, assetClass = "forex", now = new Date(
 // The two windows a "weekly analysis" answer is built from. On Saturday and
 // Sunday "last week" means the trading week that just ended; on weekdays it
 // means the previous full Monday-to-Friday week.
+// NYSE/Nasdaq cash session: 09:30–16:00 America/New_York, Monday–Friday.
+// Shared by the server-rendered instrument hero and the brief job so the
+// status shown in the first HTML matches what the browser later computes.
+export function isIndexCashOpen (now = new Date()) {
+  const p = etParts(now);
+  const hour = p.hour === "24" ? 0 : Number(p.hour);
+  const minutes = hour * 60 + Number(p.minute);
+  const weekday = ET_DOW[p.weekday];
+  return weekday >= 1 && weekday <= 5 && minutes >= 9 * 60 + 30 && minutes < 16 * 60;
+}
+
+// The four FX sessions as plain labels, using the same UTC windows the
+// instrument engine has always shown.
+export function activeFxSessions (now = new Date()) {
+  const h = now.getUTCHours();
+  const sessions = [];
+  if (h >= 22 || h < 7) sessions.push("Sydney");
+  if (h >= 0 && h < 9) sessions.push("Tokyo");
+  if (h >= 8 && h < 17) sessions.push("London");
+  if (h >= 13 && h < 22) sessions.push("New York");
+  return sessions.length ? sessions.join(" / ") : "Between sessions";
+}
+
 export function getWeekWindows (now = new Date()) {
   const dow = now.getUTCDay();
   const weekend = dow === 6 || dow === 0;

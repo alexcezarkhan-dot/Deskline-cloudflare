@@ -1,0 +1,43 @@
+name: Generate Instrument Briefs
+
+# instrument SEO Task 2 — one stored DeskAi brief per instrument, generated
+# once an hour while markets are open (the endpoint itself skips anything
+# still fresh, so closed markets effectively update once a day).
+#
+# Requires two repository settings:
+#   Variables  → SITE_URL     (e.g. https://deskterminal.com)
+#   Secrets    → BRIEF_TOKEN  (must equal the BRIEF_TOKEN variable in the
+#                              Cloudflare Pages project)
+#
+# Each instrument is a separate request so no single invocation has to run 18
+# AI generations, and a failure on one key cannot stop the rest.
+
+on:
+  schedule:
+    - cron: "5 * * * *"
+  workflow_dispatch: {}
+
+jobs:
+  generate-briefs:
+    runs-on: ubuntu-latest
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+      BRIEF_TOKEN: ${{ secrets.BRIEF_TOKEN }}
+    steps:
+      - name: Generate or refresh all 18 instrument briefs
+        run: |
+          BASE="${SITE_URL:-https://deskterminal.com}"
+          KEYS="eur-usd gbp-usd usd-jpy usd-cad aud-usd eur-gbp usd-chf usd-cnh usd-hkd usd-inr usd-sgd gold silver crude-oil bitcoin ethereum sp500 nasdaq"
+          failed=0
+          for key in $KEYS; do
+            code=$(curl -s -o /tmp/brief.json -w "%{http_code}" -X POST \
+              -H "Authorization: Bearer ${BRIEF_TOKEN}" \
+              "${BASE}/api/cache-instrument-brief?key=${key}")
+            echo "${key}: HTTP ${code} $(cat /tmp/brief.json)"
+            if [ "$code" != "200" ]; then failed=$((failed + 1)); fi
+            sleep 2
+          done
+          if [ "$failed" -gt 0 ]; then
+            echo "${failed} instrument(s) failed — see the responses above."
+            exit 1
+          fi

@@ -48,7 +48,11 @@
       data = await res.json();
       if (!res.ok || data.error) throw new Error(data.error || "unavailable");
     } catch (e) {
-      if (note) note.textContent = "Daily technical levels are unavailable right now. The live chart above still updates in real time.";
+      // Keep whatever the server rendered (real levels or an honest note);
+      // only explain the failure when the cells are still placeholders.
+      const cell = document.querySelector('[data-tech="r2"]');
+      const filled = cell && cell.textContent.trim() && cell.textContent.trim() !== "—";
+      if (!filled && note) note.textContent = "Daily technical levels are unavailable right now. The live chart above still updates in real time.";
       return;
     }
 
@@ -126,6 +130,8 @@
   async function loadCatalysts() {
     const list = document.getElementById("catalystsList");
     if (!list) return;
+    const serverItems = list.querySelectorAll(".catalyst").length > 0 &&
+      !list.querySelector(".insight-loading");
     try {
       const res = await fetch("/api/econ-calendar");
       const data = await res.json();
@@ -144,6 +150,7 @@
       const picked = [...high, ...rest].slice(0, 3);
 
       if (!picked.length) {
+        if (serverItems) return;
         list.innerHTML = `<div class="catalyst"><span class="catalyst-name">No high-impact ${cfg.countries.join(" or ")} events scheduled in the calendar window.</span></div>`;
         return;
       }
@@ -165,6 +172,7 @@
         })
         .join("");
     } catch (e) {
+      if (serverItems) return;
       list.innerHTML = `<div class="catalyst"><span class="catalyst-name">Economic calendar is unavailable right now.</span></div>`;
     }
   }
@@ -185,15 +193,21 @@
     const items = window.INSTRUMENT_CORRELATED || [];
     if (!grid || !items.length) return;
 
-    grid.innerHTML = items
-      .map(
-        (r) => `<a class="corr-card" href="/${r.cat}/${r.key}/">
+    // If the server already rendered these cards, keep their real prices and
+    // only refresh the quote cells; rebuilding would blank them to em dashes
+    // whenever the quote fetch is slow or blocked.
+    const existing = grid.querySelectorAll(".corr-card").length;
+    if (existing !== items.length) {
+      grid.innerHTML = items
+        .map(
+          (r) => `<a class="corr-card" href="/${r.cat}/${r.key}/">
           <span class="corr-name">${escapeHtml(r.label)}</span>
           <span class="corr-price mono" data-corr-price="${r.key}">—</span>
           <span class="corr-change mono" data-corr-change="${r.key}">—</span>
         </a>`
-      )
-      .join("");
+        )
+        .join("");
+    }
 
     try {
       const res = await fetch("/api/market-quotes");
@@ -259,6 +273,9 @@
     const main = document.getElementById("insightMain");
     const stamp = document.getElementById("briefUpdated");
     if (!main || !stamp) return;
+    // A server-rendered brief carries its real generation time; do not relabel
+    // it with the visitor's clock.
+    if (stamp.dataset.server === "1") return;
     const mark = () => {
       if (!main.textContent || /Generating|isn't available/i.test(main.textContent)) return false;
       const now = new Date();

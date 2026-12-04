@@ -13,9 +13,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Silver (XAG/USD) Live Price, Chart &amp; AI Market Analysis | DeskTerminal</title>
-<meta name="description" content="Live silver price (XAG/USD) with chart, DeskAi market brief, daily pivot points, 50/200-day moving averages, RSI, trading hours and a free position size calculator.">
+<meta name="description" content="Live silver price (XAG/USD) with chart, DeskAi brief, daily pivots, moving averages, RSI, trading hours and a position size calculator.">
 <meta name="keywords" content="silver price today, XAG/USD live price, XAGUSD, silver price live, silver chart, silver forecast, silver news, silver technical analysis, silver pivot points, silver support and resistance">
-<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="author" content="DeskTerminal">
 <meta name="theme-color" content="#0E1116">
 <link rel="canonical" href="https://deskterminal.com/commodities/silver/">
@@ -93,7 +93,7 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Why is silver (XAG/USD) moving today?",
+      "name": "Why is silver moving today?",
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "Silver reacts to US real yields and the dollar like gold, plus industrial demand from solar and electronics and shifts in mine supply. Today's specific drivers are summarised in the DeskAi market brief at the top of this page."
@@ -126,6 +126,8 @@
   ]
 }
 </script>
+<link rel="preconnect" href="https://s3.tradingview.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="../../assets/instrument-styles.css?v=20261202">
 <style>
 
@@ -597,8 +599,8 @@
 <div id="instrumentSeo" data-key="silver" data-decimals="2" data-countries="USD" data-value-per-lot="5000" data-units-per-lot="5000" data-unit-label="oz" hidden></div>
 
 <div class="instrument-hero">
-  <h1 id="instTitle">Silver (XAG/USD) Live Price, Chart &amp; AI Market Analysis</h1>
-  <div class="subtitle mono" id="instSubtitle">Silver spot · US dollar per troy ounce</div>
+  <h1 id="instTitle">Silver (XAG/USD) Price Today, Live Chart &amp; AI Market Analysis</h1>
+  <div class="subtitle mono" id="instSubtitle">Silver price today · spot silver price per ounce</div>
   <div class="hero-price-row">
     <div class="hero-price mono" id="heroPrice">Loading…</div>
     <div class="hero-change mono" id="heroChange">—</div>
@@ -615,12 +617,12 @@
 </div>
 
 <section class="section">
-  <div class="section-label">Live Chart</div>
+  <h2 class="section-label">Silver Live Chart</h2>
   <div class="chart-panel"><div id="chartContainer" style="height:100%;width:100%;"></div></div>
 </section>
 
 <section class="section" id="deskai-brief">
-  <div class="section-label">DeskAi Daily Market Brief</div>
+  <h2 class="section-label">Silver Daily Market Brief</h2>
   <div class="brief-meta">
     <span class="live-dot"></span>
     <span>Generated from live price data</span>
@@ -700,7 +702,7 @@
     </div>
     <div class="prose">
       <h3>What is XAG/USD?</h3>
-      <p>XAG/USD is the spot price of one troy ounce of silver in US dollars. Silver is both a precious metal and an industrial input — used in solar panels, electronics and medical equipment — so it combines monetary demand with cyclical demand.</p>
+      <p>XAG/USD is the spot price of one troy ounce of silver in US dollars. Silver is both a precious metal and an industrial input — used in solar panels, electronics and medical equipment — so it combines monetary demand with cyclical demand. The silver live price above is the spot quote in US dollars per troy ounce, also written XAG USD or XAGUSD, and the silver rate today follows the same market.</p>
       <h3>What moves the silver price?</h3>
       <p>US real yields and the dollar matter as they do for gold, but silver also follows industrial demand and mine supply. The gold/silver ratio shows how the two metals are valued against each other, and silver is typically the more volatile of the pair.</p>
       <h3>How is silver quoted?</h3>
@@ -727,22 +729,22 @@
       </div>
     </div>
     <div class="calc-grid">
-      <div class="calc-out"><div class="calc-out-label">Risk amount</div><div class="calc-out-value" id="calcOutRisk">—</div></div>
-      <div class="calc-out"><div class="calc-out-label">Position size</div><div class="calc-out-value" id="calcOutLots">—</div></div>
-      <div class="calc-out"><div class="calc-out-label">Silver exposure</div><div class="calc-out-value" id="calcOutUnits">—</div></div>
-      <div class="calc-out"><div class="calc-out-label">Stop value (1 lot)</div><div class="calc-out-value" id="calcOutValue">—</div></div>
+      <div class="calc-out"><div class="calc-out-label">Risk amount</div><div class="calc-out-value" id="calcOutRisk">$100.00</div></div>
+      <div class="calc-out"><div class="calc-out-label">Position size</div><div class="calc-out-value" id="calcOutLots">0.04 lots</div></div>
+      <div class="calc-out"><div class="calc-out-label">Silver exposure</div><div class="calc-out-value" id="calcOutUnits">200 oz</div></div>
+      <div class="calc-out"><div class="calc-out-label">Stop value (1 lot)</div><div class="calc-out-value" id="calcOutValue">$2,500.00</div></div>
     </div>
     <p class="content-note">One standard lot is 5,000 oz, so a $1.00 move is $5,000 per lot and a 0.01 move is $50. Broker contract sizes vary — confirm the spec before you trade. Not a recommendation.</p>
   </div>
 </section>
 
 <section class="section">
-  <div class="section-label">Latest News — Silver (XAGUSD)</div>
+  <h2 class="section-label">Latest Silver News</h2>
   <div class="news-grid" id="newsGrid"><p class="insight-loading">Loading headlines…</p></div>
 </section>
 
 <section class="section">
-  <div class="section-label">Related Economic Events</div>
+  <h2 class="section-label">Silver Economic Events</h2>
   <div class="events-table">
     <div class="events-header-row">
       <span>Date</span><span>Currency</span><span></span><span>Event</span>
@@ -753,12 +755,13 @@
 </section>
 
 <section class="section">
-  <div class="section-label">Historical Performance</div>
+  <h2 class="section-label">Silver Historical Performance</h2>
   <div class="perf-grid" id="perfGrid"></div>
+  <p class="content-note" id="perfNote">Performance is calculated from daily closing prices over each period (source: Yahoo Finance). Past performance is not a guide to future returns.</p>
 </section>
 
 <section class="section" id="correlated">
-  <h2 class="section-label">Correlated Markets</h2>
+  <h2 class="section-label">Related Markets</h2>
   <div class="corr-grid" id="relatedGrid"></div>
   <p class="content-note">Silver trades with gold as a monetary metal and with crude and equities as a growth proxy. It is sensitive to US real yields and is usually more volatile than gold. Prices above are indicative quotes from the Market terminal.</p>
 </section>
@@ -767,7 +770,7 @@
   <h2 class="section-label">Frequently Asked Questions</h2>
   <div id="faqContainer">
     <div class="faq-item">
-      <div class="faq-q">Why is silver (XAG/USD) moving today?</div>
+      <div class="faq-q">Why is silver moving today?</div>
       <div class="faq-a">Silver reacts to US real yields and the dollar like gold, plus industrial demand from solar and electronics and shifts in mine supply. Today's specific drivers are summarised in the DeskAi market brief at the top of this page.</div>
     </div>
     <div class="faq-item">

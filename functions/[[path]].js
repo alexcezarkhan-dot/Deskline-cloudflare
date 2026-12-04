@@ -1,6 +1,7 @@
 import { buildEvent, toResponse } from "./_lib/adapter.js";
 import * as bulkLoadCalendar from "./_lib/handlers/bulk-load-calendar.js";
 import * as cacheCalendar from "./_lib/handlers/cache-calendar.js";
+import * as cacheInstrumentBrief from "./_lib/handlers/cache-instrument-brief.js";
 import * as cacheNews from "./_lib/handlers/cache-news.js";
 import * as checkTodaysActuals from "./_lib/handlers/check-todays-actuals.js";
 import * as collectScannerSnapshot from "./_lib/handlers/collect-scanner-snapshot.js";
@@ -14,6 +15,7 @@ import * as marketQuotes from "./_lib/handlers/market-quotes.js";
 import * as newsFeed from "./_lib/handlers/news-feed.js";
 import * as renderCalendar from "./_lib/handlers/render-calendar.js";
 import * as renderHome from "./_lib/handlers/render-home.js";
+import * as renderInstrument from "./_lib/handlers/render-instrument.js";
 import * as renderNews from "./_lib/handlers/render-news.js";
 import * as renderNewsArticle from "./_lib/handlers/render-news-article.js";
 import * as renderSitemap from "./_lib/handlers/render-sitemap.js";
@@ -26,6 +28,7 @@ import * as timezone from "./_lib/handlers/timezone.js";
 const API_ROUTES = {
   "bulk-load-calendar": bulkLoadCalendar.handler,
   "cache-calendar": cacheCalendar.handler,
+  "cache-instrument-brief": cacheInstrumentBrief.handler,
   "cache-news": cacheNews.handler,
   "check-todays-actuals": checkTodaysActuals.handler,
   "collect-scanner-snapshot": collectScannerSnapshot.handler,
@@ -56,6 +59,9 @@ const PAGE_ROUTES = {
 };
 
 const ARTICLE_PATH = /^\/news\/[^./]+\/?$/;
+// Every /forex, /commodities, /crypto and /indices instrument page is
+// server-rendered by one shared handler (SEO report Task 1).
+const INSTRUMENT_PATH = /^\/(forex|commodities|crypto|indices)\/[a-z0-9-]+\/?$/;
 
 export const onRequest = async (context) => {
   const url = new URL(context.request.url);
@@ -66,6 +72,11 @@ export const onRequest = async (context) => {
 
   if (!handler && ARTICLE_PATH.test(path)) {
     handler = renderNewsArticle.handler;
+    isPage = true;
+  }
+
+  if (!handler && INSTRUMENT_PATH.test(path)) {
+    handler = renderInstrument.handler;
     isPage = true;
   }
 

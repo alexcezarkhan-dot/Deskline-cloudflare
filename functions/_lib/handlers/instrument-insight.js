@@ -10,6 +10,10 @@
 // "today's move". When the market is shut the summary is prefixed with the
 // real next open time, and the prompt is told to review the last completed
 // session instead of inventing a live one.
+//
+// `generateInsight` is exported because the scheduled brief job (Task 2 of
+// the instrument SEO report) stores exactly this output rather than keeping
+// a second prompt in sync.
 
 import { callAIWithFallback } from "./ai-providers.js";
 import { getMarketStatus, buildMarketNotice, assetClassFor } from "../market-clock.js";
@@ -34,21 +38,28 @@ function marketStatusLine (status, assetClass) {
   return `Market is CLOSED. Last close: ${utcStamp(status.lastClose)}. Next open: ${utcStamp(reopen)}.`;
 }
 
-export async function handler (event) {
-  if (event.httpMethod !== "POST") {
-    return { statusCode: 405, body: "Method Not Allowed" };
+// Formats the already-computed daily levels as a short factual line so the
+// model can write an accurate technical summary instead of guessing levels.
+function technicalsLine (technicals) {
+  if (!technicals) return "";
+  const parts = [];
+  const p = technicals.pivots || {};
+  if (Number.isFinite(p.p)) parts.push(`daily pivot ${p.p}, S1 ${p.s1}, R1 ${p.r1}`);
+  if (Number.isFinite(technicals.sma50)) parts.push(`50-day MA ${technicals.sma50}`);
+  if (Number.isFinite(technicals.sma200)) parts.push(`200-day MA ${technicals.sma200}`);
+  if (Number.isFinite(technicals.rsi14)) parts.push(`RSI(14) ${technicals.rsi14}`);
+  if (Number.isFinite(technicals.week52Low) && Number.isFinite(technicals.week52High)) {
+    parts.push(`52-week range ${technicals.week52Low}–${technicals.week52High}`);
   }
+  return parts.length ? `Computed daily levels: ${parts.join("; ")}` : "";
+}
 
-  let payload;
-  try {
-    payload = JSON.parse(event.body || "{}");
-  } catch (e) {
-    return { statusCode: 400, body: JSON.stringify({ error: "Invalid request." }) };
-  }
-
-  const { name, fullName, price, changePct, dayHigh, dayLow, recentHeadlines } = payload;
-  if (!name || price === undefined) {
-    return { statusCode: 400, body: JSON.stringify({ error: "Missing instrument data." }) };
+export async function generateInsight (payload) {
+  const { name, fullName, price, changePct, dayHigh, dayLow, recentHeadlines, technicals } = payload || {};
+  if (!name || price === undefined || price === null) {
+    const err = new Error("Missing instrument data.");
+    err.statusCode = 400;
+    throw err;
   }
 
   const now = new Date();
@@ -77,38 +88,81 @@ export async function handler (event) {
 }
 Always end summary/whyMoving/technicalSummary content with an implicit understanding this is general information, not financial advice — but don't add a disclaimer sentence inside the JSON fields themselves, the page shows that separately.`;
 
+  const levels = technicalsLine(technicals);
   const userContent = `Instrument: ${fullName || name} (${name})
 Market status: ${marketStatusLine(status, assetClass)}
 Current data timestamp: ${utcStamp(now)}
 Quoted price: ${price}
-Change: ${changePct !== undefined ? changePct + '%' : 'unknown'}
+Change: ${changePct !== undefined && changePct !== null ? changePct + '%' : 'unknown'}
 Day high: ${dayHigh || 'unknown'}
 Day low: ${dayLow || 'unknown'}
-Recent headlines: ${Array.isArray(recentHeadlines) && recentHeadlines.length ? recentHeadlines.slice(0,5).join(' | ') : 'none provided'}`;
+${levels ? levels + "\n" : ""}Recent headlines: ${Array.isArray(recentHeadlines) && recentHeadlines.length ? recentHeadlines.slice(0,5).join(' | ') : 'none provided'}`;
+
+  const { text: rawText, provider } = await callAIWithFallback(systemPrompt, userContent, [], { maxTokens: 1000 });
+  const text = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/, "");
+
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch (e) {
+    const err = new Error("Could not parse insight output.");
+    err.statusCode = 502;
+    throw err;
+  }
+
+  // Computed here rather than left to the model, so a weekend page can
+  // never present a stale Friday quote as a live session.
+  if (notice && typeof parsed.summary === "string" && parsed.summary) {
+    parsed.summary = `${notice}\n\n${parsed.summary}`;
+  }
+
+  return { data: parsed, provider };
+}
+
+const SENTIMENTS = new Set(["Bullish", "Bearish", "Neutral"]);
+const TRENDS = new Set(["Uptrend", "Downtrend", "Sideways"]);
+const VOLATILITY = new Set(["Low", "Medium", "High"]);
+
+// Normalises a model response into exactly the fields the page renders, so a
+// stored brief can never carry an unexpected shape into the HTML.
+export function validateInsight (data) {
+  if (!data || typeof data !== "object") return null;
+  const str = (v, max = 1200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+  const out = {
+    summary: str(data.summary, 1600),
+    whyMoving: str(data.whyMoving),
+    technicalSummary: str(data.technicalSummary),
+    sentimentReason: str(data.sentimentReason, 300),
+    supportLevel: str(data.supportLevel, 120),
+    resistanceLevel: str(data.resistanceLevel, 120),
+    sentiment: SENTIMENTS.has(data.sentiment) ? data.sentiment : "Neutral",
+    trend: TRENDS.has(data.trend) ? data.trend : "Sideways",
+    volatility: VOLATILITY.has(data.volatility) ? data.volatility : "Medium",
+  };
+  if (!out.summary || !out.whyMoving || !out.technicalSummary) return null;
+  return out;
+}
+
+export async function handler (event) {
+  if (event.httpMethod !== "POST") {
+    return { statusCode: 405, body: "Method Not Allowed" };
+  }
+
+  let payload;
+  try {
+    payload = JSON.parse(event.body || "{}");
+  } catch (e) {
+    return { statusCode: 400, body: JSON.stringify({ error: "Invalid request." }) };
+  }
 
   try {
-    const { text: rawText } = await callAIWithFallback(systemPrompt, userContent, [], { maxTokens: 1000 });
-    let text = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/, "");
-
-    let parsed;
-    try {
-      parsed = JSON.parse(text);
-    } catch (e) {
-      return { statusCode: 502, body: JSON.stringify({ error: "Could not parse insight output." }) };
-    }
-
-    // Computed here rather than left to the model, so a weekend page can
-    // never present a stale Friday quote as a live session.
-    if (notice && typeof parsed.summary === "string" && parsed.summary) {
-      parsed.summary = `${notice}\n\n${parsed.summary}`;
-    }
-
+    const { data } = await generateInsight(payload);
     return {
       statusCode: 200,
       headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=300" },
-      body: JSON.stringify(parsed),
+      body: JSON.stringify(data),
     };
   } catch (err) {
-    return { statusCode: 500, body: JSON.stringify({ error: err.message || "Insight request failed." }) };
+    return { statusCode: err.statusCode || 500, body: JSON.stringify({ error: err.message || "Insight request failed." }) };
   }
 };

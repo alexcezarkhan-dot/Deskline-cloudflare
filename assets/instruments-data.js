@@ -1,7 +1,10 @@
 // DeskTerminal — shared instrument metadata.
 // Every /forex, /commodities, /crypto, /indices page reads from this single
 // config so nothing is duplicated across pages (per project architecture).
-window.INSTRUMENTS = {
+// The wrapper lets Cloudflare Functions import this same file on the server
+// (there is no `window` in a Worker) without keeping a second copy in sync.
+(function (root) {
+root.INSTRUMENTS = {
   'eur-gbp': {
     category: 'forex', name: 'EUR/GBP', fullName: 'Euro vs British Pound',
     tvSymbol: 'FX:EURGBP', priceSource: 'frankfurter', base: 'EUR', quote: 'GBP',
@@ -201,3 +204,4 @@ window.INSTRUMENTS = {
     session: 'indices',
   },
 };
+})(typeof window !== 'undefined' ? window : globalThis);

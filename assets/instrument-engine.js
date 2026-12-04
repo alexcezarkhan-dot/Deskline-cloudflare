@@ -172,20 +172,37 @@
     const priceData = await fetchPrice();
     window.__priceData = priceData;
 
-    document.getElementById('heroPrice').textContent = priceData.price !== null ? fmtPrice(priceData.price) : '—';
+    // On the server-rendered SEO pages the hero already holds a real price
+    // from the edge. Only overwrite a field when the browser fetch actually
+    // returned a value, so a slow or blocked quote feed can never turn
+    // server-rendered data back into dashes.
+    if (priceData.price !== null) {
+      document.getElementById('heroPrice').textContent = fmtPrice(priceData.price);
+      document.getElementById('statUpdated').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    } else if (!seoMode) {
+      document.getElementById('heroPrice').textContent = '—';
+    }
+
     const changeEl = document.getElementById('heroChange');
     if (priceData.changePct !== null) {
       const pct = Math.round(priceData.changePct * 100) / 100;
       changeEl.textContent = fmtChangePct(priceData.changePct);
       changeEl.className = 'hero-change ' + (pct >= 0 ? 'up' : 'down');
-    } else {
+    } else if (!seoMode) {
       changeEl.textContent = '—';
     }
 
-    document.getElementById('statHigh').textContent = priceData.dayHigh !== null ? fmtPrice(priceData.dayHigh) : '—';
-    document.getElementById('statLow').textContent = priceData.dayLow !== null ? fmtPrice(priceData.dayLow) : '—';
-    document.getElementById('statRange').textContent = (priceData.dayHigh !== null && priceData.dayLow !== null)
-      ? fmtPrice(priceData.dayHigh - priceData.dayLow) : '—';
+    const setStat = (id, value) => {
+      if (value !== null) document.getElementById(id).textContent = fmtPrice(value);
+      else if (!seoMode) document.getElementById(id).textContent = '—';
+    };
+    setStat('statHigh', priceData.dayHigh);
+    setStat('statLow', priceData.dayLow);
+    if (priceData.dayHigh !== null && priceData.dayLow !== null) {
+      document.getElementById('statRange').textContent = fmtPrice(priceData.dayHigh - priceData.dayLow);
+    } else if (!seoMode) {
+      document.getElementById('statRange').textContent = '—';
+    }
     document.getElementById('statSpread').textContent = 'N/A (broker-specific)';
 
     const sessionInfo = computeSessionInfo();
@@ -194,21 +211,7 @@
     statusEl.className = 'hero-stat-value ' + (sessionInfo.status === 'Open' ? 'status-open' : 'status-closed');
     document.getElementById('statSession').textContent = sessionInfo.session;
 
-    document.getElementById('statUpdated').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-
-    updateSeo(priceData);
     return priceData;
-  }
-
-  /* ---------------- Dynamic SEO (title/description reflect live price) ---------------- */
-  function updateSeo(priceData) {
-    if (seoMode) return;
-    if (priceData.price === null) return;
-    const priceStr = fmtPrice(priceData.price);
-    const changeStr = priceData.changePct !== null ? fmtChangePct(priceData.changePct) : '';
-    document.title = `${inst.name} Price Today: ${priceStr} ${changeStr} | Live Chart & Analysis | DeskTerminal`;
-    const desc = document.querySelector('meta[name="description"]');
-    if (desc) desc.setAttribute('content', `${inst.fullName} (${inst.name}) live price: ${priceStr} ${changeStr} today. Real-time chart, AI market analysis, news, and economic events for ${inst.name}.`);
   }
 
   /* ---------------- TradingView chart ---------------- */
@@ -249,6 +252,12 @@
   async function loadInsight(priceData, headlines) {
     const mainEl = document.getElementById('insightMain');
     const sideEl = document.getElementById('insightSide');
+    // A server-rendered brief (stored or derived) is authoritative. Calling
+    // the AI endpoint here would generate a second brief per visitor and
+    // replace the crawlable text, so the browser only asks when the server
+    // could not render one.
+    const stamp = document.getElementById('briefUpdated');
+    if (seoMode && stamp && stamp.dataset.server === '1') return;
     try {
       const res = await fetch('/api/instrument-insight', {
         method: 'POST',
@@ -320,6 +329,10 @@
   /* ---------------- News (filtered for this instrument) ---------------- */
   async function loadNews() {
     const container = document.getElementById('newsGrid');
+    // SEO pages already carry server-rendered cards that link to this site's
+    // own /news/ stories. Leave them in place; the external wire feed is only
+    // used on pages without server rendering.
+    if (seoMode) return [];
     try {
       const filter = inst.newsKeywords.join(',');
       const res = await fetch(`/api/news-feed?filter=${encodeURIComponent(filter)}`);
@@ -351,6 +364,8 @@
   /* ---------------- Economic events (filtered for this instrument) ---------------- */
   async function loadEvents() {
     const container = document.getElementById('eventsBody');
+    const serverRows = container.querySelectorAll('.event-row').length > 0 &&
+      !container.querySelector('.insight-loading');
     try {
       const res = await fetch('/api/econ-calendar');
       const data = await res.json();
@@ -360,6 +375,7 @@
         .filter(e => new Date(e.date) >= new Date(Date.now() - 86400000))
         .slice(0, 10);
       if (!filtered.length) {
+        if (serverRows) return; // keep the server-rendered rows
         container.innerHTML = '<div class="event-row"><span class="insight-loading">No upcoming events found for this instrument\'s currencies.</span></div>';
         return;
       }
@@ -375,6 +391,7 @@
         </div>
       `).join('');
     } catch (e) {
+      if (serverRows) return; // never replace server-rendered rows with an error
       container.innerHTML = '<div class="event-row"><span class="insight-loading">Economic events are not available right now.</span></div>';
     }
   }
@@ -383,6 +400,9 @@
   async function loadHistoricalPerformance() {
     const container = document.getElementById('perfGrid');
     const periods = ['1D','1W','1M','3M','6M','1Y','5Y','Max'];
+    // The server already filled these cells from daily candles; a failed or
+    // source-less client refresh must not replace them with a row of N/A.
+    const serverCells = container.querySelectorAll('.perf-cell').length > 0;
 
     if (inst.priceSource === 'frankfurter') {
       try {
@@ -390,7 +410,7 @@
         const data = await res.json();
         renderPerf(periods.map(p => ({ label: p, value: data.performance?.[p] })));
       } catch (e) {
-        renderPerf(periods.map(p => ({ label: p, value: null })));
+        if (!serverCells) renderPerf(periods.map(p => ({ label: p, value: null })));
       }
       return;
     }
@@ -410,15 +430,16 @@
         });
         renderPerf(perf);
       } catch (e) {
-        renderPerf(periods.map(p => ({ label: p, value: null })));
+        if (!serverCells) renderPerf(periods.map(p => ({ label: p, value: null })));
       }
       return;
     }
 
     // No free historical source integrated for this instrument category yet.
-    renderPerf(periods.map(p => ({ label: p, value: null })));
+    if (!serverCells) renderPerf(periods.map(p => ({ label: p, value: null })));
   }
   function renderPerf(items) {
+    if (seoMode && !items.some(i => Number.isFinite(i.value))) return;
     document.getElementById('perfGrid').innerHTML = items.map(i => `
       <div class="perf-cell">
         <div class="perf-label">${i.label}</div>
@@ -437,9 +458,12 @@
 
   /* ---------------- Init ---------------- */
   async function init() {
-    const priceData = await renderHero();
+    // The chart shell and related links do not depend on the quote, so they
+    // start immediately; the price refresh fills the server-rendered hero
+    // when it arrives.
     loadChart();
     renderRelated();
+    const priceData = await renderHero();
     loadEvents();
     loadHistoricalPerformance();
     const headlines = await loadNews();

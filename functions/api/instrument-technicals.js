@@ -81,35 +81,85 @@ function classicPivots(high, low, close) {
   };
 }
 
-async function fetchDailyCandles(yahooSymbol) {
-  const url =
-    "https://query1.finance.yahoo.com/v8/finance/chart/" +
-    encodeURIComponent(yahooSymbol) +
-    "?range=1y&interval=1d";
-  const res = await fetch(url, {
-    headers: {
-      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-      Accept: "application/json",
-    },
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!res.ok) throw new Error(`upstream ${res.status}`);
+// Five years covers the 52-week range, the 200-day average and the 1D–Max
+// performance row in one request. The 52-week window is sliced from the tail
+// rather than the whole series.
+const CANDLE_RANGE = "5y";
+const WEEK_52_CANDLES = 252;
 
-  const data = await res.json();
-  const result = data?.chart?.result?.[0];
-  const stamps = result?.timestamp || [];
-  const quote = result?.indicators?.quote?.[0] || {};
+const PERF_PERIODS = [
+  { key: "1D", days: 1 },
+  { key: "1W", days: 7 },
+  { key: "1M", days: 30 },
+  { key: "3M", days: 90 },
+  { key: "6M", days: 182 },
+  { key: "1Y", days: 365 },
+  { key: "5Y", days: 365 * 5 },
+  { key: "Max", days: null },
+];
 
-  const candles = [];
-  for (let i = 0; i < stamps.length; i++) {
-    const close = num(quote.close?.[i]);
-    const high = num(quote.high?.[i]);
-    const low = num(quote.low?.[i]);
-    if (close === null || high === null || low === null) continue;
-    candles.push({ t: stamps[i] * 1000, high, low, close });
+function performanceFromCandles(candles) {
+  const last = candles[candles.length - 1];
+  if (!last || !last.close) return null;
+  const out = {};
+  for (const period of PERF_PERIODS) {
+    let past = null;
+    if (period.days === null) {
+      past = candles[0];
+    } else {
+      const target = last.t - period.days * 24 * 60 * 60 * 1000;
+      for (let i = candles.length - 1; i >= 0; i--) {
+        if (candles[i].t <= target) { past = candles[i]; break; }
+      }
+    }
+    out[period.key] = past && past.close
+      ? Math.round(((last.close - past.close) / past.close) * 10000) / 100
+      : null;
   }
-  if (!candles.length) throw new Error("no daily candles");
-  return candles;
+  return out;
+}
+
+// Yahoo's two chart hosts fail independently, so a single retry on the other
+// host recovers most transient 429/5xx responses without another provider.
+const YAHOO_HOSTS = ["query1.finance.yahoo.com", "query2.finance.yahoo.com"];
+
+async function fetchDailyCandles(yahooSymbol) {
+  let lastError = null;
+  for (const host of YAHOO_HOSTS) {
+    try {
+      const url =
+        `https://${host}/v8/finance/chart/` +
+        encodeURIComponent(yahooSymbol) +
+        `?range=${CANDLE_RANGE}&interval=1d`;
+      const res = await fetch(url, {
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+          Accept: "application/json",
+        },
+        signal: AbortSignal.timeout(4000),
+      });
+      if (!res.ok) throw new Error(`upstream ${res.status}`);
+
+      const data = await res.json();
+      const result = data?.chart?.result?.[0];
+      const stamps = result?.timestamp || [];
+      const quote = result?.indicators?.quote?.[0] || {};
+
+      const candles = [];
+      for (let i = 0; i < stamps.length; i++) {
+        const close = num(quote.close?.[i]);
+        const high = num(quote.high?.[i]);
+        const low = num(quote.low?.[i]);
+        if (close === null || high === null || low === null) continue;
+        candles.push({ t: stamps[i] * 1000, high, low, close });
+      }
+      if (!candles.length) throw new Error("no daily candles");
+      return candles;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError || new Error("no daily candles");
 }
 
 async function fetchSpot(code) {
@@ -136,6 +186,103 @@ function json(payload, status = 200, maxAge = 300) {
   });
 }
 
+// Shared with the instrument server-render route. Returns the cached payload
+// when fresh, otherwise recomputes it. Throws only when there is no cached
+// fallback to serve.
+async function buildPayload(key, cfg) {
+  const [candles, spot] = await Promise.all([
+    fetchDailyCandles(cfg.yahoo),
+    cfg.spotCode ? fetchSpot(cfg.spotCode) : Promise.resolve(null),
+  ]);
+
+  // Yahoo includes the current, still-forming daily candle. Pivots are based
+  // on the last completed session, so drop it when its date is today.
+  const todayUtc = new Date().toISOString().slice(0, 10);
+  const lastIsToday =
+    new Date(candles[candles.length - 1].t).toISOString().slice(0, 10) === todayUtc;
+  const completed = lastIsToday ? candles.slice(0, -1) : candles;
+  const session = completed[completed.length - 1] || candles[candles.length - 1];
+
+  const closes = candles.map((c) => c.close);
+  const week52 = candles.slice(-WEEK_52_CANDLES);
+  const pivots = classicPivots(session.high, session.low, session.close);
+  const sma50 = sma(closes, 50);
+  const sma200 = sma(closes, 200);
+  const rsi14 = rsiWilder(closes, 14);
+
+  // Spot-futures basis, so gold levels line up with the spot price shown
+  // at the top of the page. Falls back to raw futures levels if spot is down.
+  const basis = cfg.spotCode && spot !== null ? spot - session.close : 0;
+
+  const shifted = (v) => round(Number.isFinite(v) ? v + basis : null, cfg.decimals);
+
+  return {
+    key,
+    label: cfg.label,
+    updatedAt: new Date().toISOString(),
+    sessionDate: new Date(session.t).toISOString().slice(0, 10),
+    refPrice:
+      cfg.spotCode && spot !== null
+        ? round(spot, cfg.decimals)
+        : shifted(session.close),
+    sessionHigh: shifted(session.high),
+    sessionLow: shifted(session.low),
+    sessionClose: shifted(session.close),
+    pivots: {
+      p: shifted(pivots.p),
+      r1: shifted(pivots.r1),
+      r2: shifted(pivots.r2),
+      r3: shifted(pivots.r3),
+      s1: shifted(pivots.s1),
+      s2: shifted(pivots.s2),
+      s3: shifted(pivots.s3),
+    },
+    sma50: shifted(sma50),
+    sma200: shifted(sma200),
+    rsi14: round(rsi14, 1),
+    week52High: shifted(Math.max(...week52.map((c) => c.high))),
+    week52Low: shifted(Math.min(...week52.map((c) => c.low))),
+    performance: performanceFromCandles(candles),
+    sourceNote: cfg.spotCode
+      ? `Daily candles: Yahoo Finance (${cfg.yahoo}). Levels converted to spot using the live spot-futures basis; indicative, not a broker feed.`
+      : "Daily candles: Yahoo Finance. Daily pivot levels are indicative, not a broker feed.",
+  };
+}
+
+// Shared with the instrument server-render route. Returns the cached payload
+// when fresh, otherwise recomputes it in the background. When a previous
+// payload exists it is served after at most 1.5 s regardless of upstream
+// health: daily levels change once a session, so slightly old numbers beat a
+// page of dashes, and the refresh still updates the cache for later requests.
+export async function computeTechnicals(rawKey) {
+  const key = String(rawKey || "").toLowerCase();
+  const cfg = CONFIG[key];
+  if (!cfg) return null;
+
+  const cached = cache.get(key);
+  if (cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.payload;
+
+  const fresh = buildPayload(key, cfg)
+    .then((payload) => {
+      cache.set(key, { at: Date.now(), payload });
+      return payload;
+    })
+    .catch((err) => {
+      if (cached) return { ...cached.payload, stale: true };
+      throw err;
+    });
+
+  if (cached) {
+    return Promise.race([
+      fresh,
+      new Promise((resolve) =>
+        setTimeout(() => resolve({ ...cached.payload, stale: true }), 1500)
+      ),
+    ]);
+  }
+  return fresh;
+}
+
 export async function onRequestGet(context) {
   const key = (new URL(context.request.url).searchParams.get("key") || "").toLowerCase();
   const cfg = CONFIG[key];
@@ -143,73 +290,10 @@ export async function onRequestGet(context) {
     return json({ error: "Unknown instrument key. Use gold or eur-usd." }, 400, 0);
   }
 
-  const cached = cache.get(key);
-  if (cached && Date.now() - cached.at < CACHE_TTL_MS) {
-    return json(cached.payload, 200, 300);
-  }
-
   try {
-    const [candles, spot] = await Promise.all([
-      fetchDailyCandles(cfg.yahoo),
-      cfg.spotCode ? fetchSpot(cfg.spotCode) : Promise.resolve(null),
-    ]);
-
-    // Yahoo includes the current, still-forming daily candle. Pivots are based
-    // on the last completed session, so drop it when its date is today.
-    const todayUtc = new Date().toISOString().slice(0, 10);
-    const lastIsToday =
-      new Date(candles[candles.length - 1].t).toISOString().slice(0, 10) === todayUtc;
-    const completed = lastIsToday ? candles.slice(0, -1) : candles;
-    const session = completed[completed.length - 1] || candles[candles.length - 1];
-
-    const closes = candles.map((c) => c.close);
-    const pivots = classicPivots(session.high, session.low, session.close);
-    const sma50 = sma(closes, 50);
-    const sma200 = sma(closes, 200);
-    const rsi14 = rsiWilder(closes, 14);
-    const highs = candles.map((c) => c.high);
-    const lows = candles.map((c) => c.low);
-
-    // Spot-futures basis, so gold levels line up with the spot price shown
-    // at the top of the page. Falls back to raw futures levels if spot is down.
-    const basis = cfg.spotCode && spot !== null ? spot - session.close : 0;
-
-    const shifted = (v) => round(Number.isFinite(v) ? v + basis : null, cfg.decimals);
-
-    const payload = {
-      key,
-      label: cfg.label,
-      updatedAt: new Date().toISOString(),
-      sessionDate: new Date(session.t).toISOString().slice(0, 10),
-      refPrice:
-        cfg.spotCode && spot !== null
-          ? round(spot, cfg.decimals)
-          : shifted(session.close),
-      pivots: {
-        p: shifted(pivots.p),
-        r1: shifted(pivots.r1),
-        r2: shifted(pivots.r2),
-        r3: shifted(pivots.r3),
-        s1: shifted(pivots.s1),
-        s2: shifted(pivots.s2),
-        s3: shifted(pivots.s3),
-      },
-      sma50: shifted(sma50),
-      sma200: shifted(sma200),
-      rsi14: round(rsi14, 1),
-      week52High: shifted(Math.max(...highs)),
-      week52Low: shifted(Math.min(...lows)),
-      sourceNote: cfg.spotCode
-        ? `Daily candles: Yahoo Finance (${cfg.yahoo}). Levels converted to spot using the live spot-futures basis; indicative, not a broker feed.`
-        : "Daily candles: Yahoo Finance. Daily pivot levels are indicative, not a broker feed.",
-    };
-
-    cache.set(key, { at: Date.now(), payload });
+    const payload = await computeTechnicals(key);
     return json(payload, 200, 300);
   } catch (err) {
-    if (cached) {
-      return json({ ...cached.payload, stale: true }, 200, 60);
-    }
     return json(
       { error: "Technicals are unavailable right now.", detail: String(err && err.message ? err.message : err) },
       502,

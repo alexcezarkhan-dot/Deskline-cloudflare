@@ -13,9 +13,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>S&amp;P 500 Live Price, Chart &amp; AI Market Analysis | DeskTerminal</title>
-<meta name="description" content="Live S&amp;P 500 index level with chart, DeskAi market brief, daily pivot points, 50/200-day moving averages, RSI, trading hours and a free point value calculator.">
+<meta name="description" content="Live S&amp;P 500 level with chart, DeskAi brief, daily pivots, moving averages, RSI, trading hours and a free point value calculator.">
 <meta name="keywords" content="S&amp;P 500 today, S&amp;P 500 live, US500, SPX, S&amp;P 500 chart, S&amp;P 500 forecast, S&amp;P 500 news, S&amp;P 500 technical analysis, S&amp;P 500 pivot points">
-<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="author" content="DeskTerminal">
 <meta name="theme-color" content="#0E1116">
 <link rel="canonical" href="https://deskterminal.com/indices/sp500/">
@@ -126,6 +126,8 @@
   ]
 }
 </script>
+<link rel="preconnect" href="https://s3.tradingview.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="../../assets/instrument-styles.css?v=20261202">
 <style>
 
@@ -597,8 +599,8 @@
 <div id="instrumentSeo" data-key="sp500" data-decimals="2" data-countries="USD" data-value-per-lot="1" data-units-per-lot="1" data-unit-label="contracts" hidden></div>
 
 <div class="instrument-hero">
-  <h1 id="instTitle">S&amp;P 500 Live Price, Chart &amp; AI Market Analysis</h1>
-  <div class="subtitle mono" id="instSubtitle">S&amp;P 500 index · US dollars per point</div>
+  <h1 id="instTitle">S&amp;P 500 Price Today, Live Chart &amp; AI Market Analysis</h1>
+  <div class="subtitle mono" id="instSubtitle">S&amp;P 500 price today · US 500 index</div>
   <div class="hero-price-row">
     <div class="hero-price mono" id="heroPrice">Loading…</div>
     <div class="hero-change mono" id="heroChange">—</div>
@@ -615,12 +617,12 @@
 </div>
 
 <section class="section">
-  <div class="section-label">Live Chart</div>
+  <h2 class="section-label">S&P 500 Live Chart</h2>
   <div class="chart-panel"><div id="chartContainer" style="height:100%;width:100%;"></div></div>
 </section>
 
 <section class="section" id="deskai-brief">
-  <div class="section-label">DeskAi Daily Market Brief</div>
+  <h2 class="section-label">S&P 500 Daily Market Brief</h2>
   <div class="brief-meta">
     <span class="live-dot"></span>
     <span>Generated from live price data</span>
@@ -700,7 +702,7 @@
     </div>
     <div class="prose">
       <h3>What is the S&P 500?</h3>
-      <p>The S&P 500 is a market-cap-weighted index of 500 large US companies. It is the benchmark for US equities, tracked by the SPY ETF and the ES futures contract, and is dominated by mega-cap technology names.</p>
+      <p>The S&P 500 is a market-cap-weighted index of 500 large US companies. It is the benchmark for US equities, tracked by the SPY ETF and the ES futures contract, and is dominated by mega-cap technology names. The index is also written SP500 and quoted on some platforms as US 500; the S&amp;P 500 live quote above updates during the US cash session, so the S&amp;P 500 today is always current.</p>
       <h3>What moves the S&P 500?</h3>
       <p>Corporate earnings, Federal Reserve policy and rate expectations, inflation and growth data, and the concentration of mega-cap technology. Rising yields usually pressure valuations; loose liquidity and strong earnings lift them.</p>
       <h3>How is the S&P 500 quoted?</h3>
@@ -727,22 +729,22 @@
       </div>
     </div>
     <div class="calc-grid">
-      <div class="calc-out"><div class="calc-out-label">Risk amount</div><div class="calc-out-value" id="calcOutRisk">—</div></div>
-      <div class="calc-out"><div class="calc-out-label">Position size</div><div class="calc-out-value" id="calcOutLots">—</div></div>
-      <div class="calc-out"><div class="calc-out-label">Index exposure</div><div class="calc-out-value" id="calcOutUnits">—</div></div>
-      <div class="calc-out"><div class="calc-out-label">Stop value (1 lot)</div><div class="calc-out-value" id="calcOutValue">—</div></div>
+      <div class="calc-out"><div class="calc-out-label">Risk amount</div><div class="calc-out-value" id="calcOutRisk">$100.00</div></div>
+      <div class="calc-out"><div class="calc-out-label">Position size</div><div class="calc-out-value" id="calcOutLots">10.00 lots</div></div>
+      <div class="calc-out"><div class="calc-out-label">Index exposure</div><div class="calc-out-value" id="calcOutUnits">10.00 contracts</div></div>
+      <div class="calc-out"><div class="calc-out-label">Stop value (1 lot)</div><div class="calc-out-value" id="calcOutValue">$10.00</div></div>
     </div>
     <p class="content-note">On a 1-index-point CFD a 1-point move is $1; on an E-mini ES contract it is $50 and on a Micro E-mini $5. Broker contract sizes vary — confirm the spec before you trade. Not a recommendation.</p>
   </div>
 </section>
 
 <section class="section">
-  <div class="section-label">Latest News — S&P 500</div>
+  <h2 class="section-label">Latest S&P 500 News</h2>
   <div class="news-grid" id="newsGrid"><p class="insight-loading">Loading headlines…</p></div>
 </section>
 
 <section class="section">
-  <div class="section-label">Related Economic Events</div>
+  <h2 class="section-label">S&P 500 Economic Events</h2>
   <div class="events-table">
     <div class="events-header-row">
       <span>Date</span><span>Currency</span><span></span><span>Event</span>
@@ -753,12 +755,13 @@
 </section>
 
 <section class="section">
-  <div class="section-label">Historical Performance</div>
+  <h2 class="section-label">S&P 500 Historical Performance</h2>
   <div class="perf-grid" id="perfGrid"></div>
+  <p class="content-note" id="perfNote">Performance is calculated from daily closing prices over each period (source: Yahoo Finance). Past performance is not a guide to future returns.</p>
 </section>
 
 <section class="section" id="correlated">
-  <h2 class="section-label">Correlated Markets</h2>
+  <h2 class="section-label">Related Markets</h2>
   <div class="corr-grid" id="relatedGrid"></div>
   <p class="content-note">The S&P 500 trades with global risk appetite: it usually rises alongside the Nasdaq and falls with the yen as a funding currency, while gold and the dollar often move the other way. Prices above are indicative quotes from the Market terminal.</p>
 </section>

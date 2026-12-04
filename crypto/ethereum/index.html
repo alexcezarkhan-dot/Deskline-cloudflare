@@ -13,9 +13,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ethereum (ETH/USD) Live Price, Chart &amp; AI Market Analysis | DeskTerminal</title>
-<meta name="description" content="Live ethereum price (ETH/USD) with chart, DeskAi market brief, daily pivot points, 50/200-day moving averages, RSI, trading hours and a free position size calculator.">
+<meta name="description" content="Live Ethereum price (ETH/USD) with chart, DeskAi brief, daily pivots, moving averages, RSI, trading hours and a position size calculator.">
 <meta name="keywords" content="ethereum price today, ETH/USD live price, ETHUSD, ethereum price live, ethereum chart, ethereum forecast, ethereum news, ethereum technical analysis">
-<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="author" content="DeskTerminal">
 <meta name="theme-color" content="#0E1116">
 <link rel="canonical" href="https://deskterminal.com/crypto/ethereum/">
@@ -126,6 +126,8 @@
   ]
 }
 </script>
+<link rel="preconnect" href="https://s3.tradingview.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="../../assets/instrument-styles.css?v=20261202">
 <style>
 
@@ -597,8 +599,8 @@
 <div id="instrumentSeo" data-key="ethereum" data-decimals="2" data-countries="USD" data-value-per-lot="1" data-units-per-lot="1" data-unit-label="ETH" hidden></div>
 
 <div class="instrument-hero">
-  <h1 id="instTitle">Ethereum (ETH/USD) Live Price, Chart &amp; AI Market Analysis</h1>
-  <div class="subtitle mono" id="instSubtitle">Ethereum spot · US dollar per ETH</div>
+  <h1 id="instTitle">Ethereum (ETH/USD) Price Today, Live Chart &amp; AI Market Analysis</h1>
+  <div class="subtitle mono" id="instSubtitle">Ethereum price today · ETH price in USD</div>
   <div class="hero-price-row">
     <div class="hero-price mono" id="heroPrice">Loading…</div>
     <div class="hero-change mono" id="heroChange">—</div>
@@ -615,12 +617,12 @@
 </div>
 
 <section class="section">
-  <div class="section-label">Live Chart</div>
+  <h2 class="section-label">Ethereum Live Chart</h2>
   <div class="chart-panel"><div id="chartContainer" style="height:100%;width:100%;"></div></div>
 </section>
 
 <section class="section" id="deskai-brief">
-  <div class="section-label">DeskAi Daily Market Brief</div>
+  <h2 class="section-label">Ethereum Daily Market Brief</h2>
   <div class="brief-meta">
     <span class="live-dot"></span>
     <span>Generated from live price data</span>
@@ -700,7 +702,7 @@
     </div>
     <div class="prose">
       <h3>What is ETH/USD?</h3>
-      <p>ETH/USD is the dollar price of one ether, the native asset of the Ethereum network. Ether is used to pay gas fees and to stake, and it underpins much of the decentralised-finance market.</p>
+      <p>ETH/USD is the dollar price of one ether, the native asset of the Ethereum network. Ether is used to pay gas fees and to stake, and it underpins much of the decentralised-finance market. The ethereum live price above is quoted in US dollars as ETH USD or ETHUSD, and the ethereum rate today updates around the clock.</p>
       <h3>What moves ether?</h3>
       <p>Bitcoin's direction is the dominant force, but ether adds network-specific drivers: upgrades, fees and staking yields, ETF and institutional flows, and DeFi activity. It is typically a higher-beta play on the same crypto cycle.</p>
       <h3>How is ether quoted?</h3>
@@ -727,22 +729,22 @@
       </div>
     </div>
     <div class="calc-grid">
-      <div class="calc-out"><div class="calc-out-label">Risk amount</div><div class="calc-out-value" id="calcOutRisk">—</div></div>
-      <div class="calc-out"><div class="calc-out-label">Position size</div><div class="calc-out-value" id="calcOutLots">—</div></div>
-      <div class="calc-out"><div class="calc-out-label">Ethereum exposure</div><div class="calc-out-value" id="calcOutUnits">—</div></div>
-      <div class="calc-out"><div class="calc-out-label">Stop value (1 lot)</div><div class="calc-out-value" id="calcOutValue">—</div></div>
+      <div class="calc-out"><div class="calc-out-label">Risk amount</div><div class="calc-out-value" id="calcOutRisk">$100.00</div></div>
+      <div class="calc-out"><div class="calc-out-label">Position size</div><div class="calc-out-value" id="calcOutLots">4.00 lots</div></div>
+      <div class="calc-out"><div class="calc-out-label">Ethereum exposure</div><div class="calc-out-value" id="calcOutUnits">4.00 ETH</div></div>
+      <div class="calc-out"><div class="calc-out-label">Stop value (1 lot)</div><div class="calc-out-value" id="calcOutValue">$25.00</div></div>
     </div>
     <p class="content-note">Sizing aid only, assuming a US-dollar account. A $1 move in ETH is $1 per 1 ETH on most broker CFDs; brokers often define a contract differently, so check the spec. Not a recommendation.</p>
   </div>
 </section>
 
 <section class="section">
-  <div class="section-label">Latest News — Ethereum (ETH)</div>
+  <h2 class="section-label">Latest Ethereum News</h2>
   <div class="news-grid" id="newsGrid"><p class="insight-loading">Loading headlines…</p></div>
 </section>
 
 <section class="section">
-  <div class="section-label">Related Economic Events</div>
+  <h2 class="section-label">Ethereum Economic Events</h2>
   <div class="events-table">
     <div class="events-header-row">
       <span>Date</span><span>Currency</span><span></span><span>Event</span>
@@ -753,12 +755,13 @@
 </section>
 
 <section class="section">
-  <div class="section-label">Historical Performance</div>
+  <h2 class="section-label">Ethereum Historical Performance</h2>
   <div class="perf-grid" id="perfGrid"></div>
+  <p class="content-note" id="perfNote">Performance is calculated from daily closing prices over each period (source: Yahoo Finance). Past performance is not a guide to future returns.</p>
 </section>
 
 <section class="section" id="correlated">
-  <h2 class="section-label">Correlated Markets</h2>
+  <h2 class="section-label">Related Markets</h2>
   <div class="corr-grid" id="relatedGrid"></div>
   <p class="content-note">Ether is high-beta to bitcoin and to risk assets like the Nasdaq. It usually leads on the way up and falls harder than bitcoin in risk-off episodes. Prices above are indicative quotes from the Market terminal.</p>
 </section>

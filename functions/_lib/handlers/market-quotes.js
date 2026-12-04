@@ -127,9 +127,12 @@ function toQuote(meta) {
   };
 }
 
-export async function handler () {
+// Shared by the public endpoint and by server-side rendering, so an
+// instrument page never makes a second round-trip for data the terminal
+// already has. Returns null when no quote could be built.
+export async function loadQuotes () {
   if (cache && Date.now() - cache.at < CACHE_TTL) {
-    return json(200, cache.payload);
+    return cache.payload;
   }
 
   const yahooSymbols = [...new Set(Object.values(YAHOO_MAP))];
@@ -183,10 +186,21 @@ export async function handler () {
   });
 
   if (!Object.keys(quotes).length) {
-    return json(502, { error: "Quotes are unavailable right now." });
+    return cache ? cache.payload : null;
   }
 
   const payload = { updatedAt: new Date().toISOString(), quotes };
   cache = { at: Date.now(), payload };
-  return json(200, payload);
+  return payload;
+}
+
+export async function handler () {
+  try {
+    const payload = await loadQuotes();
+    if (!payload) return json(502, { error: "Quotes are unavailable right now." });
+    return json(200, payload);
+  } catch (err) {
+    if (cache) return json(200, cache.payload);
+    return json(502, { error: "Quotes are unavailable right now." });
+  }
 };

@@ -15,7 +15,7 @@
 <title>USD/CHF Live Price, Chart &amp; AI Market Analysis | DeskTerminal</title>
 <meta name="description" content="Live USD/CHF rate with chart, DeskAi market brief, daily pivot points, 50/200-day moving averages, RSI, trading hours, pip value and position size.">
 <meta name="keywords" content="USD/CHF, USDCHF live price, us dollar swiss franc, USD/CHF chart, USD/CHF forecast, USD/CHF news, USD/CHF technical analysis, usdchf pip value">
-<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="author" content="DeskTerminal">
 <meta name="theme-color" content="#0E1116">
 <link rel="canonical" href="https://deskterminal.com/forex/usd-chf/">
@@ -126,6 +126,8 @@
   ]
 }
 </script>
+<link rel="preconnect" href="https://s3.tradingview.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="../../assets/instrument-styles.css?v=20261202">
 <style>
 
@@ -597,8 +599,8 @@
 <div id="instrumentSeo" data-key="usd-chf" data-decimals="4" data-countries="USD,CHF" data-value-per-lot="11.4" data-units-per-lot="100000" data-unit-label="USD" hidden></div>
 
 <div class="instrument-hero">
-  <h1 id="instTitle">USD/CHF Live Price, Chart &amp; AI Market Analysis</h1>
-  <div class="subtitle mono" id="instSubtitle">US dollar vs Swiss franc · USD/CHF</div>
+  <h1 id="instTitle">USD/CHF Price Today, Live Chart &amp; AI Market Analysis</h1>
+  <div class="subtitle mono" id="instSubtitle">Swiss franc rate today · USD/CHF</div>
   <div class="hero-price-row">
     <div class="hero-price mono" id="heroPrice">Loading…</div>
     <div class="hero-change mono" id="heroChange">—</div>
@@ -615,12 +617,12 @@
 </div>
 
 <section class="section">
-  <div class="section-label">Live Chart</div>
+  <h2 class="section-label">USD/CHF Live Chart</h2>
   <div class="chart-panel"><div id="chartContainer" style="height:100%;width:100%;"></div></div>
 </section>
 
 <section class="section" id="deskai-brief">
-  <div class="section-label">DeskAi Daily Market Brief</div>
+  <h2 class="section-label">USD/CHF Daily Market Brief</h2>
   <div class="brief-meta">
     <span class="live-dot"></span>
     <span>Generated from live price data</span>
@@ -701,7 +703,7 @@
     </div>
     <div class="prose">
       <h3>What is USD/CHF?</h3>
-      <p>USD/CHF quotes how many Swiss francs one US dollar buys. The franc is a classic safe-haven currency, so the pair often falls when investors seek protection and rises when risk appetite improves.</p>
+      <p>USD/CHF quotes how many Swiss francs one US dollar buys. The franc is a classic safe-haven currency, so the pair often falls when investors seek protection and rises when risk appetite improves. It is also written USD CHF or USDCHF and is known as the dollar franc or Swiss franc rate.</p>
       <h3>What moves USD/CHF?</h3>
       <p>The gap between Federal Reserve and Swiss National Bank policy, Swiss inflation and trade data, and European risk sentiment dominate. Because Switzerland sits inside the euro area's trading orbit, EUR/USD moves spill into USD/CHF.</p>
       <h3>How is USD/CHF quoted?</h3>
@@ -728,22 +730,22 @@
       </div>
     </div>
     <div class="calc-grid">
-      <div class="calc-out"><div class="calc-out-label">Risk amount</div><div class="calc-out-value" id="calcOutRisk">—</div></div>
-      <div class="calc-out"><div class="calc-out-label">Position size</div><div class="calc-out-value" id="calcOutLots">—</div></div>
-      <div class="calc-out"><div class="calc-out-label">US dollar exposure</div><div class="calc-out-value" id="calcOutUnits">—</div></div>
-      <div class="calc-out"><div class="calc-out-label">Stop value (1 lot)</div><div class="calc-out-value" id="calcOutValue">—</div></div>
+      <div class="calc-out"><div class="calc-out-label">Risk amount</div><div class="calc-out-value" id="calcOutRisk">$100.00</div></div>
+      <div class="calc-out"><div class="calc-out-label">Position size</div><div class="calc-out-value" id="calcOutLots">0.44 lots</div></div>
+      <div class="calc-out"><div class="calc-out-label">US dollar exposure</div><div class="calc-out-value" id="calcOutUnits">43,860 USD</div></div>
+      <div class="calc-out"><div class="calc-out-label">Stop value (1 lot)</div><div class="calc-out-value" id="calcOutValue">$228.00</div></div>
     </div>
     <p class="content-note">Sizing aid only, assuming a US-dollar account. One standard lot is 100,000 USD, where one pip is worth about CHF 10 — roughly $11.40 at current franc rates. Confirm your broker's contract terms before you trade. Not a recommendation.</p>
   </div>
 </section>
 
 <section class="section">
-  <div class="section-label">Latest News — USD/CHF</div>
+  <h2 class="section-label">Latest USD/CHF News</h2>
   <div class="news-grid" id="newsGrid"><p class="insight-loading">Loading headlines…</p></div>
 </section>
 
 <section class="section">
-  <div class="section-label">Related Economic Events</div>
+  <h2 class="section-label">USD/CHF Economic Events</h2>
   <div class="events-table">
     <div class="events-header-row">
       <span>Date</span><span>Currency</span><span></span><span>Event</span>
@@ -754,12 +756,13 @@
 </section>
 
 <section class="section">
-  <div class="section-label">Historical Performance</div>
+  <h2 class="section-label">USD/CHF Historical Performance</h2>
   <div class="perf-grid" id="perfGrid"></div>
+  <p class="content-note" id="perfNote">Performance is calculated from daily closing prices over each period (source: Yahoo Finance). Past performance is not a guide to future returns.</p>
 </section>
 
 <section class="section" id="correlated">
-  <h2 class="section-label">Correlated Markets</h2>
+  <h2 class="section-label">Related Markets</h2>
   <div class="corr-grid" id="relatedGrid"></div>
   <p class="content-note">USD/CHF often moves inversely to gold and to risk appetite, and closely with EUR/USD because the Swiss and euro economies are deeply linked. Prices above are indicative quotes from the Market terminal.</p>
 </section>

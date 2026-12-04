@@ -15,7 +15,7 @@
 <title>USD/CAD Live Price, Chart &amp; AI Market Analysis | DeskTerminal</title>
 <meta name="description" content="Live USD/CAD rate with chart, DeskAi market brief, daily pivot points, 50/200-day moving averages, RSI, trading hours, pip value and position size.">
 <meta name="keywords" content="USD/CAD, USDCAD live price, us dollar canadian dollar, USD/CAD chart, USD/CAD forecast, USD/CAD news, USD/CAD technical analysis, usdcad pip value">
-<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="author" content="DeskTerminal">
 <meta name="theme-color" content="#0E1116">
 <link rel="canonical" href="https://deskterminal.com/forex/usd-cad/">
@@ -126,6 +126,8 @@
   ]
 }
 </script>
+<link rel="preconnect" href="https://s3.tradingview.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="../../assets/instrument-styles.css?v=20261202">
 <style>
 
@@ -597,8 +599,8 @@
 <div id="instrumentSeo" data-key="usd-cad" data-decimals="4" data-countries="USD,CAD" data-value-per-lot="7.15" data-units-per-lot="100000" data-unit-label="USD" hidden></div>
 
 <div class="instrument-hero">
-  <h1 id="instTitle">USD/CAD Live Price, Chart &amp; AI Market Analysis</h1>
-  <div class="subtitle mono" id="instSubtitle">US dollar vs Canadian dollar · USD/CAD</div>
+  <h1 id="instTitle">USD/CAD Price Today, Live Chart &amp; AI Market Analysis</h1>
+  <div class="subtitle mono" id="instSubtitle">Canadian dollar rate today · USD/CAD</div>
   <div class="hero-price-row">
     <div class="hero-price mono" id="heroPrice">Loading…</div>
     <div class="hero-change mono" id="heroChange">—</div>
@@ -615,12 +617,12 @@
 </div>
 
 <section class="section">
-  <div class="section-label">Live Chart</div>
+  <h2 class="section-label">USD/CAD Live Chart</h2>
   <div class="chart-panel"><div id="chartContainer" style="height:100%;width:100%;"></div></div>
 </section>
 
 <section class="section" id="deskai-brief">
-  <div class="section-label">DeskAi Daily Market Brief</div>
+  <h2 class="section-label">USD/CAD Daily Market Brief</h2>
   <div class="brief-meta">
     <span class="live-dot"></span>
     <span>Generated from live price data</span>
@@ -701,7 +703,7 @@
     </div>
     <div class="prose">
       <h3>What is USD/CAD?</h3>
-      <p>USD/CAD quotes Canadian dollars per US dollar. Canada is a major oil exporter, so the pair is closely tied to WTI crude and is often called the oil-trade because higher oil usually strengthens the loonie.</p>
+      <p>USD/CAD quotes Canadian dollars per US dollar. Canada is a major oil exporter, so the pair is closely tied to WTI crude and is often called the oil-trade because higher oil usually strengthens the loonie. It is also written USD CAD or USDCAD, the Canadian dollar rate is nicknamed the loonie, and the reverse CAD to USD quote is simply the inverse. Today's USD/CAD analysis is summarised in the DeskAi brief above.</p>
       <h3>What moves USD/CAD?</h3>
       <p>The Bank of Canada–Federal Reserve policy gap, Canadian inflation and employment data, crude oil prices and US–Canada trade flows. A stronger dollar or falling oil typically lifts USD/CAD.</p>
       <h3>How is USD/CAD quoted?</h3>
@@ -728,22 +730,22 @@
       </div>
     </div>
     <div class="calc-grid">
-      <div class="calc-out"><div class="calc-out-label">Risk amount</div><div class="calc-out-value" id="calcOutRisk">—</div></div>
-      <div class="calc-out"><div class="calc-out-label">Position size</div><div class="calc-out-value" id="calcOutLots">—</div></div>
-      <div class="calc-out"><div class="calc-out-label">US dollar exposure</div><div class="calc-out-value" id="calcOutUnits">—</div></div>
-      <div class="calc-out"><div class="calc-out-label">Stop value (1 lot)</div><div class="calc-out-value" id="calcOutValue">—</div></div>
+      <div class="calc-out"><div class="calc-out-label">Risk amount</div><div class="calc-out-value" id="calcOutRisk">$100.00</div></div>
+      <div class="calc-out"><div class="calc-out-label">Position size</div><div class="calc-out-value" id="calcOutLots">0.70 lots</div></div>
+      <div class="calc-out"><div class="calc-out-label">US dollar exposure</div><div class="calc-out-value" id="calcOutUnits">69,930 USD</div></div>
+      <div class="calc-out"><div class="calc-out-label">Stop value (1 lot)</div><div class="calc-out-value" id="calcOutValue">$143.00</div></div>
     </div>
     <p class="content-note">Sizing aid only, assuming a US-dollar account. One standard lot is 100,000 USD, where one pip is worth about CAD 10 — roughly $7.15 at current rates. Confirm your broker's contract terms before you trade. Not a recommendation.</p>
   </div>
 </section>
 
 <section class="section">
-  <div class="section-label">Latest News — USD/CAD</div>
+  <h2 class="section-label">Latest USD/CAD News</h2>
   <div class="news-grid" id="newsGrid"><p class="insight-loading">Loading headlines…</p></div>
 </section>
 
 <section class="section">
-  <div class="section-label">Related Economic Events</div>
+  <h2 class="section-label">USD/CAD Economic Events</h2>
   <div class="events-table">
     <div class="events-header-row">
       <span>Date</span><span>Currency</span><span></span><span>Event</span>
@@ -754,12 +756,13 @@
 </section>
 
 <section class="section">
-  <div class="section-label">Historical Performance</div>
+  <h2 class="section-label">USD/CAD Historical Performance</h2>
   <div class="perf-grid" id="perfGrid"></div>
+  <p class="content-note" id="perfNote">Performance is calculated from daily closing prices over each period (source: Yahoo Finance). Past performance is not a guide to future returns.</p>
 </section>
 
 <section class="section" id="correlated">
-  <h2 class="section-label">Correlated Markets</h2>
+  <h2 class="section-label">Related Markets</h2>
   <div class="corr-grid" id="relatedGrid"></div>
   <p class="content-note">USD/CAD is the crude-oil pair: WTI strength usually pulls the loonie up, while gold and US equities move on the same growth and dollar impulses. Prices above are indicative quotes from the Market terminal.</p>
 </section>
