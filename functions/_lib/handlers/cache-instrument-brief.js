@@ -17,6 +17,23 @@ import { readNewsPosts, pickNews } from "./render-instrument.js";
 
 const INSTRUMENTS = globalThis.INSTRUMENTS || {};
 
+// Dashboard copy/paste routinely carries a trailing newline (or surrounding
+// quotes) into a secret. Compare the meaningful characters only.
+function normalizeSecret (value) {
+  return String(value || "").trim().replace(/^["']|["']$/g, "");
+}
+
+// Short non-reversible fingerprint used only in the 401 body so a mismatched
+// secret can be diagnosed from the workflow log without printing either value.
+function tag (value) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < value.length; i++) {
+    h ^= value.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, "0");
+}
+
 function json (statusCode, payload) {
   return {
     statusCode,
@@ -30,13 +47,14 @@ export async function handler (event) {
     return json(405, { error: "Method Not Allowed" });
   }
 
-  const token = process.env.BRIEF_TOKEN;
+  const token = normalizeSecret(process.env.BRIEF_TOKEN);
   if (!token) {
     return json(503, { error: "BRIEF_TOKEN is not configured in the Cloudflare environment." });
   }
   const auth = (event.headers && (event.headers.authorization || event.headers.Authorization)) || "";
-  if (auth !== `Bearer ${token}`) {
-    return json(401, { error: "Unauthorized" });
+  const presented = normalizeSecret(auth.replace(/^Bearer\s+/i, ""));
+  if (presented !== token) {
+    return json(401, { error: "Unauthorized", tokenLength: token.length, presentedLength: presented.length, tokenTag: tag(token), presentedTag: tag(presented) });
   }
 
   const params = event.queryStringParameters || {};
