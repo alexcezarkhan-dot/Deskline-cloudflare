@@ -1,30 +1,46 @@
 // DeskTerminal — Server-rendered homepage
 // -----------------------------------------------------------------------
-// The homepage's Latest News card is filled in on the server from the same
-// published news_posts rows the browser would fetch, so the headlines are in
-// the first HTML response (visible immediately, crawlable, and no
-// "Loading…" text or layout jump). The static index.html is read from the
-// asset store so there is no second copy that can drift. Anything that goes
-// wrong falls back to the plain static page, which fills itself in with JS.
+// The homepage's data cards are filled in on the server so the first HTML
+// response already carries the news headlines, the session timeline,
+// today's economic events and the market scanner values — visible
+// immediately, crawlable, and with no "Loading…" text or layout jump. The
+// static index.html is read from the asset store so there is no second copy
+// that can drift. Every fragment is best-effort: a slow or failed feed
+// leaves an honest "updating" line, and the browser refreshers still run.
 
 import { supabaseBase } from "../supabase.js";
+import {
+  cachedFragment,
+  escapeHtml,
+  loadScannerPayload,
+  loadTodayEvents,
+  renderEvents,
+  renderHomeDate,
+  renderScanner,
+  renderSessions,
+} from "./home-widgets.js";
 
 const NEWS_PLACEHOLDER =
-  '<div id="homeNewsPreview" class="home-card-loading">Loading latest headlines…</div>';
+  '<div id="homeNewsPreview" class="home-card-loading">Latest headlines are updating — refresh in a moment.</div>';
+const EVENTS_PLACEHOLDER =
+  '<div id="homeCalendarPreview" class="home-card-loading">Today\'s events are updating — refresh in a moment.</div>';
+const SCANNER_PLACEHOLDER =
+  '<table class="scanner-table" id="scannerTable"><!--SSR_SCANNER--></table>';
+const SCANNER_FALLBACK =
+  '<table class="scanner-table" id="scannerTable"><tbody><tr><td class="home-card-loading scanner-loading">Scanner data is updating — refresh in a moment.</td></tr></tbody></table>';
+const SCANNER_STAMP = '<div class="scanner-stamp" id="scannerStamp"></div>';
+const SESSIONS_WIDGET = '<div class="sessions-widget" id="sessionsWidget">';
+const SESSIONS_STATUS = '<div class="sessions-live" id="sessionsStatus" role="status" aria-live="polite">';
+const SESSIONS_STATUS_TEXT = '<span id="sessionsStatusText">Market open</span>';
+
 const CSS_LINK = '<link rel="stylesheet" href="assets/site.css">';
 const IMPACT_LABEL = { high: "High impact", medium: "Medium impact", low: "Low impact" };
 const CACHE_SECONDS = 60;
-const SUPABASE_TIMEOUT_MS = 1500; // never let a slow database hold up the page
-
-function escapeHtml(str) {
-  if (str === null || str === undefined) return "";
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+const NEWS_TIMEOUT_MS = 1800;
+const SCANNER_TIMEOUT_MS = 2500;
+const CALENDAR_TIMEOUT_MS = 1800;
+const SCANNER_TTL_MS = 150000;
+const CALENDAR_TTL_MS = 300000;
 
 // Same wording as newsTimeAgo() in index.html ("9 min ago", "2 hrs ago").
 function timeAgo(iso) {
@@ -42,7 +58,7 @@ function timeAgo(iso) {
 // Markup identical to loadHomeNewsPreview() in index.html.
 function renderItem(item) {
   const title = escapeHtml(item.title || "");
-  const link = item.slug ? "/news/" + encodeURIComponent(item.slug) : "news.html";
+  const link = item.slug ? "/news/" + encodeURIComponent(item.slug) : "/news";
   const ago = timeAgo(item.published_at);
   const level = item.impact || (item.breaking ? "high" : "");
   const tip = IMPACT_LABEL[level] || "";
@@ -60,32 +76,11 @@ function renderItem(item) {
       </div>`;
 }
 
-export async function handler(event, context) {
-  const edge = typeof caches !== "undefined" ? caches.default : null;
-  const cacheKey = new Request(new URL("/__ssr/home", context.request.url).toString());
-
-  if (edge) {
-    const hit = await edge.match(cacheKey);
-    if (hit) return hit;
-  }
-
-  const supabaseUrl = supabaseBase();
-  const anonKey = process.env.SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !anonKey) return context.next();
-
-  let html;
-  try {
-    const assetRes = await context.env.ASSETS.fetch(new URL("/index.html", context.request.url));
-    if (!assetRes.ok) throw new Error(`static asset returned ${assetRes.status}`);
-    html = await assetRes.text();
-  } catch (err) {
-    return context.next();
-  }
-  if (!html.includes(NEWS_PLACEHOLDER)) return context.next();
-
+async function fetchNews(supabaseUrl, anonKey) {
+  if (!supabaseUrl || !anonKey) return [];
   let items = [];
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), SUPABASE_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), NEWS_TIMEOUT_MS);
   try {
     const query =
       "select=title,slug,category,published_at,impact,breaking&status=eq.published&order=published_at.desc&limit=12";
@@ -102,13 +97,105 @@ export async function handler(event, context) {
       }
     }
   } catch (err) {
-    // Timeout or network error: serve the static page, the browser fills it in.
+    // Timeout or network error: the honest fallback line stays and the
+    // browser fills the card in.
   } finally {
     clearTimeout(timer);
   }
-  if (!items.length) return context.next();
+  return items;
+}
 
-  html = html.replace(NEWS_PLACEHOLDER, `<div id="homeNewsPreview">${items.map(renderItem).join("")}</div>`);
+// Bound each feed so one slow upstream cannot hold the first paint.
+function withBudget(promise, ms) {
+  return Promise.race([
+    Promise.resolve(promise).catch(() => null),
+    new Promise((resolve) => setTimeout(() => resolve(null), ms)),
+  ]);
+}
+
+export async function handler(event, context) {
+  const edge = typeof caches !== "undefined" ? caches.default : null;
+  const cacheKey = new Request(new URL("/__ssr/home", context.request.url).toString());
+
+  if (edge) {
+    const hit = await edge.match(cacheKey);
+    if (hit) return hit;
+  }
+
+  let html;
+  try {
+    const assetRes = await context.env.ASSETS.fetch(new URL("/index.html", context.request.url));
+    if (!assetRes.ok) throw new Error(`static asset returned ${assetRes.status}`);
+    html = await assetRes.text();
+  } catch (err) {
+    return context.next();
+  }
+  if (!html.includes(NEWS_PLACEHOLDER)) return context.next();
+
+  const now = new Date();
+  const requestUrl = context.request.url;
+  const waitUntil = context.waitUntil ? context.waitUntil.bind(context) : null;
+  const dayKey = now.toISOString().slice(0, 10);
+
+  const newsPromise = cachedFragment(
+    edge, requestUrl, "/__ssr/data/news", 60000,
+    async () => {
+      const rows = await fetchNews(supabaseBase(), process.env.SUPABASE_ANON_KEY);
+      return rows.length ? rows : null;
+    },
+    waitUntil, 900000
+  );
+  const scannerPromise = cachedFragment(
+    edge, requestUrl, "/__ssr/data/scanner", SCANNER_TTL_MS, loadScannerPayload, waitUntil
+  );
+  const calendarPromise = cachedFragment(
+    edge, requestUrl, `/__ssr/data/calendar-${dayKey}`, CALENDAR_TTL_MS, () => loadTodayEvents(now), waitUntil
+  );
+
+  const [items, scanner, events] = await Promise.all([
+    withBudget(newsPromise, NEWS_TIMEOUT_MS),
+    withBudget(scannerPromise, SCANNER_TIMEOUT_MS),
+    withBudget(calendarPromise, CALENDAR_TIMEOUT_MS),
+  ]);
+
+  // Sessions need no network — they are always printed.
+  const sessions = renderSessions(now);
+  html = html
+    .replace("<!--SSR_DATE-->", renderHomeDate(now))
+    .replace("<!--SSR_SESSIONS_BAR-->", sessions.bar)
+    .replace("<!--SSR_SESSIONS_TAG-->", sessions.tag)
+    .replace("<!--SSR_SESSIONS_HOURS-->", sessions.hours)
+    .replace("<!--SSR_SESSIONS_SUMMARY-->", sessions.summary)
+    .replace(SESSIONS_STATUS_TEXT, `<span id="sessionsStatusText">${sessions.statusText}</span>`);
+  if (sessions.closed) {
+    html = html
+      .replace(SESSIONS_STATUS, '<div class="sessions-live closed" id="sessionsStatus" role="status" aria-live="polite">')
+      .replace(SESSIONS_WIDGET, '<div class="sessions-widget is-closed" id="sessionsWidget">');
+  }
+
+  const eventsHtml = renderEvents(events, now);
+  if (eventsHtml) {
+    html = html.replace(EVENTS_PLACEHOLDER, `<div id="homeCalendarPreview">${eventsHtml}</div>`);
+  }
+
+  const scannerHtml = renderScanner(scanner, now);
+  if (scannerHtml) {
+    html = html
+      .replace(SCANNER_PLACEHOLDER, `<table class="scanner-table" id="scannerTable">${scannerHtml.table}</table>`)
+      .replace(SCANNER_STAMP, `<div class="scanner-stamp" id="scannerStamp">${scannerHtml.stamp}</div>`)
+      .replace("Majors · last 6 hr", `Majors · last ${scannerHtml.windowLabel}`)
+      .replace(">Last 6 hr<", `>Last ${scannerHtml.windowLabel}<`);
+    if (scannerHtml.strength) html = html.replace("<!--SSR_STRENGTH-->", scannerHtml.strength);
+  } else {
+    html = html.replace(SCANNER_PLACEHOLDER, SCANNER_FALLBACK);
+  }
+
+  if (Array.isArray(items) && items.length) {
+    html = html.replace(NEWS_PLACEHOLDER, `<div id="homeNewsPreview">${items.map(renderItem).join("")}</div>`);
+  }
+
+  // No widget marker ever reaches the visitor, even if a fragment failed.
+  html = html.replace(/<!--SSR_[A-Z_]+-->/g, "");
 
   // Inline site.css (29 KB, no url()/@import inside) so the page's last
   // render-blocking request disappears. Same position, so the cascade is

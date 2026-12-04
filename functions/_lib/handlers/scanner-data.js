@@ -194,7 +194,12 @@ export async function handler () {
         candles: s.candles,
       };
     });
-    return json(200, { pairs, strength: buildStrength(usdChange), window: "6h" });
+    return json(200, {
+      pairs,
+      strength: buildStrength(usdChange),
+      window: "6h",
+      updatedAt: new Date().toISOString(),
+    });
   }
 
   const supabaseUrl = supabaseBase();
@@ -227,7 +232,11 @@ export async function handler () {
     if (!built.pairs.length) {
       return json(502, { error: "No snapshot data collected yet — check back shortly." });
     }
-    return json(200, { ...built, window: "48h" });
+    return json(200, {
+      ...built,
+      window: "48h",
+      updatedAt: rows[rows.length - 1]?.snapshot_at || new Date().toISOString(),
+    });
   } catch (err) {
     return json(500, { error: "Could not load scanner data." });
   }
