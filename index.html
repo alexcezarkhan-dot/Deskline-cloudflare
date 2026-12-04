@@ -318,6 +318,17 @@
   .strength-pct.up{ color:#4ADE80; }
   .strength-pct.down{ color:#FB6B5B; }
   .strength-empty{ font-family:Arial,Helvetica,sans-serif; font-size:0.8rem; color:var(--dim); }
+  @media (max-width: 440px){
+    /* The homepage card must fit a phone: drop the currency-name column
+       instead of letting the five-column grid overflow the card. */
+    .scanner-section .strength-row,
+    .scanner-section .strength-head{
+      grid-template-columns:40px minmax(0,1fr) 52px 58px; gap:.4rem;
+    }
+    .scanner-section .strength-head span:nth-child(2),
+    .scanner-section .strength-name{ display:none; }
+    .scanner-section .strength-body{ padding:.85rem .8rem .7rem; }
+  }
 
   footer{
     text-align:center;

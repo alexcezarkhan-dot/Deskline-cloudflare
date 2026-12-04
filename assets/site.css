@@ -477,6 +477,18 @@ td,
   .scanner-section .strength-head span:nth-child(2),
   .scanner-section .strength-name{ display: revert; }
 }
+@media (max-width: 440px){
+  /* The homepage card must fit a phone: drop the currency-name column
+     instead of letting the five-column grid overflow the card. */
+  .scanner-section .strength-row,
+  .scanner-section .strength-head{
+    grid-template-columns: 40px minmax(0, 1fr) 52px 58px;
+    gap: 0.4rem;
+  }
+  .scanner-section .strength-head span:nth-child(2),
+  .scanner-section .strength-name{ display: none; }
+  .scanner-section .strength-body{ padding: 0.85rem 0.8rem 0.7rem; }
+}
 
 /* ---------- DeskAi chat (compact terminal chrome) ---------- */
 .deskai-toggle-wrap{ right:20px; bottom:20px; gap:5px; }
