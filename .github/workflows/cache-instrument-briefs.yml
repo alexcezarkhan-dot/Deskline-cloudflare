@@ -31,6 +31,7 @@ jobs:
           failed=0
           for key in $KEYS; do
             code=$(curl -s -o /tmp/brief.json -w "%{http_code}" -X POST \
+              --retry 3 --retry-all-errors --retry-delay 3 --max-time 60 \
               -H "Authorization: Bearer ${BRIEF_TOKEN}" \
               "${BASE}/api/cache-instrument-brief?key=${key}")
             echo "${key}: HTTP ${code} $(cat /tmp/brief.json)"
