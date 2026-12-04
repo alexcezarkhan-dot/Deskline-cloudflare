@@ -23,17 +23,6 @@ function normalizeSecret (value) {
   return String(value || "").trim().replace(/^["']|["']$/g, "");
 }
 
-// Short non-reversible fingerprint used only in the 401 body so a mismatched
-// secret can be diagnosed from the workflow log without printing either value.
-function tag (value) {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < value.length; i++) {
-    h ^= value.charCodeAt(i);
-    h = Math.imul(h, 0x01000193) >>> 0;
-  }
-  return h.toString(16).padStart(8, "0");
-}
-
 function json (statusCode, payload) {
   return {
     statusCode,
@@ -54,7 +43,7 @@ export async function handler (event) {
   const auth = (event.headers && (event.headers.authorization || event.headers.Authorization)) || "";
   const presented = normalizeSecret(auth.replace(/^Bearer\s+/i, ""));
   if (presented !== token) {
-    return json(401, { error: "Unauthorized", tokenLength: token.length, presentedLength: presented.length, tokenTag: tag(token), presentedTag: tag(presented) });
+    return json(401, { error: "Unauthorized" });
   }
 
   const params = event.queryStringParameters || {};
