@@ -204,24 +204,24 @@ export function renderEvents(events, now = new Date()) {
   if (!todayEvents.length) return '<div class="home-card-loading">No events scheduled for today.</div>';
 
   const nowMs = now.getTime();
-  const passed = todayEvents.filter((e) => new Date(e.date).getTime() <= nowMs);
-  const upcoming = todayEvents.filter((e) => new Date(e.date).getTime() > nowMs);
-  const rows = [];
-  if (!upcoming.length) {
-    passed.slice(-5).forEach((e) => rows.push({ e, kind: "passed" }));
-  } else {
-    if (passed.length) rows.push({ e: passed[passed.length - 1], kind: "passed" });
-    rows.push({ e: upcoming[0], kind: "next" });
-    upcoming.slice(1, 6).forEach((e) => rows.push({ e, kind: "later" }));
-  }
+  // Same six-row window as the client renderer: last passed event, highlighted
+  // next, then four upcoming. Near the end of the day the window slides down so
+  // the final six stay until midnight and the highlight walks down them; days
+  // with six or fewer events show every event all day.
+  const WINDOW = 6;
+  const nextIdx = todayEvents.findIndex((e) => new Date(e.date).getTime() > nowMs);
+  const firstUpcoming = nextIdx === -1 ? todayEvents.length : nextIdx;
+  const start = Math.max(0, Math.min(firstUpcoming - 1, todayEvents.length - WINDOW));
+  const rows = todayEvents.slice(start, start + WINDOW);
+  const nextEvent = nextIdx === -1 ? null : todayEvents[nextIdx];
 
   return `
     <div class="home-event-head">
       <span>Time (UTC)</span><span>Event</span><span>Actual</span><span></span><span>Forecast</span>
     </div>
-    ${rows.map(({ e, kind }) => {
+    ${rows.map((e) => {
       const time = new Date(e.date).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
-      const rowClass = kind === "next" ? "home-event-row up-next" : "home-event-row";
+      const rowClass = e === nextEvent ? "home-event-row up-next" : "home-event-row";
       const actClass = eventActualClass(e);
       return `<div class="${rowClass}">
         <span class="home-ev-time">${time}</span>

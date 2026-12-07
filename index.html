@@ -1558,17 +1558,17 @@ function renderHomeCalendar(){
     return;
   }
 
-  const passed = todayEvents.filter(e => new Date(e.date).getTime() <= now);
-  const upcoming = todayEvents.filter(e => new Date(e.date).getTime() > now);
-  const rows = [];
-  if(!upcoming.length){
-    // Day's schedule is done — hold the last five events until midnight
-    passed.slice(-5).forEach(e => rows.push({ e, kind: 'passed' }));
-  } else {
-    if(passed.length) rows.push({ e: passed[passed.length - 1], kind: 'passed' });
-    rows.push({ e: upcoming[0], kind: 'next' });
-    upcoming.slice(1, 6).forEach(e => rows.push({ e, kind: 'later' }));
-  }
+  // The card always holds up to six rows: the last event that has passed, the
+  // next upcoming event highlighted, then four more upcoming ones. Near the end
+  // of the day the window slides down instead of shrinking, so the final six
+  // events stay put until midnight and the highlight walks down them one
+  // release at a time. Days with six or fewer events show every event all day.
+  const WINDOW = 6;
+  const nextIdx = todayEvents.findIndex(e => new Date(e.date).getTime() > now);
+  const firstUpcoming = nextIdx === -1 ? todayEvents.length : nextIdx;
+  const start = Math.max(0, Math.min(firstUpcoming - 1, todayEvents.length - WINDOW));
+  const rows = todayEvents.slice(start, start + WINDOW);
+  const nextEvent = nextIdx === -1 ? null : todayEvents[nextIdx];
 
   function homeActualClass(e){
     const nameLower = (e.event || '').toLowerCase();
@@ -1586,9 +1586,9 @@ function renderHomeCalendar(){
     <div class="home-event-head">
       <span>Time</span><span>Event</span><span>Actual</span><span></span><span>Forecast</span>
     </div>
-    ${rows.map(({ e, kind }) => {
+    ${rows.map(e => {
       const time = new Date(e.date).toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
-      const rowClass = kind === 'next' ? 'home-event-row up-next' : 'home-event-row';
+      const rowClass = e === nextEvent ? 'home-event-row up-next' : 'home-event-row';
       const actClass = homeActualClass(e);
       return `<div class="${rowClass}">
         <span class="home-ev-time">${time}</span>
