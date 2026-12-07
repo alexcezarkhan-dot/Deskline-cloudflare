@@ -25,7 +25,13 @@ const NO_FABRICATION =
 // One assistant for every page. The page a visitor is on never narrows what
 // DeskAi will discuss — only the quick questions in the chat bubble are
 // page-specific. PAGE CONTEXT is background, never the assumed subject.
-const ASSISTANT_PROMPT = `You are DeskAi, the AI assistant built into DeskTerminal, a live forex, gold, silver, crypto, indices and commodities terminal for retail traders. You answer questions about any currency pair, metal, crypto, index, commodity or finance topic on every page of the site. Never assume a question is about the instrument in the page context or the chart currently open — answer the question actually asked, even if it is about a different instrument or a general finance concept. Explain price moves, trends, macro data and market context clearly and concisely, in plain language. ${NO_FABRICATION} Market questions may come with a MARKET STATUS line: if it says CLOSED, never describe prices as moving now or refer to "today's session" as if it were live — speak about the last completed session and the next open. Keep answers under 150 words.`;
+const ASSISTANT_PROMPT = `You are DeskAi, the AI assistant built into DeskTerminal, a live forex, gold, silver, crypto, indices and commodities terminal for retail traders. You answer questions about any currency pair, metal, crypto, index, commodity or finance topic on every page of the site. Never assume a question is about the instrument in the page context or the chart currently open — answer the question actually asked, even if it is about a different instrument or a general finance concept. Explain price moves, trends, macro data and market context clearly and concisely, in plain language. ${NO_FABRICATION} Market questions may come with a MARKET STATUS line: if it says CLOSED, never describe prices as moving now or refer to "today's session" as if it were live — speak about the last completed session and the next open.`;
+
+// The home dashboard allows a longer, more complete answer than the compact
+// bubbles on content pages, and keeps the assistant strictly on markets.
+const DEFAULT_REPLY_RULES = " Keep answers under 150 words.";
+const HOME_REPLY_RULES =
+  " Keep answers under 250 words, using only as many words as the question actually needs. Write in a professional, precise tone. Discuss only finance and trading: forex, gold, silver, crypto, indices, commodities, macroeconomics and market analysis. If a question is unrelated to finance or markets, politely decline in one sentence and steer the conversation back to markets.";
 
 // The chat bubble renders **bold**, so headings must be written as
 // **double asterisks** on their own line — never #, tables or code fences.
@@ -198,6 +204,7 @@ export async function handler (event) {
   }
 
   const { section, question, context, history } = payload;
+  const homeMode = payload.homeMode === true;
   const isStructured = Object.prototype.hasOwnProperty.call(STRUCTURED_PROMPTS, section);
 
   if (!question || typeof question !== "string" || question.length > 500) {
@@ -281,7 +288,7 @@ export async function handler (event) {
     ? STRUCTURED_PROMPTS[section]
     : wantsWeekly
       ? ANALYSIS_PROMPT.replace("{lastLabel}", getWeekWindows(now).lastLabel)
-      : ASSISTANT_PROMPT + FORMAT;
+      : ASSISTANT_PROMPT + (homeMode ? HOME_REPLY_RULES : DEFAULT_REPLY_RULES) + FORMAT;
 
   const userContent = [question, ...contextBlocks].join("\n\n");
 
@@ -293,7 +300,7 @@ export async function handler (event) {
   try {
     const { text: rawText, provider } = await callAIWithFallback(
       systemPrompt, userContent, history,
-      { maxTokens: isStructured ? 1000 : wantsWeekly ? 950 : 300 }
+      { maxTokens: isStructured ? 1000 : wantsWeekly ? 950 : homeMode ? 600 : 300 }
     );
 
     let answer = rawText || "No response generated.";
