@@ -12,19 +12,23 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Position Size Calculator | DeskTerminal</title>
-<meta name="description" content="Free position size calculator for forex, gold, and crypto. Calculate the exact lot size to trade based on your risk tolerance and stop-loss.">
+<title>Free Position Size Calculator — Forex Lot Size | DeskTerminal</title>
+<meta name="description" content="Free position size calculator for forex, gold and crypto. Calculate the exact lot size from your account balance, risk percentage and stop-loss.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://deskterminal.com/forex-tools/position-size-calculator/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DeskTerminal">
-<meta property="og:title" content="Position Size Calculator — Forex Risk Management | DeskTerminal">
-<meta property="og:description" content="Free position size calculator for forex, gold, and crypto. Calculate the exact lot size to trade based on your risk tolerance and stop-loss.">
+<meta property="og:title" content="Free Position Size Calculator — Forex Lot Size | DeskTerminal">
+<meta property="og:description" content="Free position size calculator for forex, gold and crypto. Calculate the exact lot size from your account balance, risk percentage and stop-loss.">
 <meta property="og:url" content="https://deskterminal.com/forex-tools/position-size-calculator/">
 <meta property="og:locale" content="en_US">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Position Size Calculator — Forex Risk Management | DeskTerminal">
-<meta name="twitter:description" content="Free position size calculator for forex, gold, and crypto. Calculate the exact lot size to trade based on your risk tolerance and stop-loss.">
+<meta property="og:image" content="https://deskterminal.com/assets/og/home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Position Size Calculator — Forex Lot Size | DeskTerminal">
+<meta name="twitter:description" content="Free position size calculator for forex, gold and crypto. Calculate the exact lot size from your account balance, risk percentage and stop-loss.">
+<meta name="twitter:image" content="https://deskterminal.com/assets/og/home.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -46,71 +50,58 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Free Position Size Calculator",
+  "url": "https://deskterminal.com/forex-tools/position-size-calculator/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Web",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
     {
       "@type": "Question",
       "name": "How is position size calculated?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Enter your account balance, how much of it you're willing to risk on the trade (as a percentage), and your stop-loss price. The calculator works out the exact lot size that keeps your risk at that amount, based on the real distance between your entry and stop-loss."
-      }
+      "acceptedAnswer": { "@type": "Answer", "text": "Lot size equals the amount you risk divided by stop-loss distance in pips times pip value per lot. This calculator does it with live prices." }
     },
     {
       "@type": "Question",
       "name": "Why is position sizing important?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "It's the mechanism that actually enforces your risk tolerance. Two traders can each decide to \"risk 1% per trade,\" but only the one calculating lot size from that percentage \u2014 rather than guessing \u2014 genuinely keeps that promise trade after trade."
-      }
+      "acceptedAnswer": { "@type": "Answer", "text": "It enforces your risk limit on every trade. Without it, the same stop-loss distance can cost very different amounts from trade to trade." }
     },
     {
       "@type": "Question",
       "name": "What risk percentage should I use per trade?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Many experienced traders risk 1-2% of their account per trade as a conservative, sustainable approach, though this is a personal risk decision, not a fixed rule."
-      }
+      "acceptedAnswer": { "@type": "Answer", "text": "Many traders risk 1–2% per trade; beginners often start at 0.5% or less. It is a personal risk decision, not a rule." }
     },
     {
       "@type": "Question",
-      "name": "Does my account currency actually affect the result?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes \u2014 select it correctly and both the risk amount and notional value convert properly using live exchange rates, rather than assuming your balance is already in USD."
-      }
+      "name": "Does my account currency affect the result?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. Risk amount and notional value are converted at live exchange rates, so select the currency your balance is held in." }
     },
     {
       "@type": "Question",
-      "name": "What's the difference between risk amount and notional value?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Risk amount is what you'd actually lose if the stop-loss is hit \u2014 the number tied directly to your risk percentage. Notional value is the full size of the position itself, which is typically far larger than the risk amount, since leverage means you're controlling more than you're risking."
-      }
+      "name": "What is the difference between risk amount and notional value?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Risk amount is what you lose if the stop-loss is hit. Notional value is the full size of the position your leverage controls." }
     },
     {
       "@type": "Question",
-      "name": "Can I use this for gold or crypto, not just forex?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes \u2014 the same risk-based sizing works across forex, metals, and major cryptocurrencies, using each instrument's real contract size."
-      }
+      "name": "Can I use this for gold or crypto?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. The same risk-based sizing works for forex, metals and major cryptocurrencies, using each instrument's contract size." }
     },
     {
       "@type": "Question",
-      "name": "What if I don't know my stop-loss price yet?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Decide your stop-loss first, based on where the trade setup is genuinely invalidated \u2014 not based on what lot size you'd like to trade. Position size should follow from your stop, not the other way around."
-      }
+      "name": "What if I don't know my stop-loss yet?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Decide the stop first, where the trade idea is wrong. Position size follows from the stop — never the other way around." }
     },
     {
       "@type": "Question",
       "name": "How does this relate to the profit calculator?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "This tool decides how large a position should be before you enter; the profit calculator shows what that position would actually earn or lose once you know your entry and exit prices. Used together, they cover both sides of planning a trade."
-      }
+      "acceptedAnswer": { "@type": "Answer", "text": "This tool sets the size before you enter. The profit calculator shows what that size earns or loses at your exit price." }
     }
   ]
 }
@@ -359,15 +350,13 @@
   .result-value.down{ color:var(--down); }
   .result-value.gold{ color:var(--gold); }
 
-  .seo-content{
-    padding: 0 6vw 3rem;
-    max-width: 900px;
-  }
-  .seo-content h2{ font-size:1.1rem; font-weight:600; margin: 1.6rem 0 .6rem; }
+  .seo-content{ max-width:760px; margin:0; padding:2rem 6vw 3rem; text-align:left; }
+  .seo-content h2{ font-size:1.15rem; font-weight:700; margin:1.6rem 0 .6rem; text-align:left; }
   .seo-content h2:first-child{ margin-top:0; }
-  .seo-content p{ font-size:0.875rem; line-height:1.7; color:#B7BECC; margin-bottom:.8rem; }
+  .seo-content h3{ font-size:1rem; font-weight:600; margin:1.2rem 0 .4rem; text-align:left; }
+  .seo-content p,.seo-content li{ font-size:.9375rem; line-height:1.7; color:#D7DAE1; margin-bottom:.8rem; text-align:left; }
   .how-to-list{ margin:0 0 1rem 1.2rem; padding:0; }
-  .how-to-list li{ font-size:0.875rem; line-height:1.8; color:#B7BECC; }
+  .how-to-list li{ font-size:.9375rem; line-height:1.8; color:#D7DAE1; text-align:left; }
   .how-to-list strong{ color:var(--ink); }
   .seo-content a{ color:var(--gold); }
 
@@ -391,10 +380,6 @@
   }
 
 
-  .seo-content{ max-width:820px; margin:0 auto; padding:2rem 6vw 1rem; }
-  .seo-content h2{ font-size:1.15rem; font-weight:700; margin:1.6rem 0 .6rem; }
-  .seo-content h3{ font-size:1rem; font-weight:600; margin:1.2rem 0 .4rem; }
-  .seo-content p{ font-size:0.875rem; line-height:1.7; color:#D7DAE1; margin-bottom:.8rem; }
   footer{
     text-align:center; padding:1.8rem; font-family:Arial,Helvetica,sans-serif;
     font-size:0.75rem; color:var(--dim); border-top:1px solid var(--line-soft); line-height:1.8;
@@ -668,7 +653,7 @@
 </nav>
 
 <div class="pagehead">
-  <h1>Position Size Calculator</h1>
+  <h1>Free Position Size Calculator</h1>
 </div>
 
 <div class="tabbar" style="display:none;"></div>
@@ -676,7 +661,7 @@
 <!-- ================= POSITION SIZE CALCULATOR ================= -->
 <div class="layout" id="tab-size">
   <div class="panel">
-    <h2>Position Size Calculator</h2>
+    <h2>Calculate your lot size</h2>
     <div class="form-grid">
       <div class="field wide">
         <label>Market</label>
@@ -753,9 +738,9 @@
 
 
 <section class="seo-content">
-  <h2>What is DeskTerminal's Position Size Calculator?</h2>
-  <p>This calculator answers a different question than a typical pip or profit calculator: not "what will this trade earn," but "how large should this trade actually be." Given your account balance, how much of it you're willing to risk, and where your stop-loss sits, it works out the exact lot size that keeps a single losing trade within that limit — regardless of which instrument you're trading or what currency your account is funded in.</p>
-  <p>It's the risk-management step most beginners skip, and the one experienced traders treat as non-negotiable: deciding position size from your actual risk tolerance, rather than picking a lot size first and hoping the loss stays manageable.</p>
+  <h2>What is a position size calculator?</h2>
+  <p>A position size calculator answers one question: how large should this trade be? Enter your account balance, the percentage you are willing to risk, and your stop-loss, and it returns the lot size that keeps one losing trade inside that limit — for any instrument, in any account currency.</p>
+  <p>It is the risk-management step that separates a plan from a guess: lot size is decided by your risk tolerance and stop distance, never picked first and justified later.</p>
 
   <h2>How to use this calculator</h2>
   <ul class="how-to-list">
@@ -766,37 +751,44 @@
     <li><strong>Entry price</strong> — where you plan to open the position</li>
     <li><strong>Stop price</strong> — where your stop-loss sits</li>
   </ul>
-  <p>The result gives you three numbers: the actual money amount at risk, the lot size that produces exactly that risk, and the total notional value of the resulting position.</p>
+  <p>The result shows three numbers: the money amount at risk, the lot size that produces exactly that risk, and the position's total notional value.</p>
+
+  <h2>Position size example: $10,000 account, 1% risk, 50-pip stop</h2>
+  <p>Account balance $10,000, risk 1% — so the most this trade may lose is $100. Stop-loss 50 pips away on EUR/USD, where one pip on a standard lot is worth $10.</p>
+  <p><strong>Lot size = amount at risk ÷ (stop-loss in pips × pip value per lot)</strong> = $100 ÷ (50 × $10) = <strong>0.20 lots</strong> (20,000 units).</p>
+  <p>Trade 0.20 lots and a stop-loss hit costs $100, as planned. Trade 1.00 lot instead and the same 50-pip move costs $500 — 5% of the account on one idea. That difference is the whole job of this calculator.</p>
 
   <h2>Frequently Asked Questions</h2>
   <h3>How is position size calculated?</h3>
-  <p>Enter your account balance, how much of it you're willing to risk on the trade (as a percentage), and your stop-loss price. The calculator works out the exact lot size that keeps your risk at that amount, based on the real distance between your entry and stop-loss.</p>
+  <p>Lot size equals the amount you risk divided by stop-loss distance in pips times pip value per lot. This calculator does it with live prices.</p>
+
   <h3>Why is position sizing important?</h3>
-  <p>It's the mechanism that actually enforces your risk tolerance. Two traders can each decide to "risk 1% per trade," but only the one calculating lot size from that percentage — rather than guessing — genuinely keeps that promise trade after trade.</p>
+  <p>It enforces your risk limit on every trade. Without it, the same stop-loss distance can cost very different amounts from trade to trade.</p>
+
   <h3>What risk percentage should I use per trade?</h3>
-  <p>Many experienced traders risk 1-2% of their account per trade as a conservative, sustainable approach, though this is a personal risk decision, not a fixed rule.</p>
+  <p>Many traders risk 1–2% per trade; beginners often start at 0.5% or less. It is a personal risk decision, not a rule.</p>
 
-  <h3>Does my account currency actually affect the result?</h3>
-  <p>Yes — select it correctly and both the risk amount and notional value convert properly using live exchange rates, rather than assuming your balance is already in USD.</p>
+  <h3>Does my account currency affect the result?</h3>
+  <p>Yes. Risk amount and notional value are converted at live exchange rates, so select the currency your balance is held in.</p>
 
-  <h3>What's the difference between risk amount and notional value?</h3>
-  <p>Risk amount is what you'd actually lose if the stop-loss is hit — the number tied directly to your risk percentage. Notional value is the full size of the position itself, which is typically far larger than the risk amount, since leverage means you're controlling more than you're risking.</p>
+  <h3>What is the difference between risk amount and notional value?</h3>
+  <p>Risk amount is what you lose if the stop-loss is hit. Notional value is the full size of the position your leverage controls.</p>
 
-  <h3>Can I use this for gold or crypto, not just forex?</h3>
-  <p>Yes — the same risk-based sizing works across forex, metals, and major cryptocurrencies, using each instrument's real contract size.</p>
+  <h3>Can I use this for gold or crypto?</h3>
+  <p>Yes. The same risk-based sizing works for forex, metals and major cryptocurrencies, using each instrument's contract size.</p>
 
-  <h3>What if I don't know my stop-loss price yet?</h3>
-  <p>Decide your stop-loss first, based on where the trade setup is genuinely invalidated — not based on what lot size you'd like to trade. Position size should follow from your stop, not the other way around.</p>
+  <h3>What if I don't know my stop-loss yet?</h3>
+  <p>Decide the stop first, where the trade idea is wrong. Position size follows from the stop — never the other way around.</p>
 
   <h3>How does this relate to the profit calculator?</h3>
-  <p>This tool decides how large a position should be before you enter; the <a href="../profit-calculator/">profit calculator</a> shows what that position would actually earn or lose once you know your entry and exit prices. Used together, they cover both sides of planning a trade.</p>
+  <p>This tool sets the size before you enter. The profit calculator shows what that size earns or loses at your exit price.</p>
 
   <h2>Related Forex Tools</h2>
   <p>Other free calculators on DeskTerminal that pair with this one:</p>
   <p>
-    <a href="../pip-calculator/">Pip Calculator</a> — see what one pip is worth in your deposit currency.<br>
-    <a href="../profit-calculator/">Profit Calculator</a> — project gross and net profit or loss, including broker fees.<br>
-    <a href="../currency-converter/">Currency Converter</a> — convert between more than 150 currencies at live mid-market rates.<br>
+    <a href="../pip-calculator/">Pip Calculator</a> — Work out what one pip is worth in your deposit currency for any lot size, across forex pairs, gold, silver and crypto.<br>
+    <a href="../profit-calculator/">Profit Calculator</a> — See the gross and net profit or loss on a trade — entry, exit, lot size and broker fees — before or after you place it.<br>
+    <a href="../currency-converter/">Currency Converter</a> — Convert between 150+ world currencies at live mid-market rates, refreshed every five minutes.<br>
     <a href="../../forex-tools">All Forex Tools</a> — every DeskTerminal calculator in one place.
   </p>
 </section>

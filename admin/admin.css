@@ -234,6 +234,9 @@ body.admin-body{
 }
 .admin-list-head h2{ margin:0; font-size:.9375rem; }
 .admin-list-head .admin-textbtn{ margin:0; }
+.admin-list-actions{ display:flex; align-items:center; gap:.9rem; }
+.admin-del.is-confirm{ border-color:rgba(251,107,91,.7); color:#FF8A7D; font-weight:600; }
+.admin-del-note{ display:block; width:100%; margin-top:.35rem; color:#FF8A7D; font-size:.6875rem; text-align:right; }
 .admin-list{ max-height:720px; overflow-y:auto; }
 .admin-empty{ padding:1.2rem; color:var(--a-muted); font-size:.8125rem; }
 

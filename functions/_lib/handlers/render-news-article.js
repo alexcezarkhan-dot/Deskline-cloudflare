@@ -7,6 +7,7 @@
 // the markup stays editable like every other page on the site.
 
 import { supabaseBase } from "../supabase.js";
+import { proxiedImage } from "../news-image.js";
 
 const SITE = "https://deskterminal.com";
 const CATEGORY_LABELS = {
@@ -48,8 +49,17 @@ function timeAgo(iso) {
   const hrs = Math.floor(mins / 60);
   if (hrs < 24) return hrs + (hrs === 1 ? " hour ago" : " hours ago");
   const days = Math.floor(hrs / 24);
-  if (days < 7) return days + (days === 1 ? " day ago" : " days ago");
-  return "";
+  if (days < 3) return days + (days === 1 ? " day ago" : " days ago");
+  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
+
+// Blank once the post is 3+ days old, so the byline (which already prints the
+// full date) does not show the same date twice.
+function recentAgo(iso) {
+  const then = new Date(iso).getTime();
+  if (isNaN(then)) return "";
+  const days = Math.floor((Date.now() - then) / 86400000);
+  return days < 3 ? timeAgo(iso) : "";
 }
 
 function longDate(iso) {
@@ -220,7 +230,7 @@ function jsonLdBlocks(post, canonical, description) {
 function heroBlock(post) {
   const image = safeHttpUrl(post.image_url);
   if (!image) return "";
-  return `<figure class="article-hero"><img src="${escapeHtml(image)}" alt="${escapeHtml(cleanText(post.title))}" loading="eager" referrerpolicy="no-referrer"></figure>`;
+  return `<figure class="article-hero"><img src="${escapeHtml(proxiedImage(image))}" alt="${escapeHtml(cleanText(post.title))}" loading="eager" referrerpolicy="no-referrer"></figure>`;
 }
 
 function impactBlock(post) {
@@ -442,7 +452,7 @@ export async function handler (event, context) {
     // Related stories are optional; the article still renders without them.
   }
 
-  const relative = timeAgo(post.published_at);
+  const relative = recentAgo(post.published_at);
   const crumbTitle = cleanText(post.title);
   const body = fillTemplate(template, {
     "<!--ARTICLE_META-->": metaBlock(post, canonical, description),

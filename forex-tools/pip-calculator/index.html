@@ -12,19 +12,23 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pip Calculator | DeskTerminal</title>
-<meta name="description" content="Free pip calculator for forex, gold, and crypto. Calculate exact pip value in your deposit currency based on trade size and live prices.">
+<title>Free Pip Calculator — Forex &amp; Gold Pip Value | DeskTerminal</title>
+<meta name="description" content="Free pip calculator for forex, gold and crypto. Calculate the exact pip value in your deposit currency for any lot size, using live prices.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://deskterminal.com/forex-tools/pip-calculator/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DeskTerminal">
-<meta property="og:title" content="Pip Calculator — Forex Pip Value Calculator | DeskTerminal">
-<meta property="og:description" content="Free pip calculator for forex, gold, and crypto. Calculate exact pip value in your deposit currency based on trade size and live prices.">
+<meta property="og:title" content="Free Pip Calculator — Forex &amp; Gold Pip Value | DeskTerminal">
+<meta property="og:description" content="Free pip calculator for forex, gold and crypto. Calculate the exact pip value in your deposit currency for any lot size, using live prices.">
 <meta property="og:url" content="https://deskterminal.com/forex-tools/pip-calculator/">
 <meta property="og:locale" content="en_US">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Pip Calculator — Forex Pip Value Calculator | DeskTerminal">
-<meta name="twitter:description" content="Free pip calculator for forex, gold, and crypto. Calculate exact pip value in your deposit currency based on trade size and live prices.">
+<meta property="og:image" content="https://deskterminal.com/assets/og/home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Pip Calculator — Forex &amp; Gold Pip Value | DeskTerminal">
+<meta name="twitter:description" content="Free pip calculator for forex, gold and crypto. Calculate the exact pip value in your deposit currency for any lot size, using live prices.">
+<meta name="twitter:image" content="https://deskterminal.com/assets/og/home.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -46,103 +50,58 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Free Pip Calculator",
+  "url": "https://deskterminal.com/forex-tools/pip-calculator/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Web",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
     {
       "@type": "Question",
       "name": "What is a pip in forex trading?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "A pip is the standard unit of price movement in forex — usually the fourth decimal place for most pairs, or the second decimal place for pairs involving the Japanese Yen."
-      }
+      "acceptedAnswer": { "@type": "Answer", "text": "A pip is the standard unit of price movement — the fourth decimal place on most pairs, the second on yen pairs." }
     },
     {
       "@type": "Question",
-      "name": "What is a pipette, and how is it different from a pip?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "A pipette is one-tenth of a pip — a fifth decimal place on most pairs, or a third decimal place on JPY pairs. Brokers introduced pipettes to quote tighter, more precise bid and ask spreads than a whole pip allows. If EUR/USD moves from 1.08453 to 1.08461, that's a genuine 0.8 pip move — the extra digit is the pipette."
-      }
+      "name": "What is a pipette?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A pipette is one-tenth of a pip, the extra decimal place brokers quote for tighter spreads. EUR/USD moving 1.08453 to 1.08461 is 0.8 pips." }
     },
     {
       "@type": "Question",
-      "name": "How is pip value calculated?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Pip value depends on the pip size, your trade size (lot), and the current exchange rate — this calculator works it out automatically using live prices, converted into your deposit currency."
-      }
+      "name": "How much is one pip worth on EUR/USD?",
+      "acceptedAnswer": { "@type": "Answer", "text": "In a USD account, $10 on a standard lot, $1 on a mini lot and $0.10 on a micro lot." }
     },
     {
       "@type": "Question",
-      "name": "What's the manual formula for pip value, if I want to calculate it myself?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Pip value = (pip size ÷ current exchange rate) × trade size in units. For a standard 100,000-unit lot on GBP/USD at 1.3630, that's (0.0001 ÷ 1) × 100,000 = $10 per pip, since USD is the quote currency here. If your account is denominated in a different currency, divide that result by the exchange rate between USD and your account currency to convert it."
-      }
+      "name": "Does this pip calculator work for gold (XAU/USD)?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. Gold, silver, platinum and palladium are supported, each with its own contract size and pip convention." }
     },
     {
       "@type": "Question",
-      "name": "Does this work for gold (XAUUSD) and other metals, not just forex?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes — gold, silver, platinum, and palladium are all supported, each using its own correct pip-size convention (0.1 for gold, 0.01 for silver), not the standard forex 0.0001. Search \"XAUUSD pip calculator\" or \"gold pip calculator\" and you'll land on exactly this same tool."
-      }
+      "name": "Does it work for crypto?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. Major cryptocurrencies including Bitcoin, Ethereum and Solana are priced live." }
     },
     {
       "@type": "Question",
-      "name": "Does this pip calculator work for crypto?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes — 61 major cryptocurrencies are supported, including Bitcoin, Ethereum, and Solana, each priced live from real market data, not estimated."
-      }
+      "name": "Which forex pairs are included?",
+      "acceptedAnswer": { "@type": "Answer", "text": "All 80 pairs — the seven majors (EUR/USD, GBP/USD, USD/JPY, USD/CHF, USD/CAD, AUD/USD, NZD/USD) plus crosses and exotics." }
     },
     {
       "@type": "Question",
-      "name": "Can I use this pip calculator for CFD trading?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes — the underlying pip-value math is identical whether you're trading spot forex or CFDs on the same pair, since both track the same real underlying price movement."
-      }
+      "name": "What is the difference between pip value and margin?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Pip value is what each pip of movement is worth in money. Margin is the deposit your broker requires to open a leveraged position." }
     },
     {
       "@type": "Question",
-      "name": "Does this pip calculator work with MT4 or MT5?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "This isn't an MT4/MT5 plugin, but the numbers it gives you — pip value per lot in your real account currency — are exactly what you'd manually enter or verify against inside MetaTrader when sizing a position, so it works well as a quick companion calculation alongside either platform."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How do I see how much profit or loss a specific number of pips is worth?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Enter your lot size, then type the number of pips into the calculator's Pips field — it multiplies that against the live pip value instantly, so you can see the real dollar impact of a 20-pip stop loss or a 50-pip take-profit target before you place the trade."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What's the difference between pip value and margin?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "They're related but genuinely different: pip value tells you how much each pip of price movement is worth in real money, while margin is the amount your broker requires you to hold to open a leveraged position at all. This calculator focuses specifically on pip value — for margin requirements, check your specific broker's leverage terms, since these vary by broker and account type."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does this include EUR/USD, GBP/USD, and other major pairs specifically?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes — all 7 major pairs (EUR/USD, GBP/USD, USD/JPY, USD/CHF, USD/CAD, AUD/USD, NZD/USD) are included, along with 73 additional cross and exotic pairs, for 80 forex pairs in total."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does this calculator support index CFDs like NAS100 or US30?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Not yet — this calculator currently covers forex, metals, and crypto. Index CFD support is a genuine gap we're aware of and may add in the future, so for now, NAS100 and US30 pip values would need to be checked directly with your broker's contract specifications."
-      }
+      "name": "Can I use it alongside MT4 or MT5?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is not a plugin, but the pip value it gives is the figure you verify against inside MetaTrader when sizing a trade." }
     }
   ]
 }
@@ -394,13 +353,11 @@
   .result-value.down{ color:var(--down); }
   .result-value.gold{ color:var(--gold); }
 
-  .seo-content{
-    padding: 0 6vw 3rem;
-    max-width: 900px;
-  }
-  .seo-content h2{ font-size:1.1rem; font-weight:600; margin: 1.6rem 0 .6rem; }
+  .seo-content{ max-width:760px; margin:0; padding:2rem 6vw 3rem; text-align:left; }
+  .seo-content h2{ font-size:1.15rem; font-weight:700; margin:1.6rem 0 .6rem; text-align:left; }
   .seo-content h2:first-child{ margin-top:0; }
-  .seo-content p{ font-size:0.875rem; line-height:1.7; color:#B7BECC; margin-bottom:.8rem; }
+  .seo-content h3{ font-size:1rem; font-weight:600; margin:1.2rem 0 .4rem; text-align:left; }
+  .seo-content p,.seo-content li{ font-size:.9375rem; line-height:1.7; color:#D7DAE1; margin-bottom:.8rem; text-align:left; }
   .seo-content a{ color:var(--gold); }
 
     /* ---------------- DeskAi floating chatbox (v2) ---------------- */
@@ -423,10 +380,6 @@
   }
 
 
-  .seo-content{ max-width:820px; margin:0 auto; padding:2rem 6vw 1rem; }
-  .seo-content h2{ font-size:1.15rem; font-weight:700; margin:1.6rem 0 .6rem; }
-  .seo-content h3{ font-size:1rem; font-weight:600; margin:1.2rem 0 .4rem; }
-  .seo-content p{ font-size:0.875rem; line-height:1.7; color:#D7DAE1; margin-bottom:.8rem; }
   footer{
     text-align:center; padding:1.8rem; font-family:Arial,Helvetica,sans-serif;
     font-size:0.75rem; color:var(--dim); border-top:1px solid var(--line-soft); line-height:1.8;
@@ -700,7 +653,7 @@
 </nav>
 
 <div class="pagehead">
-  <h1>Pip Calculator</h1>
+  <h1>Free Pip Calculator</h1>
 </div>
 
 <div class="tabbar" style="display:none;"></div>
@@ -708,7 +661,7 @@
 <!-- ================= PIP CALCULATOR ================= -->
 <div class="layout" id="tab-pip">
   <div class="panel">
-    <h2>Pip Calculator</h2>
+    <h2>Calculate pip value</h2>
     <div class="form-grid">
       <div class="field wide">
         <label>Market</label>
@@ -786,51 +739,45 @@
 
 
 <section class="seo-content">
-  <p>Work out exactly how much a pip is worth in your deposit currency, based on your real trade size — essential for setting accurate stop-loss and take-profit levels in real money terms, not just price points. Supports forex, gold, silver, and major cryptocurrencies with live pricing.</p>
+  <p>Work out exactly what one pip is worth in your deposit currency, for your real trade size. Knowing pip value turns a stop-loss from price points into money — the number that decides how much a trade can actually lose.</p>
+
+  <h2>How pip value is calculated</h2>
+  <p>Pip value depends on three things: the pip size, your trade size in units, and the exchange rate between the quote currency and your account currency.</p>
+  <p><strong>Pip value = pip size × trade size in units ÷ exchange rate</strong> (when your account currency is the base currency; if it is the quote currency, pip value = pip size × units).</p>
+  <p>Example: 1 standard lot (100,000 units) of EUR/USD in a USD account. Pip size is 0.0001, so one pip is worth 0.0001 × 100,000 = <strong>$10</strong>. A mini lot (0.1) makes each pip worth $1; a micro lot (0.01) makes it $0.10. A 50-pip stop-loss on that standard lot therefore risks $500 — which is why pip value comes before position size, not after.</p>
+  <p>Gold uses a different convention: on a standard 100-ounce contract, a $1 move in the gold price is worth $100, so a 0.10 pip is worth $10. This calculator applies each metal's correct contract size automatically.</p>
 
   <h2>Frequently Asked Questions</h2>
   <h3>What is a pip in forex trading?</h3>
-  <p>A pip is the standard unit of price movement in forex — usually the fourth decimal place for most pairs, or the second decimal place for pairs involving the Japanese Yen.</p>
+  <p>A pip is the standard unit of price movement — the fourth decimal place on most pairs, the second on yen pairs.</p>
 
-  <h3>What is a pipette, and how is it different from a pip?</h3>
-  <p>A pipette is one-tenth of a pip — a fifth decimal place on most pairs, or a third decimal place on JPY pairs. Brokers introduced pipettes to quote tighter, more precise bid and ask spreads than a whole pip allows. If EUR/USD moves from 1.08453 to 1.08461, that's a genuine 0.8 pip move — the extra digit is the pipette.</p>
+  <h3>What is a pipette?</h3>
+  <p>A pipette is one-tenth of a pip, the extra decimal place brokers quote for tighter spreads. EUR/USD moving 1.08453 to 1.08461 is 0.8 pips.</p>
 
-  <h3>How is pip value calculated?</h3>
-  <p>Pip value depends on the pip size, your trade size (lot), and the current exchange rate — this calculator works it out automatically using live prices, converted into your deposit currency.</p>
+  <h3>How much is one pip worth on EUR/USD?</h3>
+  <p>In a USD account, $10 on a standard lot, $1 on a mini lot and $0.10 on a micro lot.</p>
 
-  <h3>What's the manual formula for pip value, if I want to calculate it myself?</h3>
-  <p>Pip value = (pip size ÷ current exchange rate) × trade size in units. For a standard 100,000-unit lot on GBP/USD at 1.3630, that's (0.0001 ÷ 1) × 100,000 = $10 per pip, since USD is the quote currency here. If your account is denominated in a different currency, divide that result by the exchange rate between USD and your account currency to convert it.</p>
+  <h3>Does this pip calculator work for gold (XAU/USD)?</h3>
+  <p>Yes. Gold, silver, platinum and palladium are supported, each with its own contract size and pip convention.</p>
 
-  <h3>Does this work for gold (XAUUSD) and other metals, not just forex?</h3>
-  <p>Yes — gold, silver, platinum, and palladium are all supported, each using its own correct pip-size convention (0.1 for gold, 0.01 for silver), not the standard forex 0.0001. Search "XAUUSD pip calculator" or "gold pip calculator" and you'll land on exactly this same tool.</p>
+  <h3>Does it work for crypto?</h3>
+  <p>Yes. Major cryptocurrencies including Bitcoin, Ethereum and Solana are priced live.</p>
 
-  <h3>Does this pip calculator work for crypto?</h3>
-  <p>Yes — 61 major cryptocurrencies are supported, including Bitcoin, Ethereum, and Solana, each priced live from real market data, not estimated.</p>
+  <h3>Which forex pairs are included?</h3>
+  <p>All 80 pairs — the seven majors (EUR/USD, GBP/USD, USD/JPY, USD/CHF, USD/CAD, AUD/USD, NZD/USD) plus crosses and exotics.</p>
 
-  <h3>Can I use this pip calculator for CFD trading?</h3>
-  <p>Yes — the underlying pip-value math is identical whether you're trading spot forex or CFDs on the same pair, since both track the same real underlying price movement.</p>
+  <h3>What is the difference between pip value and margin?</h3>
+  <p>Pip value is what each pip of movement is worth in money. Margin is the deposit your broker requires to open a leveraged position.</p>
 
-  <h3>Does this pip calculator work with MT4 or MT5?</h3>
-  <p>This isn't an MT4/MT5 plugin, but the numbers it gives you — pip value per lot in your real account currency — are exactly what you'd manually enter or verify against inside MetaTrader when sizing a position, so it works well as a quick companion calculation alongside either platform.</p>
-
-  <h3>How do I see how much profit or loss a specific number of pips is worth?</h3>
-  <p>Enter your lot size, then type the number of pips into the calculator's Pips field — it multiplies that against the live pip value instantly, so you can see the real dollar impact of a 20-pip stop loss or a 50-pip take-profit target before you place the trade.</p>
-
-  <h3>What's the difference between pip value and margin?</h3>
-  <p>They're related but genuinely different: pip value tells you how much each pip of price movement is worth in real money, while margin is the amount your broker requires you to hold to open a leveraged position at all. This calculator focuses specifically on pip value — for margin requirements, check your specific broker's leverage terms, since these vary by broker and account type.</p>
-
-  <h3>Does this include EUR/USD, GBP/USD, and other major pairs specifically?</h3>
-  <p>Yes — all 7 major pairs (EUR/USD, GBP/USD, USD/JPY, USD/CHF, USD/CAD, AUD/USD, NZD/USD) are included, along with 73 additional cross and exotic pairs, for 80 forex pairs in total.</p>
-
-  <h3>Does this calculator support index CFDs like NAS100 or US30?</h3>
-  <p>Not yet — this calculator currently covers forex, metals, and crypto. Index CFD support is a genuine gap we're aware of and may add in the future, so for now, NAS100 and US30 pip values would need to be checked directly with your broker's contract specifications.</p>
+  <h3>Can I use it alongside MT4 or MT5?</h3>
+  <p>Yes. It is not a plugin, but the pip value it gives is the figure you verify against inside MetaTrader when sizing a trade.</p>
 
   <h2>Related Forex Tools</h2>
   <p>Other free calculators on DeskTerminal that pair with this one:</p>
   <p>
-    <a href="../position-size-calculator/">Position Size Calculator</a> — work out the lot size that keeps your risk at a fixed amount.<br>
-    <a href="../profit-calculator/">Profit Calculator</a> — project gross and net profit or loss, including broker fees.<br>
-    <a href="../currency-converter/">Currency Converter</a> — convert between more than 150 currencies at live mid-market rates.<br>
+    <a href="../position-size-calculator/">Position Size Calculator</a> — Turn your account balance, risk percentage and stop-loss into the exact lot size that keeps one losing trade within your limit.<br>
+    <a href="../profit-calculator/">Profit Calculator</a> — See the gross and net profit or loss on a trade — entry, exit, lot size and broker fees — before or after you place it.<br>
+    <a href="../currency-converter/">Currency Converter</a> — Convert between 150+ world currencies at live mid-market rates, refreshed every five minutes.<br>
     <a href="../../forex-tools">All Forex Tools</a> — every DeskTerminal calculator in one place.
   </p>
 </section>

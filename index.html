@@ -118,7 +118,7 @@
     --gold:#E8B15C;
   }
   *{margin:0;padding:0;box-sizing:border-box;}
-  body{ background:var(--bg); color:var(--ink); font-family:Arial,Helvetica,sans-serif; min-height:100vh; }
+  body{ background:var(--bg); color:var(--ink); font-family:Arial,Helvetica,sans-serif; min-height:100vh; display:flex; flex-direction:column; }
   .mono{ font-family:Arial,Helvetica,sans-serif; }
 
   /* ---------------- Nav ---------------- */
@@ -126,6 +126,7 @@
     display:flex; justify-content:space-between; align-items:center;
     padding: 1.2rem 6vw;
     border-bottom:1px solid var(--line-soft);
+    order:-2;
   }
   .wordmark{ font-size:1.25rem; font-weight:700; letter-spacing:0; }
   .wordmark span{ color:var(--gold); }
@@ -144,6 +145,7 @@
     overflow-x:auto; white-space:nowrap;
     background:var(--panel-2); border-bottom:1px solid var(--line-soft);
     -ms-overflow-style:none; scrollbar-width:none;
+    order:-1;
   }
   .mobile-subnav::-webkit-scrollbar{ display:none; }
   .mobile-subnav a{
@@ -1042,6 +1044,8 @@ gtag('config', 'G-1G086VGN7W');
 </head>
 <body>
 
+<h1 class="home-title">Live Forex Prices, Economic Calendar and Market News</h1>
+
 <nav>
   <div class="nav-left">
     <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open menu">
@@ -1098,8 +1102,6 @@ gtag('config', 'G-1G086VGN7W');
   </div>
   <div class="nav-drawer-note">DESKTERMINAL · FULL SITE MENU</div>
 </div>
-
-<h1 class="home-title">Live Forex Prices, Economic Calendar and Market News</h1>
 
 <div class="scanner-section">
   <div class="scanner-head">
@@ -1634,7 +1636,8 @@ function newsTimeAgo(value){
   const hrs = Math.floor(mins / 60);
   if(hrs < 24) return hrs + ' hr' + (hrs === 1 ? '' : 's') + ' ago';
   const days = Math.floor(hrs / 24);
-  return days + ' day' + (days === 1 ? '' : 's') + ' ago';
+  if(days < 3) return days + ' day' + (days === 1 ? '' : 's') + ' ago';
+  return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 /* The home page always shows the five newest newsroom stories, read straight

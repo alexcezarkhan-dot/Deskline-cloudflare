@@ -28,6 +28,15 @@
       .replace(/'/g, '&#39;');
   }
 
+  function newsImageUrl(src, width){
+    if(!src) return '';
+    let u;
+    try { u = new URL(src); } catch (e) { return src; }
+    if(u.protocol !== 'https:') return src;
+    if(u.hostname !== 'odlyvhxhktdjrydpkmta.supabase.co' && u.hostname !== 'images.pexels.com') return src;
+    return '/api/news-image?u=' + encodeURIComponent(u.href) + (width ? '&w=' + width : '');
+  }
+
   /* ---------------- Market session / status (computed live, not hardcoded) ---------------- */
   function getForexStatus() {
     const now = new Date();
@@ -345,7 +354,7 @@
       container.innerHTML = data.items.slice(0, 9).map(item => `
         <a class="news-card" href="${escapeHtml(item.link)}" target="_blank" rel="noopener">
           ${item.image
-            ? `<img class="news-card-img" src="${escapeHtml(item.image)}" alt="" onerror="this.outerHTML='<div class=&quot;news-card-img placeholder&quot;>📰</div>'">`
+            ? `<img class="news-card-img" src="${escapeHtml(newsImageUrl(item.image, 400))}" srcset="${escapeHtml(newsImageUrl(item.image, 200))} 200w, ${escapeHtml(newsImageUrl(item.image, 400))} 400w" sizes="(max-width: 760px) 100vw, 320px" alt="" loading="lazy" decoding="async" onerror="this.outerHTML='<div class=&quot;news-card-img placeholder&quot;>📰</div>'">`
             : `<div class="news-card-img placeholder">📰</div>`}
           <div class="news-card-body">
             <div class="news-card-title">${escapeHtml(item.title)}</div>

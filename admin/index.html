@@ -199,7 +199,10 @@
       <aside class="admin-list-card">
         <div class="admin-list-head">
           <h2>Recent posts</h2>
-          <button type="button" class="admin-textbtn" id="adminRefresh">Refresh</button>
+          <div class="admin-list-actions">
+            <button type="button" class="admin-textbtn" id="adminThumbs" title="Create the small card versions of published images">Generate thumbnails</button>
+            <button type="button" class="admin-textbtn" id="adminRefresh">Refresh</button>
+          </div>
         </div>
         <div class="admin-list" id="adminList">
           <div class="admin-empty">Loading…</div>
@@ -240,6 +243,6 @@
   window.dtSb = sb;
 </script>
 <script src="/assets/auth.js?v=20261128"></script>
-<script src="/admin/admin.js?v=20261130g"></script>
+<script src="/admin/admin.js?v=20261207"></script>
 </body>
 </html>

@@ -15,6 +15,7 @@ import * as marketQuotes from "./_lib/handlers/market-quotes.js";
 import * as newsFeed from "./_lib/handlers/news-feed.js";
 import * as renderCalendar from "./_lib/handlers/render-calendar.js";
 import * as renderHome from "./_lib/handlers/render-home.js";
+import * as newsImage from "./_lib/handlers/news-image.js";
 import * as renderInstrument from "./_lib/handlers/render-instrument.js";
 import * as renderNews from "./_lib/handlers/render-news.js";
 import * as renderNewsArticle from "./_lib/handlers/render-news-article.js";
@@ -40,6 +41,7 @@ const API_ROUTES = {
   "instrument-insight": instrumentInsight.handler,
   "market-quotes": marketQuotes.handler,
   "news-feed": newsFeed.handler,
+  "news-image": newsImage.handler,
   "render-calendar": renderCalendar.handler,
   "render-news": renderNews.handler,
   "replay-data-forex": replayDataForex.handler,

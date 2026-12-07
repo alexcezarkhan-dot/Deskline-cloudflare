@@ -19,6 +19,7 @@
 
 import "../../../assets/instruments-data.js";
 import { supabaseBase } from "../supabase.js";
+import { proxiedImage } from "../news-image.js";
 import { loadQuotes } from "./market-quotes.js";
 import { computeTechnicals } from "../../api/instrument-technicals.js";
 import { readBrief, isBriefFresh, deriveBrief, generateBrief } from "../instrument-brief.js";
@@ -75,7 +76,8 @@ function timeAgo (iso) {
   const hrs = Math.floor(mins / 60);
   if (hrs < 24) return `${hrs} hr${hrs === 1 ? "" : "s"} ago`;
   const days = Math.floor(hrs / 24);
-  return `${days} day${days === 1 ? "" : "s"} ago`;
+  if (days < 3) return `${days} day${days === 1 ? "" : "s"} ago`;
+  return new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 }
 
 function utcStamp (iso) {
@@ -472,7 +474,7 @@ function renderNews (html, { posts, inst }) {
     const href = `/news/${encodeURIComponent(String(p.slug || p.id))}`;
     const image = String(p.image_url || "");
     const media = /^https?:\/\//i.test(image)
-      ? `<img class="news-card-img" src="${escapeHtml(image)}" alt="${escapeHtml(p.title)}" loading="lazy" referrerpolicy="no-referrer">`
+      ? `<img class="news-card-img" src="${proxiedImage(image, 400)}" srcset="${proxiedImage(image, 200)} 200w, ${proxiedImage(image, 400)} 400w" sizes="(max-width: 760px) 100vw, 320px" alt="${escapeHtml(p.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`
       : `<div class="news-card-img placeholder" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="28" height="28"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg></div>`;
     const meta = [
       p.impact === "high" ? "High impact" : p.impact === "medium" ? "Medium impact" : null,

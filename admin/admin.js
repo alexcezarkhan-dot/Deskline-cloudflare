@@ -528,6 +528,135 @@
     return '';
   }
 
+  var THUMB_WIDTHS = [200, 400, 800];
+
+  function thumbPathFor(path, width) {
+    var slash = path.lastIndexOf('/');
+    var dir = slash >= 0 ? path.slice(0, slash + 1) : '';
+    var name = slash >= 0 ? path.slice(slash + 1) : path;
+    return dir + name.replace(/\.[^.]+$/, '') + '-w' + width + '.webp';
+  }
+
+  function loadImageElement(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Could not read that image.')); };
+      img.src = url;
+    });
+  }
+
+  function loadRemoteImage(src) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.referrerPolicy = 'no-referrer';
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error('Could not load the image.')); };
+      img.src = src;
+    });
+  }
+
+  // Resize to a fixed width and encode WebP, which is roughly a tenth of the
+  // original JPEG at card size.
+  function renderThumb(img, width) {
+    return new Promise(function (resolve) {
+      var srcW = img.naturalWidth || img.width;
+      var srcH = img.naturalHeight || img.height;
+      if (!srcW || !srcH) { resolve(null); return; }
+      var scale = Math.min(1, width / srcW);
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(srcW * scale));
+      canvas.height = Math.max(1, Math.round(srcH * scale));
+      var ctx = canvas.getContext('2d');
+      if (!ctx) { resolve(null); return; }
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      if (!canvas.toBlob) { resolve(null); return; }
+      canvas.toBlob(function (blob) {
+        resolve(blob && blob.type === 'image/webp' ? blob : null);
+      }, 'image/webp', 0.8);
+    });
+  }
+
+  function uploadThumbSet(img, path) {
+    var bucket = sb.storage.from('news-submissions');
+    return Promise.all(THUMB_WIDTHS.map(function (width) {
+      return renderThumb(img, width).then(function (blob) {
+        if (!blob) return false;
+        return bucket.upload(thumbPathFor(path, width), blob, { contentType: 'image/webp', upsert: true })
+          .then(function (res) { return !res.error; });
+      });
+    })).then(function (oks) {
+      return oks.filter(Boolean).length;
+    });
+  }
+
+  function publicImagePath(url) {
+    var m = String(url || '').match(/\/storage\/v1\/object\/public\/news-submissions\/([^?#]+)/);
+    if (!m) return '';
+    try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+  }
+
+  function thumbPublicUrl(url, width) {
+    var clean = String(url || '').split('?')[0].split('#')[0];
+    if (!/\/storage\/v1\/object\/public\/news-submissions\//.test(clean)) return '';
+    if (!/\.(png|jpe?g|webp)$/i.test(clean)) return '';
+    return clean.replace(/\.[^.]+$/, '') + '-w' + width + '.webp';
+  }
+
+  function headOk(url) {
+    return fetch(url, { method: 'HEAD', cache: 'no-store' })
+      .then(function (res) { return res.ok; })
+      .catch(function () { return false; });
+  }
+
+  function backfillThumbs(button) {
+    if (!sb || !state.admin || button.disabled) return;
+    var label = button.textContent;
+    button.disabled = true;
+    button.textContent = 'Checking images…';
+    sb.from('news_posts')
+      .select('image_url')
+      .not('image_url', 'is', null)
+      .order('published_at', { ascending: false })
+      .limit(200)
+      .then(function (res) {
+        if (res.error) throw new Error(res.error.message);
+        var urls = [];
+        (res.data || []).forEach(function (row) {
+          var u = String(row.image_url || '');
+          if (thumbPublicUrl(u, 800) && urls.indexOf(u) === -1) urls.push(u);
+        });
+        var index = 0, made = 0, skipped = 0, failed = 0;
+        function next() {
+          if (index >= urls.length) {
+            button.disabled = false;
+            button.textContent = label;
+            status('Thumbnails: ' + made + ' generated, ' + skipped + ' already there' +
+              (failed ? ', ' + failed + ' skipped' : '') + '.', 'ok');
+            return;
+          }
+          var url = urls[index++];
+          button.textContent = 'Images ' + index + '/' + urls.length;
+          headOk(thumbPublicUrl(url, 800)).then(function (exists) {
+            if (exists) { skipped += 1; next(); return; }
+            loadRemoteImage(url)
+              .then(function (img) { return uploadThumbSet(img, publicImagePath(url)); })
+              .then(function (count) { if (count) made += 1; else skipped += 1; })
+              .catch(function () { failed += 1; })
+              .then(next);
+          });
+        }
+        next();
+      })
+      .catch(function (err) {
+        button.disabled = false;
+        button.textContent = label;
+        status('Could not prepare thumbnails: ' + (err && err.message ? err.message : 'unknown error'), 'err');
+      });
+  }
+
   function uploadImage(file) {
     if (!file) return Promise.resolve('');
     if (!sb) return Promise.reject(new Error('Storage is not configured.'));
@@ -536,6 +665,13 @@
     return sb.storage.from('news-submissions').upload(path, file, { upsert: false })
       .then(function (res) {
         if (res.error) throw new Error('Image upload failed: ' + res.error.message);
+        // Thumbnails are an optimisation: if the browser cannot make them the
+        // original still displays, so this never fails the upload.
+        return loadImageElement(file)
+          .then(function (img) { return uploadThumbSet(img, path); })
+          .catch(function () { return 0; });
+      })
+      .then(function () {
         var pub = sb.storage.from('news-submissions').getPublicUrl(path);
         return pub && pub.data ? pub.data.publicUrl : '';
       });
@@ -683,8 +819,8 @@
     var h = Math.floor(m / 60);
     if (h < 24) return h + (h === 1 ? ' hr ago' : ' hrs ago');
     var days = Math.floor(h / 24);
-    if (days < 7) return days + (days === 1 ? ' day ago' : ' days ago');
-    return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    if (days < 3) return days + (days === 1 ? ' day ago' : ' days ago');
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
   function loadList() {
@@ -722,6 +858,7 @@
               (row.status === 'published' && row.slug ? '<a class="admin-view" href="/news/' + escapeHtml(encodeURIComponent(row.slug)) + '" target="_blank" rel="noopener">View</a>' : '') +
               '<button type="button" class="admin-edit" data-edit="' + escapeHtml(row.id) + '">Edit</button>' +
               '<button type="button" class="admin-del" data-del="' + escapeHtml(row.id) + '">Delete</button>' +
+              '<span class="admin-del-note" role="status"></span>' +
             '</div>' +
           '</div>';
         }).join('');
@@ -734,23 +871,55 @@
   function removePost(button) {
     var id = button.dataset.del;
     if (!id || !sb) return;
-    if (!window.confirm('Delete this story permanently?')) return;
+    var item = button.closest('.admin-item');
+    var note = item ? item.querySelector('.admin-del-note') : null;
+
+    // Two-step inline confirmation: native dialogs can be suppressed by the
+    // browser, which made Delete look dead.
+    if (button.dataset.confirm !== '1') {
+      button.dataset.confirm = '1';
+      button.textContent = 'Confirm delete';
+      button.classList.add('is-confirm');
+      if (note) note.textContent = '';
+      clearTimeout(button.dtConfirmTimer);
+      button.dtConfirmTimer = setTimeout(function () {
+        delete button.dataset.confirm;
+        button.classList.remove('is-confirm');
+        button.textContent = 'Delete';
+      }, 5000);
+      return;
+    }
+
+    clearTimeout(button.dtConfirmTimer);
+    delete button.dataset.confirm;
     button.disabled = true;
+    button.classList.remove('is-confirm');
     button.textContent = 'Deleting…';
-    sb.from('news_posts').delete().eq('id', id).then(function (res) {
-      if (res.error) {
+
+    // select('id') makes the response say whether a row was really removed;
+    // a policy-blocked delete returns no rows instead of an error.
+    sb.from('news_posts').delete().eq('id', id).select('id').then(function (res) {
+      var removed = !res.error && Array.isArray(res.data) && res.data.length > 0;
+      if (!removed) {
         button.disabled = false;
         button.textContent = 'Delete';
-        window.alert('Could not delete: ' + res.error.message);
+        if (note) {
+          note.textContent = res.error
+            ? 'Delete failed: ' + (res.error.message || 'unknown error')
+            : 'Delete was blocked — no story was removed.';
+        }
         return;
       }
-      var item = button.closest('.admin-item');
       if (item) item.remove();
       if (state.editingId === id) {
         exitEditMode();
         clearForm();
         status('Story deleted.', 'ok');
       }
+    }).catch(function (err) {
+      button.disabled = false;
+      button.textContent = 'Delete';
+      if (note) note.textContent = 'Delete failed: ' + (err && err.message ? err.message : 'connection error');
     });
   }
 
@@ -786,6 +955,9 @@
     });
 
     $('adminRefresh').addEventListener('click', loadList);
+
+    var thumbsBtn = $('adminThumbs');
+    if (thumbsBtn) thumbsBtn.addEventListener('click', function () { backfillThumbs(thumbsBtn); });
 
     $('adminList').addEventListener('click', function (e) {
       var del = e.target.closest('[data-del]');

@@ -52,7 +52,8 @@ function timeAgo(iso) {
   const hrs = Math.floor(mins / 60);
   if (hrs < 24) return hrs + " hr" + (hrs === 1 ? "" : "s") + " ago";
   const days = Math.floor(hrs / 24);
-  return days + " day" + (days === 1 ? "" : "s") + " ago";
+  if (days < 3) return days + " day" + (days === 1 ? "" : "s") + " ago";
+  return new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 }
 
 // Markup identical to loadHomeNewsPreview() in index.html.

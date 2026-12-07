@@ -109,8 +109,8 @@
     var hr = Math.floor(min / 60);
     if (hr < 24) return hr + (hr === 1 ? ' hr ago' : ' hrs ago');
     var days = Math.floor(hr / 24);
-    if (days < 7) return days + (days === 1 ? ' day ago' : ' days ago');
-    return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    if (days < 3) return days + (days === 1 ? ' day ago' : ' days ago');
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
   // ForexFactory-style compact stamp for the headline list: "3 hours", "12 mins".
@@ -125,8 +125,8 @@
     var hr = Math.floor(min / 60);
     if (hr < 24) return hr + (hr === 1 ? ' hour' : ' hours');
     var days = Math.floor(hr / 24);
-    if (days < 7) return days + (days === 1 ? ' day' : ' days');
-    return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    if (days < 3) return days + (days === 1 ? ' day' : ' days');
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
   // ForexFactory-style stamp for the headline meta: "12 min ago", "1 hr 29 min ago".
@@ -140,7 +140,8 @@
     if (hr < 3) return hr + ' hr' + (rem ? ' ' + rem + ' min' : '') + ' ago';
     if (hr < 24) return hr + ' hr ago';
     var days = Math.floor(hr / 24);
-    return days + (days === 1 ? ' day ago' : ' days ago');
+    if (days < 3) return days + (days === 1 ? ' day ago' : ' days ago');
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
   function pageSize() {
@@ -150,6 +151,31 @@
   function fmtDate(value) {
     var d = validDate(value);
     return d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  }
+
+  // Card images are right-sized through /api/news-image and cached for a year.
+  function imageUrl(src, width) {
+    if (!src) return '';
+    var u;
+    try { u = new URL(src); } catch (e) { return src; }
+    if (u.protocol !== 'https:') return src;
+    if (u.hostname !== 'odlyvhxhktdjrydpkmta.supabase.co' && u.hostname !== 'images.pexels.com') return src;
+    return '/api/news-image?u=' + encodeURIComponent(u.href) + (width ? '&w=' + width : '');
+  }
+
+  function cardImage(src, hot) {
+    if (!src) return '';
+    var w200 = escapeHtml(imageUrl(src, 200));
+    var w400 = escapeHtml(imageUrl(src, 400));
+    var w800 = escapeHtml(imageUrl(src, 800));
+    if (hot) {
+      return '<img class="ff-thumb" src="' + w800 + '" srcset="' + w400 + ' 400w, ' + w800 + ' 800w" ' +
+        'sizes="(max-width: 700px) 76px, 300px" width="300" height="190" alt="" loading="lazy" ' +
+        'decoding="async" referrerpolicy="no-referrer">';
+    }
+    return '<img class="ff-thumb" src="' + w400 + '" srcset="' + w200 + ' 200w, ' + w400 + ' 400w" ' +
+      'sizes="(max-width: 700px) 68px, 80px" width="80" height="58" alt="" loading="lazy" ' +
+      'decoding="async" referrerpolicy="no-referrer">';
   }
 
   function sourceDomain(link) {
@@ -414,9 +440,7 @@
   }
 
   function hotSlideHtml(item) {
-    var media = item.image
-      ? '<img class="ff-thumb" src="' + escapeHtml(item.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
-      : blankThumb();
+    var media = item.image ? cardImage(item.image, true) : blankThumb();
     return '<div class="ff-hot-media">' + media + '</div>' +
       '<div class="ff-hot-main">' +
         '<h3 class="ff-hot-title">' +
@@ -508,9 +532,7 @@
   /* ------------------------------- editorial ------------------------------ */
 
   function cardHtml(item) {
-    var media = item.image
-      ? '<img class="ff-thumb" src="' + escapeHtml(item.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
-      : blankThumb();
+    var media = item.image ? cardImage(item.image, false) : blankThumb();
     return '<article class="ff-card">' + media +
       '<div class="ff-card-body">' +
         (item.breaking ? '<span class="ff-badge">Breaking</span>' : '') +

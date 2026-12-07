@@ -27,16 +27,18 @@ function metaAgo(iso) {
   if (hrs < 3) return hrs + " hr" + (rem ? " " + rem + " min" : "") + " ago";
   if (hrs < 24) return hrs + " hr ago";
   const days = Math.floor(hrs / 24);
-  return days + (days === 1 ? " day ago" : " days ago");
+  if (days < 3) return days + (days === 1 ? " day ago" : " days ago");
+  return fullDate(iso);
 }
 
 function fullDate(iso) {
   const d = new Date(iso);
   if (isNaN(d.getTime())) return "";
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 }
 
 import { supabaseBase } from "../supabase.js";
+import { cardImageTag, hotImageTag } from "../news-image.js";
 
 const SECTIONS = ["hot", "fundamental", "technical", "education", "bonus"];
 const SECTION_LABELS = {
@@ -109,11 +111,12 @@ function blankThumb() {
   return '<span class="ff-thumb is-blank" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg></span>';
 }
 
-function mediaFor(post) {
+function mediaFor(post, hot) {
   const image = String(post.image_url || "");
-  return /^https?:\/\//i.test(image)
-    ? `<img class="ff-thumb" src="${escapeHtml(image)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
-    : blankThumb();
+  if (!/^https?:\/\//i.test(image)) return blankThumb();
+  return hot
+    ? hotImageTag(image, "ff-thumb")
+    : cardImageTag(image, "ff-thumb", "(max-width: 700px) 68px, 80px", 80, 58);
 }
 
 // Card used by the speciality panels (Fundamental / Technical / Education / Bonus).
@@ -142,7 +145,7 @@ function renderRow(post) {
 
 function renderHotSlide(post) {
   if (!post || !storyPath(post)) return "";
-  return `<div class="ff-hot-media">${mediaFor(post)}</div>` +
+  return `<div class="ff-hot-media">${mediaFor(post, true)}</div>` +
     `<div class="ff-hot-main">` +
       `<h3 class="ff-hot-title">` +
         (post.breaking ? `<span class="ff-badge">Breaking</span>` : "") +
