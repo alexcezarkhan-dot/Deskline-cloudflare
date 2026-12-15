@@ -93,7 +93,7 @@ async function fetchNews(supabaseUrl, anonKey) {
       const rows = await res.json();
       if (Array.isArray(rows)) {
         items = rows
-          .filter((r) => r && r.title && r.category !== "education" && r.category !== "bonus")
+          .filter((r) => r && r.title)
           .slice(0, 5);
       }
     }
@@ -139,7 +139,7 @@ export async function handler(event, context) {
   const dayKey = now.toISOString().slice(0, 10);
 
   const newsPromise = cachedFragment(
-    edge, requestUrl, "/__ssr/data/news", 60000,
+    edge, requestUrl, "/__ssr/data/news", 30000,
     async () => {
       const rows = await fetchNews(supabaseBase(), process.env.SUPABASE_ANON_KEY);
       return rows.length ? rows : null;

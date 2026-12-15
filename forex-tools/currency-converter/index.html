@@ -12,29 +12,29 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Free Currency Converter — Live Exchange Rates | DeskTerminal</title>
-<meta name="description" content="Free currency converter with live exchange rates, refreshed every 5 minutes. Convert between 150+ world currencies instantly, no sign-up.">
+<title>Currency Converter | DeskTerminal</title>
+<meta name="description" content="Currency converter using daily reference exchange rates for 150+ world currencies. Convert between world currencies instantly, no sign-up.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://deskterminal.com/forex-tools/currency-converter/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DeskTerminal">
-<meta property="og:title" content="Free Currency Converter — Live Exchange Rates | DeskTerminal">
-<meta property="og:description" content="Free currency converter with live exchange rates, refreshed every 5 minutes. Convert between 150+ world currencies instantly, no sign-up.">
+<meta property="og:title" content="Currency Converter | DeskTerminal">
+<meta property="og:description" content="Currency converter using daily reference exchange rates for 150+ world currencies. Convert between world currencies instantly, no sign-up.">
 <meta property="og:url" content="https://deskterminal.com/forex-tools/currency-converter/">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://deskterminal.com/assets/og/home.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Free Currency Converter — Live Exchange Rates | DeskTerminal">
-<meta name="twitter:description" content="Free currency converter with live exchange rates, refreshed every 5 minutes. Convert between 150+ world currencies instantly, no sign-up.">
+<meta name="twitter:title" content="Currency Converter | DeskTerminal">
+<meta name="twitter:description" content="Currency converter using daily reference exchange rates for 150+ world currencies. Convert between world currencies instantly, no sign-up.">
 <meta name="twitter:image" content="https://deskterminal.com/assets/og/home.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebPage",
   "name": "Currency Converter",
-  "description": "Free currency converter with live exchange rates, refreshed every 5 minutes. Convert between 150+ world currencies instantly, no sign-up.",
+  "description": "Currency converter using daily reference exchange rates for 150+ world currencies. Convert between world currencies instantly, no sign-up.",
   "url": "https://deskterminal.com/forex-tools/currency-converter/",
   "isPartOf": { "@type": "WebSite", "name": "DeskTerminal", "url": "https://deskterminal.com/" },
   "breadcrumb": {
@@ -51,7 +51,7 @@
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "Free Currency Converter",
+  "name": "Currency Converter",
   "url": "https://deskterminal.com/forex-tools/currency-converter/",
   "applicationCategory": "FinanceApplication",
   "operatingSystem": "Web",
@@ -65,8 +65,8 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Is this currency converter free?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Yes. No sign-up, and exchange rates refresh automatically every five minutes." }
+      "name": "Do I need an account to use the converter?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No sign-up or account is needed. Exchange rates are reference rates that update daily." }
     },
     {
       "@type": "Question",
@@ -76,7 +76,7 @@
     {
       "@type": "Question",
       "name": "How often are exchange rates updated?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Every five minutes, automatically, from a live rate feed." }
+      "acceptedAnswer": { "@type": "Answer", "text": "The converter uses daily reference exchange rates from ExchangeRate-API, published once per business day." }
     },
     {
       "@type": "Question",
@@ -91,7 +91,12 @@
     {
       "@type": "Question",
       "name": "Can I use it for trading, not just travel money?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Yes. Checking a live rate before a trade uses the same feed; there is no separate trading mode." }
+      "acceptedAnswer": { "@type": "Answer", "text": "It uses daily reference rates published once per business day, which is a useful benchmark for planning a transfer or checking a broker's markup, but it is not a live trading quote." }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the converter use CNY or CNH?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The reference feed publishes onshore Chinese yuan (CNY). Offshore yuan (CNH) trades separately and is never substituted for CNY here." }
     },
     {
       "@type": "Question",
@@ -360,6 +365,11 @@
 
   /* result sidebar */
   .result-stack{ display:flex; flex-direction:column; gap:1px; background:var(--line-soft); border:1px solid var(--line-soft); border-radius:8px; overflow:hidden; }
+  .rate-meta{ margin-top:.9rem; font-size:.82rem; line-height:1.55; color:var(--dim); }
+  .rate-meta p{ margin:0 0 .4rem; }
+  .rate-meta a{ color:var(--gold); }
+  .rate-meta time{ font-family:ui-monospace,SFMono-Regular,Consolas,monospace; color:var(--ink); }
+  .rate-freshness{ color:var(--dim); }
   .result-row{ background:var(--panel); padding:1.1rem 1.3rem; }
   .result-label{ font-family:Arial,Helvetica,sans-serif; font-size:0.75rem; letter-spacing:0; text-transform:none; color:var(--dim); margin-bottom:.4rem; }
   .result-value{ font-size:1.6rem; font-weight:700; }
@@ -633,6 +643,12 @@
   }
 
 
+  /* exact nav anchors responsive */
+  @media (max-width:1150px){
+    .navlinks{ gap:.5rem !important; }
+    .navlinks a{ padding:.3rem .4rem !important; }
+    .navlinks .nav-icon{ display:none !important; }
+  }
 </style>
 <link rel="stylesheet" href="../../assets/site.css">
 <script src="../../assets/timezone.js"></script>
@@ -656,12 +672,12 @@
     </a>
   </div>
   <div class="navlinks">
-    <a href="../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Home</a>
-    <a href="../../market"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 3 3 5-5"/></svg>Market</a>
-    <a href="../../calendar"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Economic Calendar</a>
-    <a href="../../news"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h13a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg>News</a>
-    <a href="../../forex-tools" class="active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h2M8 15h2M12 15h2M16 15h2"/></svg>Forex Tools</a>
-  <a href="../../brokers/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M4 21V9l8-6 8 6v12M9 21v-6h6v6"/></svg>Brokers</a>
+    <a href="/market"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 3 3 5-5"/></svg>Market</a>
+    <a href="/calendar"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Economic Calendar</a>
+    <a href="/news"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h13a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg>News</a>
+    <a href="/forex-tools" class="active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h2M8 15h2M12 15h2M16 15h2"/></svg>Forex Tools</a>
+    <a href="/journal"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M9 8h7M9 12h7"/></svg>Trading Journal</a>
+    <a href="/contact"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>Contact</a>
   </div>
   <div class="nav-right">
     <span class="nav-clock mono" id="navClock"></span>
@@ -674,12 +690,12 @@
 </nav>
 
 <div class="mobile-subnav" id="mobileSubnav">
-  <a href="../../">Home</a>
-  <a href="../../market">Market</a>
-  <a href="../../news">News</a>
-  <a href="../../calendar">Calendar</a>
-  <a href="../../forex-tools" class="active">Forex Tools</a>
-  <a href="../../brokers/">Brokers</a>
+  <a href="/market">Market</a>
+  <a href="/calendar">Economic Calendar</a>
+  <a href="/news">News</a>
+  <a href="/forex-tools" class="active">Forex Tools</a>
+  <a href="/journal">Trading Journal</a>
+  <a href="/contact">Contact</a>
 </div>
 
 <nav class="breadcrumb-nav" aria-label="Breadcrumb">
@@ -689,7 +705,7 @@
 </nav>
 
 <div class="pagehead">
-  <h1>Free Currency Converter</h1>
+  <h1>Currency Converter</h1>
 </div>
 
 <div class="tabbar" style="display:none;"></div>
@@ -736,13 +752,13 @@
       <button type="button" data-val="5000">5,000</button>
       <button type="button" data-val="10000">10,000</button>
     </div>
-    <div class="hint">Uses live exchange rates, refreshed every 5 minutes.</div>
+    <div class="hint">Daily reference exchange rate from ExchangeRate-API, published once per business day. Banks and transfer services may use different rates and add fees.</div>
   </div>
 
   <div class="result-stack">
     <div class="result-row">
       <div class="result-label">Converted amount</div>
-      <div class="result-value gold" id="cur-result">0.00</div>
+      <div class="result-value gold" id="cur-result">—</div>
     </div>
     <div class="result-row">
       <div class="result-label">Exchange rate</div>
@@ -751,9 +767,14 @@
   </div>
 </div>
 
+<div class="rate-meta" id="rateMeta">
+  <p class="rate-sentence" id="rateSentence">Enter an amount above to convert at the daily reference exchange rate.</p>
+  <p class="rate-note">Daily reference exchange rate from <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>. Banks and transfer services may use different rates and add fees.</p>
+</div>
+
 <div class="mobile-sticky-result" id="mobileStickyResult">
   <span class="msr-label">Converted</span>
-  <span class="msr-value gold" id="cur-result-mobile">0.00</span>
+  <span class="msr-value gold" id="cur-result-mobile">—</span>
 </div>
 
 <div class="popular-conversions">
@@ -774,21 +795,21 @@
 
 <section class="seo-content">
   <h2>What is DeskTerminal's currency converter?</h2>
-  <p>DeskTerminal's currency converter converts between 150+ world currencies at live mid-market exchange rates — the same rate data behind the rest of DeskTerminal's market tools, refreshed every five minutes.</p>
+  <p>DeskTerminal's currency converter converts between 150+ world currencies using daily reference exchange rates from ExchangeRate-API.</p>
   <p>Traders use it to check a rate before funding an account or to judge a broker's quote against the real market rate. Everyone else uses it for travel money, invoices and international transfers. No sign-up, no account.</p>
 
   <h2>How to use this currency converter</h2>
   <p>Enter an amount, choose the currency you have and the currency you want, and the result updates instantly. The swap button reverses the pair in one click. Popular conversions below open the same tool with that pair already selected.</p>
 
   <h2>Frequently Asked Questions</h2>
-  <h3>Is this currency converter free?</h3>
-  <p>Yes. No sign-up, and exchange rates refresh automatically every five minutes.</p>
+  <h3>Do I need an account to use the converter?</h3>
+  <p>No sign-up or account is needed. Exchange rates are reference rates that update daily.</p>
 
   <h3>How many currencies does it support?</h3>
   <p>More than 150 world currencies, searchable by name or code — Euro and EUR both find the same result.</p>
 
   <h3>How often are exchange rates updated?</h3>
-  <p>Every five minutes, automatically, from a live rate feed.</p>
+  <p>The converter uses daily reference exchange rates from ExchangeRate-API, published once per business day.</p>
 
   <h3>What is the mid-market rate?</h3>
   <p>The midpoint between global buy and sell prices — the rate quoted in financial news, before any bank or broker spread.</p>
@@ -797,7 +818,10 @@
   <p>Banks and brokers add a spread and fees on top of the mid-market rate. Treat this converter as the fair reference price.</p>
 
   <h3>Can I use it for trading, not just travel money?</h3>
-  <p>Yes. Checking a live rate before a trade uses the same feed; there is no separate trading mode.</p>
+  <p>It uses daily reference rates published once per business day, which is a useful benchmark for planning a transfer or checking a broker's markup, but it is not a live trading quote.</p>
+
+  <h3>Does the converter use CNY or CNH?</h3>
+  <p>The reference feed publishes onshore Chinese yuan (CNY). Offshore yuan (CNH) trades separately and is never substituted for CNY here.</p>
 
   <h3>Can I convert a large amount?</h3>
   <p>Yes, any amount. The mid-market rate applies proportionally; a transfer service will still apply its own rate and fees.</p>
@@ -806,7 +830,7 @@
   <p>The rate banks use when trading currency with each other, with no markup. It is the cleanest reference for what a currency is worth.</p>
 
   <h2>Related Forex Tools</h2>
-  <p>Other free calculators on DeskTerminal that pair with this one:</p>
+  <p>Other calculators on DeskTerminal that pair with this one:</p>
   <p>
     <a href="../pip-calculator/">Pip Calculator</a> — Work out what one pip is worth in your deposit currency for any lot size, across forex pairs, gold, silver and crypto.<br>
     <a href="../position-size-calculator/">Position Size Calculator</a> — Turn your account balance, risk percentage and stop-loss into the exact lot size that keeps one losing trade within your limit.<br>
@@ -816,8 +840,10 @@
 </section>
 
 <footer>
-  Calculations are estimates using standard contract sizes and live exchange rates — always confirm exact contract specs, spreads, and fees with your own broker. Not financial advice.<br>
-  <a href="../../about">About</a> · <a href="../../contact">Contact</a> · <a href="../../legal/privacy-policy">Privacy</a> · <a href="../../legal/terms">Terms</a> · <a href="../../forex-tools">All Forex Tools</a>
+  Calculations are estimates using daily reference exchange rates — always confirm exact contract specs, spreads, and fees with your own broker. Not financial advice. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>.<br>
+  
+  <a href="/market">Market</a> · <a href="/calendar">Economic Calendar</a> · <a href="/news">News</a> · <a href="/forex-tools">Forex Tools</a> · <a href="/journal">Trading Journal</a> · <a href="/contact">Contact</a><br>
+  <a href="/about">About</a> · <a href="/legal/privacy-policy">Privacy</a> · <a href="/legal/terms">Terms</a>
 </footer>
 
 
@@ -876,8 +902,22 @@ updateNavClock();
 setInterval(updateNavClock, 1000);
 
 function fmt(n, decimals=2){
-  if(n===undefined||n===null||isNaN(n)) return '0.00';
-  return Number(n).toLocaleString(undefined,{minimumFractionDigits:decimals, maximumFractionDigits:decimals});
+  if(n===undefined||n===null||isNaN(n)) return '—';
+  return Number(n).toLocaleString('en-US',{minimumFractionDigits:decimals, maximumFractionDigits:decimals});
+}
+function utcStamp(ms){
+  const d = new Date(ms);
+  if(isNaN(d.getTime())) return '';
+  const pad = (x) => String(x).padStart(2,'0');
+  return d.getUTCFullYear() + '-' + pad(d.getUTCMonth()+1) + '-' + pad(d.getUTCDate()) + ' ' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ' UTC';
+}
+const IRREGULAR_PLURALS = { USD: 'US dollars', EUR: 'euros' };
+function currencyPlural(code){
+  if (IRREGULAR_PLURALS[code]) return IRREGULAR_PLURALS[code];
+  const raw = CURRENCY_NAMES[code] || code;
+  const name = raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
+  if(/yen$|yuan$|won$|rand$|kuna$|lira$/.test(name)) return name;
+  return name + 's';
 }
 
 /* -------- Instrument data, grouped by market -------- */
@@ -955,13 +995,19 @@ const INSTRUMENTS = {
 
 /* -------- Live FX rates (base: USD), used for currency conversion and cross-pair math -------- */
 let fxRatesCache = null;
+let fxRatesMeta = null;
 async function loadFxRates(){
   try{
     const res = await fetch('https://open.er-api.com/v6/latest/USD');
     const data = await res.json();
     if(data && data.rates){
       fxRatesCache = data.rates;
-      // Every currency the live API actually provides, not a curated subset —
+      fxRatesMeta = {
+        updatedUnix: data.time_last_update_unix || null,
+        nextUpdateUnix: data.time_next_update_unix || null,
+        checkedMs: Date.now()
+      };
+      // Every currency the reference API actually provides, not a curated subset —
       // USD included since it's the base and isn't in its own rates object.
       if(typeof CURRENCY_LIST !== 'undefined'){
         CURRENCY_LIST = [...new Set(['USD', ...Object.keys(data.rates)])].sort();
@@ -970,7 +1016,7 @@ async function loadFxRates(){
   } catch(e){ /* keep old cache if refresh fails */ }
 }
 loadFxRates();
-setInterval(loadFxRates, 5*60*1000);
+setInterval(loadFxRates, 30*60*1000);
 
 // Value of 1 unit of `currencyCode` expressed in USD, or null if unknown/not yet loaded.
 function usdValueOf(currencyCode){
@@ -1229,28 +1275,61 @@ const curToPicker = setupCurrencyPicker('cur-to-btn', 'cur-to-panel', 'cur-to-se
 document.getElementById('cur-from-display').innerHTML = flagHtmlFor('USD') + '<span>USD — US Dollar</span>';
 document.getElementById('cur-to-display').innerHTML = flagHtmlFor('EUR') + '<span>EUR — Euro</span>';
 
+function renderRateMeta(from, to, amount, result, rate){
+  const box = document.getElementById('rateMeta');
+  if(!box) return;
+  const now = new Date();
+  const checkedText = utcStamp(now.getTime());
+  let asOfText = '', freshness = '', asOfIso = '';
+  if(fxRatesMeta && fxRatesMeta.updatedUnix){
+    const ud = new Date(fxRatesMeta.updatedUnix * 1000);
+    asOfText = utcStamp(ud.getTime());
+    asOfIso = ud.toISOString();
+    const overdue = fxRatesMeta.nextUpdateUnix && now.getTime() > (fxRatesMeta.nextUpdateUnix * 1000 + 6*3600*1000);
+    freshness = overdue ? ' · Last available rate' : '';
+  }
+  const sentence = amount.toLocaleString('en-US') + ' ' + currencyPlural(from) +
+    ' is approximately ' + fmt(result, result < 10 ? 4 : 2) + ' ' + currencyPlural(to) +
+    " using ExchangeRate-API's daily reference rate as of " + (asOfText || 'the last published business day') +
+    '. Fees excluded. 1 ' + from + ' = ' + fmt(rate, rate < 1 ? 6 : rate < 10 ? 4 : 2) + ' ' + to + '.';
+  box.innerHTML =
+    '<p class="rate-sentence" id="rateSentence">' + sentence + '</p>' +
+    '<p class="rate-note"><span class="rate-asof">Rate as of <time datetime="' + asOfIso + '">' + (asOfText || '—') + '</time></span> · <span class="rate-checked">Last checked <time datetime="' + now.toISOString() + '">' + checkedText + '</time></span><span class="rate-freshness">' + freshness + '</span></p>' +
+    '<p class="rate-note">Daily reference exchange rate from <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>. Banks and transfer services may use different rates and add fees.</p>';
+}
+
 async function calcCurrency(){
   const amount = parseFloat(document.getElementById('cur-amount').value) || 0;
   const from = curFromPicker.getSelected();
   const to = curToPicker.getSelected();
   if(!fxRatesCache) await loadFxRates();
+  const resultEl = document.getElementById('cur-result');
+  const mobileVal = document.getElementById('cur-result-mobile');
+  const rateEl = document.getElementById('cur-rate');
   if(!fxRatesCache){
-    document.getElementById('cur-result').textContent = 'Loading…';
+    if(resultEl && resultEl.textContent === '—') resultEl.textContent = 'Loading…';
     return;
   }
   const fromRate = from === 'USD' ? 1 : fxRatesCache[from];
   const toRate = to === 'USD' ? 1 : fxRatesCache[to];
   if(!fromRate || !toRate){
-    document.getElementById('cur-result').textContent = 'Rate unavailable';
+    const msg = (from === 'CNH' || to === 'CNH')
+      ? 'Rate unavailable — the reference feed publishes onshore CNY, not offshore CNH'
+      : 'Rate unavailable';
+    if(resultEl) resultEl.textContent = msg;
+    if(mobileVal) mobileVal.textContent = '—';
+    if(rateEl) rateEl.textContent = msg;
+    const box = document.getElementById('rateMeta');
+    if(box) box.innerHTML = '<p class="rate-note">' + msg + '. Last checked <time datetime="' + new Date().toISOString() + '">' + utcStamp(Date.now()) + '</time>. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>.</p>';
     return;
   }
-  const usdAmount = amount / fromRate;
-  const result = usdAmount * toRate;
+  const result = (amount / fromRate) * toRate;
   const rate = toRate / fromRate;
-  document.getElementById('cur-result').textContent = fmt(result, result < 10 ? 4 : 2) + ' ' + to;
-  const mobileVal = document.getElementById('cur-result-mobile');
-  if(mobileVal) mobileVal.textContent = fmt(result, result < 10 ? 4 : 2) + ' ' + to;
-  document.getElementById('cur-rate').textContent = `1 ${from} = ${fmt(rate, rate < 10 ? 4 : 2)} ${to}`;
+  const display = fmt(result, result < 10 ? 4 : 2) + ' ' + to;
+  if(resultEl) resultEl.textContent = display;
+  if(mobileVal) mobileVal.textContent = display;
+  if(rateEl) rateEl.textContent = '1 ' + from + ' = ' + fmt(rate, rate < 1 ? 6 : rate < 10 ? 4 : 2) + ' ' + to;
+  renderRateMeta(from, to, amount, result, rate);
 }
 document.getElementById('cur-amount').addEventListener('input', calcCurrency);
 document.getElementById('cur-swap').addEventListener('click', () => {

@@ -12,7 +12,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Market | DeskTerminal</title>
+<title>Live Forex, Gold (XAU/USD) &amp; Crypto Prices | DeskTerminal</title>
 <meta name="description" content="Live forex rates, gold and silver spot prices (XAUUSD, XAGUSD), Bitcoin and crypto prices, stock indices (S&P 500, Nasdaq), and real-time TradingView charts — all in one place on DeskTerminal.">
 <meta name="keywords" content="forex, fx, live forex rates, gold price, XAUUSD, silver price, XAGUSD, crypto prices, bitcoin price, ethereum price, stock market, stock indices, S&P 500, live trading chart">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -21,12 +21,12 @@
 <link rel="canonical" href="https://deskterminal.com/market">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DeskTerminal">
-<meta property="og:title" content="Live Forex, Gold, Crypto & Stock Prices — Real-Time Charts | DeskTerminal">
+<meta property="og:title" content="Live Forex, Gold (XAU/USD) &amp; Crypto Prices | DeskTerminal">
 <meta property="og:description" content="Live forex rates, gold and silver spot prices (XAUUSD, XAGUSD), Bitcoin and crypto prices, stock indices (S&P 500, Nasdaq), and real-time TradingView charts — all in one place on DeskTerminal.">
 <meta property="og:url" content="https://deskterminal.com/market">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Live Forex, Gold, Crypto & Stock Prices | DeskTerminal">
+<meta name="twitter:title" content="Live Forex, Gold (XAU/USD) &amp; Crypto Prices | DeskTerminal">
 <meta name="twitter:description" content="Live forex rates, gold and silver spot prices (XAUUSD, XAGUSD), Bitcoin and crypto prices, stock indices, and real-time TradingView charts — all in one place.">
 <script type="application/ld+json">
 {
@@ -60,10 +60,10 @@
     },
     {
       "@type": "Question",
-      "name": "Is DeskTerminal free to use?",
+      "name": "Do I need an account to use DeskTerminal?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes, DeskTerminal is completely free to use, including live prices, charts, the trade calculator, economic calendar, and AI-powered market analysis — no account required to browse."
+        "text": "No account is required to browse live prices, charts, the trade calculator, the economic calendar and AI-powered market analysis."
       }
     },
     {
@@ -971,6 +971,12 @@
     .profile-dropdown{ right:4vw; left:4vw; width:auto; }
   }
 
+  /* exact nav anchors responsive */
+  @media (max-width:1150px){
+    .navlinks{ gap:.5rem !important; }
+    .navlinks a{ padding:.3rem .4rem !important; }
+    .navlinks .nav-icon{ display:none !important; }
+  }
 </style>
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/timezone.js"></script>
@@ -994,12 +1000,12 @@
     </a>
   </div>
   <div class="navlinks">
-    <a href="/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Home</a>
-    <a href="market" class="active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 3 3 5-5"/></svg>Market</a>
-    <a href="calendar"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Economic Calendar</a>
-    <a href="news"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h13a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg>News</a>
-    <a href="forex-tools"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h2M8 15h2M12 15h2M16 15h2"/></svg>Forex Tools</a>
-  <a href="brokers/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M4 21V9l8-6 8 6v12M9 21v-6h6v6"/></svg>Brokers</a>
+    <a href="/market" class="active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 3 3 5-5"/></svg>Market</a>
+    <a href="/calendar"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Economic Calendar</a>
+    <a href="/news"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h13a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg>News</a>
+    <a href="/forex-tools"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h2M8 15h2M12 15h2M16 15h2"/></svg>Forex Tools</a>
+    <a href="/journal"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M9 8h7M9 12h7"/></svg>Trading Journal</a>
+    <a href="/contact"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>Contact</a>
   </div>
   <div class="nav-right">
     <span class="nav-clock mono" id="navClock"></span>
@@ -1011,12 +1017,12 @@
 </nav>
 
 <div class="mobile-subnav" id="mobileSubnav">
-  <a href="/">Home</a>
-  <a href="market" class="active">Market</a>
-  <a href="news">News</a>
-  <a href="calendar">Calendar</a>
-  <a href="forex-tools">Forex Tools</a>
-  <a href="brokers/">Brokers</a>
+  <a href="/market" class="active">Market</a>
+  <a href="/calendar">Economic Calendar</a>
+  <a href="/news">News</a>
+  <a href="/forex-tools">Forex Tools</a>
+  <a href="/journal">Trading Journal</a>
+  <a href="/contact">Contact</a>
 </div>
 
 <div class="nav-drawer-overlay" id="navOverlay"></div>
@@ -1026,16 +1032,14 @@
     <button class="drawer-close" id="drawerClose">✕</button>
   </div>
   <div class="nav-drawer-links">
-    <a href="/">Home</a>
-    <a href="market" class="active">Market</a>
-    <a href="instruments">Instruments</a>
-    <a href="forex-tools">Forex Tools</a>
-    <a href="journal">Trading Journal</a>
-    <a href="news">News</a>
-    <a href="calendar">Economic Calendar</a>
-    <a href="opinion/">Opinion</a>
-    <a href="academy/">Academy</a>
-    <a href="brokers/">Brokers</a>
+    <a href="/market" class="active">Market</a>
+    <a href="/calendar">Economic Calendar</a>
+    <a href="/news">News</a>
+    <a href="/forex-tools">Forex Tools</a>
+    <a href="/journal">Trading Journal</a>
+    <a href="/contact">Contact</a>
+    <a href="/instruments">Instruments</a>
+    <a href="/academy/">Academy</a>
   </div>
   <div class="nav-drawer-note">DESKTERMINAL · FULL SITE MENU</div>
 </div>
@@ -1193,8 +1197,8 @@
   <h3>Is this real-time market data?</h3>
   <p>Yes — forex, gold, silver, and crypto prices update live from real market data sources, and charts are powered by TradingView. There's no manual refresh needed; prices update automatically as the market moves.</p>
 
-  <h3>Is DeskTerminal free to use?</h3>
-  <p>Yes, DeskTerminal is completely free to use, including live prices, charts, the trade calculator, economic calendar, and AI-powered market analysis — no account required to browse.</p>
+  <h3>Do I need an account to use DeskTerminal?</h3>
+  <p>No account is required to browse live prices, charts, the trade calculator, the economic calendar and AI-powered market analysis.</p>
 
   <h3>What markets does DeskTerminal cover?</h3>
   <p>DeskTerminal covers forex (major, minor, and exotic currency pairs), precious metals (gold and silver), major cryptocurrencies including Bitcoin and Ethereum, and global stock indices including the S&amp;P 500 and Nasdaq 100.</p>
@@ -1205,7 +1209,9 @@
 
 <footer>
   Prices for information only — not financial advice.<br>
-  <a href="about">About</a> · <a href="contact">Contact</a> · <a href="legal/privacy-policy">Privacy</a> · <a href="legal/terms">Terms</a>
+  
+  <a href="/market">Market</a> · <a href="/calendar">Economic Calendar</a> · <a href="/news">News</a> · <a href="/forex-tools">Forex Tools</a> · <a href="/journal">Trading Journal</a> · <a href="/contact">Contact</a><br>
+  <a href="/about">About</a> · <a href="/legal/privacy-policy">Privacy</a> · <a href="/legal/terms">Terms</a>
 </footer>
 
 <script>
@@ -1759,6 +1765,7 @@ function loadChart(symbol){
       autosize: true,
       symbol: symbol,
       interval: "60",
+      range: "5D",
       timezone: (window.DTTime && window.DTTime.tz()) || "Etc/UTC",
       theme: "dark",
       style: "1",
@@ -2052,7 +2059,7 @@ async function loadReplayData(){
       replaySeries.setData([]);
       replayMeta.textContent = `${replayTimeframe} · no data`;
       replayStatus.textContent = forex
-        ? `No ${replayTimeframe} candles came back for this pair — the free forex data source may not cover that timeframe. Try another one.`
+        ? `No ${replayTimeframe} candles came back for this pair — the forex data source may not cover that timeframe. Try another one.`
         : 'Replay data is not available right now — it may not be set up on this site yet.';
       return;
     }

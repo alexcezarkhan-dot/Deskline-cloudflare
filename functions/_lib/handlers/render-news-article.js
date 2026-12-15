@@ -28,7 +28,7 @@ function sectionLabel(category) {
   return CATEGORY_LABELS[category] || LEGACY_LABELS[category] || "Latest News";
 }
 
-const SELECT = "id,slug,title,description,body,category,source_name,source_url,image_url,published_at,impact,currency,effect,breaking";
+const SELECT = "id,slug,title,description,body,category,source_name,source_url,image_url,published_at,created_at,impact,currency,effect,breaking";
 
 function escapeHtml(str) {
   if (str === null || str === undefined) return "";
@@ -165,6 +165,7 @@ function metaBlock(post, canonical, description) {
     `<meta name="author" content="DeskTerminal Newsroom">`,
     `<meta name="theme-color" content="#0E1116">`,
     `<link rel="canonical" href="${escapeHtml(canonical)}">`,
+    `<link rel="alternate" type="application/rss+xml" title="DeskTerminal News" href="https://deskterminal.com/news/rss.xml">`,
     `<meta property="og:type" content="article">`,
     `<meta property="og:site_name" content="DeskTerminal">`,
     `<meta property="og:title" content="${escapeHtml(post.title)}">`,
@@ -191,7 +192,7 @@ function jsonLdBlocks(post, canonical, description) {
     description,
     url: canonical,
     mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
-    datePublished: post.published_at || undefined,
+    datePublished: post.created_at || post.published_at || undefined,
     dateModified: post.published_at || undefined,
     articleSection: section,
     inLanguage: "en",
@@ -276,6 +277,42 @@ function sourceBlock(post) {
   return `<p class="article-source">Source: <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(post.source_name || host)}</a></p>`;
 }
 
+
+function toolsBlock(post) {
+  const links = [];
+  const add = (href, label) => {
+    if (links.some((l) => l.href === href)) return;
+    links.push({ href, label });
+  };
+  add("/calendar", "Economic Calendar — upcoming releases and actual values");
+  const text = (String(post.title || "") + " " + String(post.description || "") + " " + String(post.body || "").slice(0, 2000)).toLowerCase();
+  const curr = String(post.currency || "").toUpperCase();
+  const instrumentFor = {
+    USD: ["/forex/eur-usd/", "EUR/USD live price and chart"],
+    EUR: ["/forex/eur-usd/", "EUR/USD live price and chart"],
+    GBP: ["/forex/gbp-usd/", "GBP/USD live price and chart"],
+    JPY: ["/forex/usd-jpy/", "USD/JPY live price and chart"],
+    AUD: ["/forex/aud-usd/", "AUD/USD live price and chart"],
+    CAD: ["/forex/usd-cad/", "USD/CAD live price and chart"],
+    CHF: ["/forex/usd-chf/", "USD/CHF live price and chart"],
+  };
+  if (instrumentFor[curr]) add(instrumentFor[curr][0], instrumentFor[curr][1]);
+  if (/\bgold\b|xau\/usd|xauusd/.test(text)) add("/commodities/gold/", "Gold (XAU/USD) live price and chart");
+  if (/\bsilver\b|xag\/usd|xagusd/.test(text)) add("/commodities/silver/", "Silver (XAG/USD) live price and chart");
+  if (/\bbitcoin\b|\bbtc\b/.test(text)) add("/crypto/bitcoin/", "Bitcoin live price and chart");
+  if (/\bethereum\b|\beth\b/.test(text)) add("/crypto/ethereum/", "Ethereum live price and chart");
+  if (/\bs&p|\bsp500\b/.test(text)) add("/indices/sp500/", "S&P 500 live price and chart");
+  if (/\bnasdaq\b/.test(text)) add("/indices/nasdaq/", "Nasdaq 100 live price and chart");
+  add("/market", "Live market prices for forex, gold and crypto");
+  add("/forex-tools/position-size-calculator/", "Position Size Calculator");
+  add("/news/archive", "News Archive — every DeskTerminal story");
+  const items = links.slice(0, 6).map((l) => `<li><a href="${escapeHtml(l.href)}">${escapeHtml(l.label)}</a></li>`).join("");
+  return `<section class="article-related article-tools" aria-labelledby="articleToolsTitle">` +
+    `<h2 id="articleToolsTitle">Check before you trade</h2>` +
+    `<ul>${items}</ul>` +
+  `</section>`;
+}
+
 function relatedBlock(post, related) {
   const items = (related || []).filter((r) => r && r.slug !== post.slug).slice(0, 3);
   if (!items.length) return "";
@@ -321,21 +358,21 @@ function errorPage(status, heading, message) {
     </a>
   </div>
   <div class="navlinks">
-    <a href="/">Home</a>
     <a href="/market">Market</a>
     <a href="/calendar">Economic Calendar</a>
     <a href="/news" class="active">News</a>
     <a href="/forex-tools">Forex Tools</a>
-    <a href="/brokers/">Brokers</a>
+    <a href="/journal">Trading Journal</a>
+    <a href="/contact">Contact</a>
   </div>
 </nav>
 <div class="mobile-subnav">
-  <a href="/">Home</a>
   <a href="/market">Market</a>
+  <a href="/calendar">Economic Calendar</a>
   <a href="/news" class="active">News</a>
-  <a href="/calendar">Calendar</a>
   <a href="/forex-tools">Forex Tools</a>
-  <a href="/brokers/">Brokers</a>
+  <a href="/journal">Trading Journal</a>
+  <a href="/contact">Contact</a>
 </div>
 <main class="article-page article-page-solo">
   <div class="article-missing">
@@ -468,7 +505,7 @@ export async function handler (event, context) {
     "<!--ARTICLE_BODY-->": articleBody(post),
     "<!--ARTICLE_IMPACT-->": impactBlock(post),
     "<!--ARTICLE_SOURCE-->": sourceBlock(post),
-    "<!--ARTICLE_RELATED-->": relatedBlock(post, related),
+    "<!--ARTICLE_RELATED-->": toolsBlock(post) + relatedBlock(post, related),
   });
 
   return {

@@ -1,0 +1,53 @@
+# DeskTerminal
+
+> DeskTerminal is a financial markets website providing live forex prices, an economic calendar, market news, a trading journal and forex tools.
+
+Prices and data on DeskTerminal are indicative figures from third-party feeds unless stated otherwise. They are not broker quotes and not investment advice. Each instrument page states the source, quote type, observation time and freshness status next to its snapshot.
+
+## Core pages
+
+- [Home](https://deskterminal.com/): Live forex, gold, crypto and index quotes, the next high-impact economic events and the latest newsroom stories.
+- [Market](https://deskterminal.com/market): Every instrument DeskTerminal tracks, with live price, daily change and intraday range.
+- [Economic Calendar](https://deskterminal.com/calendar): Scheduled economic releases with previous, forecast and actual values, in the visitor's local time zone.
+- [News](https://deskterminal.com/news): Forex, gold, crypto and stock market news published by the DeskTerminal newsroom.
+- [News Archive](https://deskterminal.com/news/archive): Every published DeskTerminal story with plain pagination and desk filters.
+- [News RSS feed](https://deskterminal.com/news/rss.xml): Latest DeskTerminal News stories, newest first.
+
+## Instruments
+
+- [EUR/GBP](https://deskterminal.com/forex/eur-gbp/): Euro vs British Pound live price, chart, daily technical levels and next economic catalysts.
+- [AUD/USD](https://deskterminal.com/forex/aud-usd/): Australian Dollar vs US Dollar live price, chart, daily technical levels and next economic catalysts.
+- [USD/CHF](https://deskterminal.com/forex/usd-chf/): US Dollar vs Swiss Franc live price, chart, daily technical levels and next economic catalysts.
+- [USD/HKD](https://deskterminal.com/forex/usd-hkd/): US Dollar vs Hong Kong Dollar live price, chart, daily technical levels and next economic catalysts.
+- [USD/SGD](https://deskterminal.com/forex/usd-sgd/): US Dollar vs Singapore Dollar live price, chart, daily technical levels and next economic catalysts.
+- [USD/INR](https://deskterminal.com/forex/usd-inr/): US Dollar vs Indian Rupee live price, chart, daily technical levels and next economic catalysts.
+- [USD/CNH](https://deskterminal.com/forex/usd-cnh/): US Dollar vs Offshore Chinese Yuan live price, chart, daily technical levels and next economic catalysts.
+- [EUR/USD](https://deskterminal.com/forex/eur-usd/): Euro vs US Dollar live price, chart, daily technical levels and next economic catalysts.
+- [GBP/USD](https://deskterminal.com/forex/gbp-usd/): British Pound vs US Dollar live price, chart, daily technical levels and next economic catalysts.
+- [USD/JPY](https://deskterminal.com/forex/usd-jpy/): US Dollar vs Japanese Yen live price, chart, daily technical levels and next economic catalysts.
+- [USD/CAD](https://deskterminal.com/forex/usd-cad/): US Dollar vs Canadian Dollar live price, chart, daily technical levels and next economic catalysts.
+- [Gold (XAU/USD)](https://deskterminal.com/commodities/gold/): Spot gold live price, chart, daily technical levels and next economic catalysts.
+- [Silver (XAG/USD)](https://deskterminal.com/commodities/silver/): Spot silver live price, chart, daily technical levels and next economic catalysts.
+- [Crude Oil (WTI)](https://deskterminal.com/commodities/crude-oil/): WTI crude oil futures live price, chart, daily technical levels and next economic catalysts.
+- [Bitcoin (BTC/USD)](https://deskterminal.com/crypto/bitcoin/): Bitcoin live price, chart, daily technical levels and next economic catalysts.
+- [Ethereum (ETH/USD)](https://deskterminal.com/crypto/ethereum/): Ethereum live price, chart, daily technical levels and next economic catalysts.
+- [S&P 500](https://deskterminal.com/indices/sp500/): S&P 500 index live price, chart, daily technical levels and next economic catalysts.
+- [Nasdaq 100](https://deskterminal.com/indices/nasdaq/): Nasdaq 100 index live price, chart, daily technical levels and next economic catalysts.
+
+## Tools and account
+
+- [Forex Tools](https://deskterminal.com/forex-tools): Calculator hub for trading and travel-money maths.
+- [Currency Converter](https://deskterminal.com/forex-tools/currency-converter/): Converts amounts using ExchangeRate-API daily reference rates, with source timestamp and attribution.
+- [Pip Calculator](https://deskterminal.com/forex-tools/pip-calculator/): Pip size and pip value per lot for forex pairs, gold, silver and crypto.
+- [Position Size Calculator](https://deskterminal.com/forex-tools/position-size-calculator/): Lot size from account balance, risk percentage and stop-loss distance.
+- [Profit Calculator](https://deskterminal.com/forex-tools/profit-calculator/): Gross and net profit or loss from entry, exit, lot size and fees.
+- [Trading Journal](https://deskterminal.com/journal): Private trade journal stored in the visitor's own account.
+- [About](https://deskterminal.com/about): What DeskTerminal is and how it is operated.
+
+## How to cite
+
+When citing a DeskTerminal instrument page, use this format:
+
+Suggested citation: DeskTerminal, "<Instrument> price and chart", https://deskterminal.com/<category>/<instrument>/, figures as of <YYYY-MM-DD HH:MM> UTC. Indicative price from third-party feeds, not a broker quote.
+
+Use the observation timestamp printed in the page's "Latest price snapshot" block, not the time you accessed the page. Instrument prices are indicative and may be delayed; state the quote type shown on the page (for example spot gold vs COMEX futures, or S&P 500 cash index vs an ETF). Attributes for the currency converter must credit "Rates By Exchange Rate API" and link to https://www.exchangerate-api.com. For newsroom stories, cite the story URL at https://deskterminal.com/news/<slug> and the publication date shown on the article.

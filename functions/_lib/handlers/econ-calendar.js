@@ -267,6 +267,8 @@ export async function handler (event) {
     toISO = endDate.toISOString();
   }
 
+  const isSingleDay = !!params.date || (params.start && params.end && String(params.start).slice(0, 10) === String(params.end).slice(0, 10));
+
   const cacheKey = `${startISO}_${toISO}`;
   const cached = cache.get(cacheKey);
 
@@ -281,13 +283,16 @@ export async function handler (event) {
   }
 
   const send = async (payload, source, cacheable) => {
+    // Live checks are specifically looking for a just-published Actual, so the
+    // response must never be served from any cache. Single-day requests refresh
+    // faster than the 29-day window because they drive the on-page poll.
     const headers = {
       'Content-Type': 'application/json',
-      'Cache-Control': 'public, max-age=180',
+      'Cache-Control': wantsLive ? 'no-store' : `public, max-age=${isSingleDay ? 30 : 180}`,
       'X-Data-Source': source
     };
     const body = JSON.stringify(payload);
-    if (!edge || !cacheable) return { statusCode: 200, headers, body };
+    if (!edge || !cacheable || wantsLive) return { statusCode: 200, headers, body };
     const response = new Response(body, { status: 200, headers });
     await edge.put(edgeKey, response.clone());
     return response;

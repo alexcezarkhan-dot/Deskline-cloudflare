@@ -320,3 +320,8 @@ span.ff-title { text-decoration: none; }
   .ff-hot-title { font-size: 1rem; }
 }
 
+
+/* Archive desk links: plain crawlable paths to every desk's full archive */
+.ff-archive-links{ display:flex; flex-wrap:wrap; align-items:center; gap:.55rem; margin:0 0 1.1rem; font-size:.8125rem; color:#7C8598; }
+.ff-archive-links a{ color:#E8B15C; text-decoration:none; border-bottom:1px solid rgba(232,177,92,.35); padding-bottom:1px; }
+.ff-archive-links a:hover{ border-bottom-color:#E8B15C; }

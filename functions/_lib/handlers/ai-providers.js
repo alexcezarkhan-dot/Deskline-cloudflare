@@ -187,8 +187,8 @@ async function callCohere(systemPrompt, userContent, historyMessages, maxTokens)
 // typically the most limited.
 const PROVIDER_CHAIN = [
   { name: "gemini", call: (sys, user, history, geminiContents, maxTokens) => callGemini(sys, user, geminiContents, maxTokens) },
-  { name: "groq", call: (sys, user, history, _contents, maxTokens) => callGroq(sys, user, history, maxTokens) },
   { name: "nvidia", call: (sys, user, history, _contents, maxTokens) => callNvidia(sys, user, history, maxTokens) },
+  { name: "groq", call: (sys, user, history, _contents, maxTokens) => callGroq(sys, user, history, maxTokens) },
   { name: "mistral", call: (sys, user, history, _contents, maxTokens) => callMistral(sys, user, history, maxTokens) },
   { name: "cohere", call: (sys, user, history, _contents, maxTokens) => callCohere(sys, user, history, maxTokens) },
 ];

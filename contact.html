@@ -14,6 +14,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Contact | DeskTerminal</title>
 <meta name="description" content="Get in touch with DeskTerminal — questions, feedback, or broker/partnership inquiries.">
+<link rel="canonical" href="https://deskterminal.com/contact">
 <style>
   :root{
     --bg:#0E1116; --panel:#151A22; --panel-2:#12161D;
@@ -510,6 +511,12 @@
     .profile-dropdown{ right:4vw; left:4vw; width:auto; }
   }
 
+  /* exact nav anchors responsive */
+  @media (max-width:1150px){
+    .navlinks{ gap:.5rem !important; }
+    .navlinks a{ padding:.3rem .4rem !important; }
+    .navlinks .nav-icon{ display:none !important; }
+  }
 </style>
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/timezone.js"></script>
@@ -533,12 +540,12 @@
     </a>
   </div>
   <div class="navlinks">
-    <a href="/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Home</a>
-    <a href="market"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 3 3 5-5"/></svg>Market</a>
-    <a href="calendar"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Economic Calendar</a>
-    <a href="news"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h13a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg>News</a>
-    <a href="forex-tools"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h2M8 15h2M12 15h2M16 15h2"/></svg>Forex Tools</a>
-  <a href="brokers/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M4 21V9l8-6 8 6v12M9 21v-6h6v6"/></svg>Brokers</a>
+    <a href="/market"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 3 3 5-5"/></svg>Market</a>
+    <a href="/calendar"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Economic Calendar</a>
+    <a href="/news"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h13a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg>News</a>
+    <a href="/forex-tools"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h2M8 15h2M12 15h2M16 15h2"/></svg>Forex Tools</a>
+    <a href="/journal"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M9 8h7M9 12h7"/></svg>Trading Journal</a>
+    <a href="/contact" class="active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>Contact</a>
   </div>
   <div class="nav-right">
     <span class="nav-clock mono" id="navClock"></span>
@@ -550,12 +557,12 @@
 </nav>
 
 <div class="mobile-subnav" id="mobileSubnav">
-  <a href="/">Home</a>
-  <a href="market">Market</a>
-  <a href="news">News</a>
-  <a href="calendar">Calendar</a>
-  <a href="forex-tools">Forex Tools</a>
-  <a href="brokers/">Brokers</a>
+  <a href="/market">Market</a>
+  <a href="/calendar">Economic Calendar</a>
+  <a href="/news">News</a>
+  <a href="/forex-tools">Forex Tools</a>
+  <a href="/journal">Trading Journal</a>
+  <a href="/contact" class="active">Contact</a>
 </div>
 
 <div class="nav-drawer-overlay" id="navOverlay"></div>
@@ -565,23 +572,21 @@
     <button class="drawer-close" id="drawerClose">✕</button>
   </div>
   <div class="nav-drawer-links">
-    <a href="/">Home</a>
-    <a href="market">Market</a>
-    <a href="instruments">Instruments</a>
-    <a href="forex-tools">Forex Tools</a>
-    <a href="journal">Trading Journal</a>
-    <a href="news">News</a>
-    <a href="calendar">Economic Calendar</a>
-    <a href="opinion/">Opinion</a>
-    <a href="academy/">Academy</a>
-    <a href="brokers/">Brokers</a>
+    <a href="/market">Market</a>
+    <a href="/calendar">Economic Calendar</a>
+    <a href="/news">News</a>
+    <a href="/forex-tools">Forex Tools</a>
+    <a href="/journal">Trading Journal</a>
+    <a href="/contact" class="active">Contact</a>
+    <a href="/instruments">Instruments</a>
+    <a href="/academy/">Academy</a>
   </div>
   <div class="nav-drawer-note">DESKTERMINAL · FULL SITE MENU</div>
 </div>
 
 <div class="wrap">
   <div class="eyebrow">Contact</div>
-  <h1>Get in touch</h1>
+  <h1>Contact</h1>
   <p class="sub">Questions, feedback, or partnership inquiries — send a message and we'll get back to you.</p>
 
   <div class="success-msg" id="successMsg">Message sent — thank you. We'll get back to you soon.</div>
@@ -625,7 +630,9 @@
 </div>
 
 <footer>
-  DeskTerminal · <a href="about">About</a> · <a href="contact">Contact</a> · <a href="legal/privacy-policy">Privacy</a> · <a href="legal/terms">Terms</a>
+  DeskTerminal · 
+  <a href="/market">Market</a> · <a href="/calendar">Economic Calendar</a> · <a href="/news">News</a> · <a href="/forex-tools">Forex Tools</a> · <a href="/journal">Trading Journal</a> · <a href="/contact">Contact</a><br>
+  <a href="/about">About</a> · <a href="/legal/privacy-policy">Privacy</a> · <a href="/legal/terms">Terms</a>
 </footer>
 
 <script>

@@ -378,3 +378,26 @@ footer a{ color:var(--gold); text-decoration:none; }
   .trust-block{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.4rem; }
   .trust-block p{ margin-bottom:0; }
 }
+
+/* ---------------- Price snapshot block (server-rendered) ---------------- */
+.snapshot-panel{
+  background:var(--panel); border:1px solid var(--line-soft); border-radius:8px;
+  padding:1.2rem 1.3rem;
+}
+.snapshot-sentence{ font-size:1.05rem; line-height:1.55; color:var(--ink); margin-bottom:.35rem; }
+.snapshot-range{ font-size:0.95rem; color:var(--ink); margin-bottom:1rem; }
+.snapshot-meta{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:.75rem 1.2rem; margin:0 0 1rem; padding:.9rem 0 0;
+  border-top:1px solid var(--line-soft);
+}
+.snapshot-field dt{ font-size:0.72rem; color:var(--dim); text-transform:uppercase; letter-spacing:.04em; margin-bottom:.2rem; }
+.snapshot-field dd{ font-size:0.88rem; color:var(--ink); margin:0; line-height:1.4; }
+.snapshot-fresh.live{ color:var(--up); font-weight:600; }
+.snapshot-fresh.delayed{ color:var(--gold); font-weight:600; }
+.snapshot-fresh.last-available{ color:var(--gold); font-weight:600; }
+.snapshot-fresh.unavailable{ color:var(--down); font-weight:600; }
+.snapshot-venue{ font-size:0.82rem; color:var(--dim); margin-bottom:.45rem; }
+.snapshot-disclosure{ font-size:0.82rem; color:var(--dim); margin-bottom:.45rem; }
+.snapshot-cite{ font-size:0.82rem; color:var(--ink); background:var(--panel-2); border:1px solid var(--line-soft); border-radius:6px; padding:.6rem .75rem; margin-bottom:.45rem; word-break:break-word; }
+.snapshot-how{ font-size:0.82rem; color:var(--dim); }

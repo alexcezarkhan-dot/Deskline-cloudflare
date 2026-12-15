@@ -12,8 +12,8 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Free Economic Calendar — CPI, NFP &amp; Rate Decisions | DeskTerminal</title>
-<meta name="description" content="Free live economic calendar: CPI, NFP, interest rate decisions and GDP with actual, forecast and previous values. Filter by impact and country.">
+<title>Economic Calendar — CPI, NFP &amp; Rate Decisions | DeskTerminal</title>
+<meta name="description" content="Live economic calendar: CPI, NFP, interest rate decisions and GDP with actual, forecast and previous values. Filter by impact and country.">
 <meta name="keywords" content="economic calendar, forex economic calendar, economic calendar today, economic calendar this week, CPI release date, NFP release date, non farm payrolls calendar, interest rate decision calendar, FOMC calendar, central bank calendar, GDP release calendar, high impact forex news today, market moving events today, forex news calendar, trading economic calendar, economic calendar with AI, economic calendar explained, what time is CPI released, when is NFP released, forex factory calendar alternative, investing.com calendar alternative, forex news today, news time forex, should I trade during news, avoid trading during news, don't trade before news, high impact news today, news candle forex, trading around news events, when not to trade forex, forex news schedule">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="author" content="DeskTerminal">
@@ -23,8 +23,8 @@
 <!-- Open Graph -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DeskTerminal">
-<meta property="og:title" content="Free Economic Calendar — CPI, NFP &amp; Rate Decisions | DeskTerminal">
-<meta property="og:description" content="Free live economic calendar: CPI, NFP, interest rate decisions and GDP with actual, forecast and previous values. Filter by impact and country.">
+<meta property="og:title" content="Economic Calendar — CPI, NFP &amp; Rate Decisions | DeskTerminal">
+<meta property="og:description" content="Live economic calendar: CPI, NFP, interest rate decisions and GDP with actual, forecast and previous values. Filter by impact and country.">
 <meta property="og:url" content="https://deskterminal.com/calendar">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://deskterminal.com/assets/og/home.png">
@@ -33,8 +33,8 @@
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Free Economic Calendar — CPI, NFP &amp; Rate Decisions | DeskTerminal">
-<meta name="twitter:description" content="Free live economic calendar: CPI, NFP, interest rate decisions and GDP with actual, forecast and previous values. Filter by impact and country.">
+<meta name="twitter:title" content="Economic Calendar — CPI, NFP &amp; Rate Decisions | DeskTerminal">
+<meta name="twitter:description" content="Live economic calendar: CPI, NFP, interest rate decisions and GDP with actual, forecast and previous values. Filter by impact and country.">
 <meta name="twitter:image" content="https://deskterminal.com/assets/og/home.png">
 
 <!-- Structured data: WebApplication + WebPage + Breadcrumb -->
@@ -42,7 +42,7 @@
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "Free Economic Calendar",
+  "name": "Economic Calendar",
   "url": "https://deskterminal.com/calendar",
   "applicationCategory": "FinanceApplication",
   "operatingSystem": "Web",
@@ -53,8 +53,8 @@
 {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  "name": "Free Economic Calendar",
-  "description": "Free live economic calendar: CPI, NFP, interest rate decisions and GDP with actual, forecast and previous values. Filter by impact and country.",
+  "name": "Economic Calendar",
+  "description": "Live economic calendar: CPI, NFP, interest rate decisions and GDP with actual, forecast and previous values. Filter by impact and country.",
   "url": "https://deskterminal.com/calendar",
   "isPartOf": {
     "@type": "WebSite",
@@ -130,15 +130,15 @@
       "name": "How often is the calendar updated?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Automatically every three minutes, and every ten seconds in the final ten minutes before a release."
+        "text": "The calendar refreshes every three minutes, polls every eight seconds from a release time until its actual value is published (up to ten minutes), and shows the actual value as soon as the statistical agency publishes it."
       }
     },
     {
       "@type": "Question",
-      "name": "Is this economic calendar free?",
+      "name": "Do I need an account to use the calendar?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes, completely free with no account — including impact filters, event explanations and a year of history for each event."
+        "text": "No account is needed — the calendar includes impact filters, event explanations and a year of history for each event."
       }
     }
   ]
@@ -1184,6 +1184,12 @@
     }
   }
 
+  /* exact nav anchors responsive */
+  @media (max-width:1150px){
+    .navlinks{ gap:.5rem !important; }
+    .navlinks a{ padding:.3rem .4rem !important; }
+    .navlinks .nav-icon{ display:none !important; }
+  }
 </style>
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/timezone.js"></script>
@@ -1207,12 +1213,12 @@
     </a>
   </div>
   <div class="navlinks">
-    <a href="/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Home</a>
-    <a href="market"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 3 3 5-5"/></svg>Market</a>
-    <a href="calendar" class="active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Economic Calendar</a>
-    <a href="news"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h13a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg>News</a>
-    <a href="forex-tools"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h2M8 15h2M12 15h2M16 15h2"/></svg>Forex Tools</a>
-  <a href="brokers/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M4 21V9l8-6 8 6v12M9 21v-6h6v6"/></svg>Brokers</a>
+    <a href="/market"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 3 3 5-5"/></svg>Market</a>
+    <a href="/calendar" class="active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Economic Calendar</a>
+    <a href="/news"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h13a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg>News</a>
+    <a href="/forex-tools"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h2M8 15h2M12 15h2M16 15h2"/></svg>Forex Tools</a>
+    <a href="/journal"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M9 8h7M9 12h7"/></svg>Trading Journal</a>
+    <a href="/contact"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>Contact</a>
   </div>
   <div class="nav-right">
     <span class="nav-clock mono" id="navClock"></span>
@@ -1224,12 +1230,12 @@
 </nav>
 
 <div class="mobile-subnav" id="mobileSubnav">
-  <a href="/">Home</a>
-  <a href="market">Market</a>
-  <a href="news">News</a>
-  <a href="calendar" class="active">Calendar</a>
-  <a href="forex-tools">Forex Tools</a>
-  <a href="brokers/">Brokers</a>
+  <a href="/market">Market</a>
+  <a href="/calendar" class="active">Economic Calendar</a>
+  <a href="/news">News</a>
+  <a href="/forex-tools">Forex Tools</a>
+  <a href="/journal">Trading Journal</a>
+  <a href="/contact">Contact</a>
 </div>
 
 <div class="nav-drawer-overlay" id="navOverlay"></div>
@@ -1240,16 +1246,14 @@
     <button class="drawer-close" id="drawerClose">✕</button>
   </div>
   <div class="nav-drawer-links">
-    <a href="/">Home</a>
-    <a href="market">Market</a>
-    <a href="instruments">Instruments</a>
-    <a href="forex-tools">Forex Tools</a>
-    <a href="journal">Trading Journal</a>
-    <a href="news">News</a>
-    <a href="calendar" class="active">Economic Calendar</a>
-    <a href="opinion/">Opinion</a>
-    <a href="academy/">Academy</a>
-    <a href="brokers/">Brokers</a>
+    <a href="/market">Market</a>
+    <a href="/calendar" class="active">Economic Calendar</a>
+    <a href="/news">News</a>
+    <a href="/forex-tools">Forex Tools</a>
+    <a href="/journal">Trading Journal</a>
+    <a href="/contact">Contact</a>
+    <a href="/instruments">Instruments</a>
+    <a href="/academy/">Academy</a>
   </div>
   <div class="nav-drawer-note">DESKTERMINAL · FULL SITE MENU</div>
 </div>
@@ -1261,7 +1265,7 @@
 </div>
 
 <div class="util-bar">
-  <h1>Free Economic <span>Calendar</span></h1>
+  <h1>Economic <span>Calendar</span></h1>
 </div>
 
 <div class="filter-bar">
@@ -1372,7 +1376,7 @@
   <h2>Live economic calendar — CPI, NFP, interest rates and GDP</h2>
   <p>DeskTerminal's economic calendar tracks upcoming and recently released economic events — interest rate decisions, CPI inflation reports, Non-Farm Payrolls (NFP), GDP, PMI, retail sales and central bank speeches. Every event shows actual, forecast and previous values, an impact rating, and the release time in your own timezone.</p>
   <p>A live countdown appears in the final 10 minutes before a release, and the actual figure replaces it within seconds of publication. Filter by impact or country, search for an event, or jump to today, this week or next week.</p>
-  <p>Event data is provided by TradingView, which tracks official government and central bank releases.</p>
+  <p>Event data tracks official government and central bank releases, with actual, forecast and previous values for every event.</p>
 
   <h2>Why economic events move forex, gold and stock markets</h2>
   <p>Central banks set interest rates based on inflation (CPI) and employment (NFP) data, and interest rate expectations are one of the biggest drivers of currency strength. That's why high-impact releases like the U.S. Federal Reserve's rate decisions or the monthly Non-Farm Payrolls report can move <a href="/forex/eur-usd/">EUR/USD</a>, <a href="/commodities/gold/">gold (XAU/USD)</a>, and major stock indices within seconds of release. Markets don't react to the number itself so much as the gap between it and what was forecast — a CPI print that comes in hotter than expected can move a currency pair more in ten seconds than an entire ordinary trading day, because it forces traders to instantly reprice their expectations for the next central bank meeting.</p>
@@ -1383,7 +1387,7 @@
 
   <h2>NFP forecast: what is actually reliable</h2>
   <p>A genuine, numerical prediction of Non-Farm Payrolls before it's released isn't something any site can honestly offer — including this one. NFP is famously one of the hardest economic figures to forecast, and even professional economists surveyed for the official consensus are frequently off by tens of thousands of jobs. Any site claiming to know the exact number in advance is guessing, not forecasting.</p>
-  <p>What genuinely is reliable, and what this calendar gives you for free: the real, live <strong>consensus forecast</strong> — the average estimate from economists surveyed ahead of each release — shown directly in the Forecast column next to NFP the moment it's published. That number reflects real, current analyst positioning, not a guess invented for this page. Alongside it, select the history icon on the NFP row to see the real actual, forecast, and previous figures from every NFP release over the past year — genuine historical pattern, not speculation, to help you judge how forecasts have tracked reality recently.</p>
+  <p>What genuinely is reliable, and what this calendar provides: the real, live <strong>consensus forecast</strong> — the average estimate from economists surveyed ahead of each release — shown directly in the Forecast column next to NFP the moment it's published. That number reflects real, current analyst positioning, not a guess invented for this page. Alongside it, select the history icon on the NFP row to see the real actual, forecast, and previous figures from every NFP release over the past year — genuine historical pattern, not speculation, to help you judge how forecasts have tracked reality recently.</p>
 
   <h2>Frequently Asked Questions</h2>
 
@@ -1406,17 +1410,24 @@
   <p>Many traders avoid opening positions minutes before and after major releases, when spreads widen and prices spike in both directions.</p>
 
   <h3>How often is the calendar updated?</h3>
-  <p>Automatically every three minutes, and every ten seconds in the final ten minutes before a release.</p>
+  <p>The calendar refreshes every three minutes, polls every eight seconds from a release time until its actual value is published (up to ten minutes), and shows the actual value as soon as the statistical agency publishes it.</p>
 
-  <h3>Is this economic calendar free?</h3>
-  <p>Yes, completely free with no account — including impact filters, event explanations and a year of history for each event.</p>
+  <h3>Do I need an account to use the calendar?</h3>
+  <p>No account is needed — the calendar includes impact filters, event explanations and a year of history for each event.</p>
 
   <h2>Explore more on DeskTerminal</h2>
-  <p>Check live prices on the <a href="market">Market</a> page, browse every pair on the <a href="instruments">Instruments</a> page, plan and review trades in the <a href="journal">Trading Journal</a>, read the latest <a href="news">News</a>, or open the free <a href="forex-tools">Forex Tools</a>.</p>
+  <p>Check live prices on the <a href="/market">Market</a> page, browse every pair on the <a href="/instruments">Instruments</a> page, plan and review trades in the <a href="/journal">Trading Journal</a>, read the latest <a href="/news">News</a>, or open the <a href="/forex-tools">Forex Tools</a>.</p>
+</section>
+
+<section class="seo-content" id="calendarStories" aria-labelledby="calendarStoriesTitle">
+  <h2 id="calendarStoriesTitle">Market news and event previews</h2>
+  <div id="calendarNewsLinks"><p>See the latest market news and event coverage on the <a href="/news">News</a> page, or browse every story in the <a href="/news/archive">News Archive</a>.</p></div>
 </section>
 
 <footer>
-  <a href="about">About</a> · <a href="contact">Contact</a> · <a href="legal/privacy-policy">Privacy</a> · <a href="legal/terms">Terms</a>
+  
+  <a href="/market">Market</a> · <a href="/calendar">Economic Calendar</a> · <a href="/news">News</a> · <a href="/forex-tools">Forex Tools</a> · <a href="/journal">Trading Journal</a> · <a href="/contact">Contact</a><br>
+  <a href="/about">About</a> · <a href="/legal/privacy-policy">Privacy</a> · <a href="/legal/terms">Terms</a>
 </footer>
 
 
@@ -1469,7 +1480,7 @@ async function loadCalendarData(useLive = false, customQuery = '', opts = {}){
     if(customQuery) qParts.push(customQuery);
     if(qParts.length) url += '?' + qParts.join('&');
 
-    const res = await fetch(url);
+    const res = await fetch(url, { cache: 'no-store' });
     const data = await res.json();
     if(data.error || !data.events){
       if(!bodyEl.querySelector('.event-row')){
@@ -1479,8 +1490,20 @@ async function loadCalendarData(useLive = false, customQuery = '', opts = {}){
     }
     const incoming = data.events.filter(e => e.date && e.event);
     const eventMap = new Map();
-    allEvents.forEach(e => eventMap.set(`${e.date}_${e.event}_${e.currency}`, e));
-    incoming.forEach(e => eventMap.set(`${e.date}_${e.event}_${e.currency}`, e));
+    const evKey = e => `${e.date}_${e.event}_${e.currency}`;
+    allEvents.forEach(e => eventMap.set(evKey(e), e));
+    const hasVal = v => v !== null && v !== undefined && v !== '';
+    incoming.forEach(e => {
+      const prev = eventMap.get(evKey(e));
+      if(!prev){ eventMap.set(evKey(e), e); return; }
+      // A live poll can arrive before upstream has filled Actual (or with an
+      // empty Forecast/Previous); never let a blank overwrite a known value.
+      eventMap.set(evKey(e), Object.assign({}, prev, e, {
+        actual: hasVal(e.actual) ? e.actual : prev.actual,
+        forecast: hasVal(e.forecast) ? e.forecast : prev.forecast,
+        previous: hasVal(e.previous) ? e.previous : prev.previous
+      }));
+    });
     allEvents = Array.from(eventMap.values());
     allEvents.sort((a,b) => new Date(a.date) - new Date(b.date));
     lastCalendarFetchTime = new Date();
@@ -1809,10 +1832,49 @@ function tickCountdowns(){
     }
   });
 
-  if(anyReleasing){
+  // Keep the fast poll running until every recently released event has its
+  // Actual — activeCountdowns drops an event the second its time passes, so
+  // keying this off the countdown list stopped polling too early.
+  if(anyReleasing || needsFastPoll()){
     startFastPoll();
   } else if(fastPollTimer){
-    // Actual value(s) already came through — no need to keep fast-polling.
+    clearInterval(fastPollTimer);
+    fastPollTimer = null;
+  }
+}
+
+const FAST_POLL_AFTER_MS = 10 * 60 * 1000;
+const FAST_POLL_INTERVAL_MS = 8 * 1000;
+const FAST_POLL_MAX_MS = 10 * 60 * 1000;
+let fastPollStartedAt = 0;
+
+// True when an event has reached its scheduled time in the last ten minutes
+// and still has no Actual. Evaluated over allEvents so hidden/filtered rows
+// do not switch polling off.
+function needsFastPoll(){
+  const now = Date.now();
+  return allEvents.some(e => {
+    if(e.actual) return false;
+    const t = new Date(e.date).getTime();
+    if(!isFinite(t)) return false;
+    return t <= now && t >= now - FAST_POLL_AFTER_MS;
+  });
+}
+
+function localDayRangeQuery(date){
+  // Send exact UTC instants for the visitor's local day so zones ahead of or
+  // behind UTC do not query the wrong calendar date.
+  const s = startOfDay(date || new Date());
+  const e = endOfDay(date || new Date());
+  return `start=${encodeURIComponent(s.toISOString())}&end=${encodeURIComponent(e.toISOString())}`;
+}
+
+function fastPollTick(){
+  fastPollAttempts++;
+  // Only the visitor's local day can hold an imminent release: one TradingView
+  // day slice instead of the ~1 MB full window. live=true bypasses every cache.
+  loadCalendarData(true, localDayRangeQuery(new Date()));
+  if(!needsFastPoll() || (Date.now() - fastPollStartedAt) >= FAST_POLL_MAX_MS){
     clearInterval(fastPollTimer);
     fastPollTimer = null;
   }
@@ -1821,20 +1883,10 @@ function tickCountdowns(){
 function startFastPoll(){
   if(fastPollTimer) return; // already polling
   fastPollAttempts = 0;
-  fastPollTimer = setInterval(() => {
-    fastPollAttempts++;
-    // Only today can hold an imminent release, so one day is enough. The
-    // old full-window live pull bypassed the edge cache and cost ~1 MB
-    // every 10 seconds.
-    const liveDay = DTTime.dateKey(new Date());
-    loadCalendarData(true, `start=${liveDay}&end=${liveDay}`); // live=true bypasses the cache — staleness would defeat the point here
-    // Give up after ~3 minutes (18 × 10s) if the actual value still hasn't
-    // appeared in the data source yet — falls back to the normal refresh cycle.
-    if(fastPollAttempts >= 18){
-      clearInterval(fastPollTimer);
-      fastPollTimer = null;
-    }
-  }, 10 * 1000);
+  fastPollStartedAt = Date.now();
+  fastPollTimer = setInterval(fastPollTick, FAST_POLL_INTERVAL_MS);
+  // Check straight away — no reason to wait a full interval after release.
+  fastPollTick();
 }
 
 setInterval(tickCountdowns, 1000);
@@ -2606,11 +2658,28 @@ let calendarSeeded = false;
 // it fetches today's range only, never the full 29-day window.
 applyDateFilter(startOfDay(today), endOfDay(today));
 
-// The seed can be a few minutes old, so reconcile once against the live
-// feed. Silent: it merges in and only re-renders if a row actually changed.
+// The seed can be a few minutes old, so reconcile once against the feed.
+// If an event already released and the seed lacks its Actual, go live so the
+// number shows within seconds rather than waiting for the next refresh.
+// Silent: it merges in and only re-renders if a row actually changed.
 if(calendarSeeded){
-  loadCalendarData(false, `start=${DTTime.dateKey(startOfDay(today))}&end=${DTTime.dateKey(endOfDay(today))}`, { silent: true });
+  loadCalendarData(needsFastPoll(), localDayRangeQuery(today), { silent: true });
 }
+
+// Coming back to a backgrounded tab: catch up immediately instead of waiting
+// for the next timer tick.
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState !== 'visible') return;
+  if(needsFastPoll()){
+    startFastPoll();
+    return;
+  }
+  if(dateRangeStart && dateRangeEnd){
+    loadCalendarData(false, `start=${DTTime.dateKey(dateRangeStart)}&end=${DTTime.dateKey(dateRangeEnd)}`, { silent: true });
+  } else {
+    loadCalendarData(false, '', { silent: true });
+  }
+});
 
 // Refresh only what is on screen. The old timer re-pulled the whole 29-day
 // window (~1 MB) every 3 minutes for a view showing a handful of rows.

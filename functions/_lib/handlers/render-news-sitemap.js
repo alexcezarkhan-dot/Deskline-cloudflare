@@ -18,9 +18,10 @@
 //     articles: DeskTerminal.
 //   - <news:language> is an ISO 639 code: en.
 //   - <news:publication_date> is the ORIGINAL publication date and time
-//     in W3C format. news_posts stores a single timestamp (published_at),
-//     which the admin panel refreshes when a story is edited, so an
-//     edited story carries its edit time here — the best available value.
+//     in W3C format. news_posts stores created_at (first insert, never
+//     changed by edits) alongside published_at, so edits do not reset the
+//     original publish time; published_at is only the fallback when
+//     created_at is missing.
 //   - <news:title> must exactly match the article's headline.
 //   - At most 1,000 <news:news> entries per file.
 
@@ -61,7 +62,7 @@ export async function handler(event, context) {
   if (base && key) {
     try {
       const res = await fetch(
-        `${base}/rest/v1/news_posts?select=slug,title,published_at&status=eq.published&order=published_at.desc&limit=1000`,
+        `${base}/rest/v1/news_posts?select=slug,title,published_at,created_at&status=eq.published&order=published_at.desc&limit=1000`,
         { headers: { apikey: key, Authorization: `Bearer ${key}` } }
       );
       const rows = res.ok ? await res.json() : [];
@@ -71,7 +72,7 @@ export async function handler(event, context) {
           .map((r) => ({
             slug: r.slug,
             title: cleanTitle(r.title),
-            published: new Date(r.published_at),
+            published: new Date(r.created_at || r.published_at),
           }))
           // Last 48 hours only, and never a future-dated story.
           .filter(

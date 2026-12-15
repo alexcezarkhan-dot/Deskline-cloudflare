@@ -14,10 +14,15 @@ import * as instrumentInsight from "./_lib/handlers/instrument-insight.js";
 import * as marketQuotes from "./_lib/handlers/market-quotes.js";
 import * as newsFeed from "./_lib/handlers/news-feed.js";
 import * as renderCalendar from "./_lib/handlers/render-calendar.js";
+import * as renderConverter from "./_lib/handlers/render-converter.js";
 import * as renderHome from "./_lib/handlers/render-home.js";
+import * as indexNow from "./_lib/handlers/indexnow.js";
+import * as renderMarket from "./_lib/handlers/render-market.js";
+import * as renderNewsRss from "./_lib/handlers/render-news-rss.js";
 import * as newsImage from "./_lib/handlers/news-image.js";
 import * as renderInstrument from "./_lib/handlers/render-instrument.js";
 import * as renderNews from "./_lib/handlers/render-news.js";
+import * as renderNewsArchive from "./_lib/handlers/render-news-archive.js";
 import * as renderNewsArticle from "./_lib/handlers/render-news-article.js";
 import * as renderSitemap from "./_lib/handlers/render-sitemap.js";
 import * as renderNewsSitemap from "./_lib/handlers/render-news-sitemap.js"; // ADDED: Google News sitemap
@@ -38,6 +43,7 @@ const API_ROUTES = {
   "econ-calendar": econCalendar.handler,
   "event-history": eventHistory.handler,
   "historical-fx": historicalFx.handler,
+  "indexnow": indexNow.handler,
   "instrument-insight": instrumentInsight.handler,
   "market-quotes": marketQuotes.handler,
   "news-feed": newsFeed.handler,
@@ -55,7 +61,14 @@ const API_ROUTES = {
 const PAGE_ROUTES = {
   "/": renderHome.handler, // homepage: Latest News rendered into the first HTML
   "/news": renderNews.handler,
+  "/news/archive": renderNewsArchive.handler,
+  "/news/archive/": renderNewsArchive.handler,
   "/calendar": renderCalendar.handler,
+  "/market": renderMarket.handler,
+  "/market/": renderMarket.handler,
+  "/forex-tools/currency-converter": renderConverter.handler,
+  "/forex-tools/currency-converter/": renderConverter.handler,
+  "/news/rss.xml": renderNewsRss.handler,
   "/sitemap.xml": renderSitemap.handler,
   "/news-sitemap.xml": renderNewsSitemap.handler, // ADDED: Google News sitemap
 };

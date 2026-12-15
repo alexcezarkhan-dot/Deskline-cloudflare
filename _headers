@@ -8,3 +8,12 @@
   Cache-Control: public, max-age=2592000
 /assets/*.ico
   Cache-Control: public, max-age=2592000
+
+# Data file fetched by the academy UI — not a page.
+/academy/posts.json
+  X-Robots-Tag: noindex
+
+# Agent-readable site map: plain text, short cache.
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600

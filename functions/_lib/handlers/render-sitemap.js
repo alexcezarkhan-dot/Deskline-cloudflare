@@ -39,11 +39,18 @@ export async function handler (event, context) {
   let entries = "";
   if (base && key) {
     try {
-      const res = await fetch(
-        `${base}/rest/v1/news_posts?select=slug,published_at&status=eq.published&order=published_at.desc&limit=1000`,
-        { headers: { apikey: key, Authorization: `Bearer ${key}` } }
-      );
-      const rows = res.ok ? await res.json() : [];
+      const headers = { apikey: key, Authorization: `Bearer ${key}` };
+      const select = "select=slug,published_at&status=eq.published&order=published_at.desc";
+      // Page through every published row so older stories stay in the sitemap.
+      let rows = [];
+      for (let offset = 0; offset < 50000; offset += 1000) {
+        const res = await fetch(`${base}/rest/v1/news_posts?${select}&limit=1000&offset=${offset}`, { headers });
+        if (!res.ok) break;
+        const page = await res.json();
+        if (!Array.isArray(page) || !page.length) break;
+        rows = rows.concat(page);
+        if (page.length < 1000) break;
+      }
       if (Array.isArray(rows)) {
         entries = rows
           .filter((r) => r && r.slug)

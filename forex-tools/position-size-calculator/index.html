@@ -12,29 +12,29 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Free Position Size Calculator — Forex Lot Size | DeskTerminal</title>
-<meta name="description" content="Free position size calculator for forex, gold and crypto. Calculate the exact lot size from your account balance, risk percentage and stop-loss.">
+<title>Position Size Calculator | DeskTerminal</title>
+<meta name="description" content="Position size calculator for forex, gold and crypto. Calculate the exact lot size from your account balance, risk percentage and stop-loss.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://deskterminal.com/forex-tools/position-size-calculator/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DeskTerminal">
-<meta property="og:title" content="Free Position Size Calculator — Forex Lot Size | DeskTerminal">
-<meta property="og:description" content="Free position size calculator for forex, gold and crypto. Calculate the exact lot size from your account balance, risk percentage and stop-loss.">
+<meta property="og:title" content="Position Size Calculator | DeskTerminal">
+<meta property="og:description" content="Position size calculator for forex, gold and crypto. Calculate the exact lot size from your account balance, risk percentage and stop-loss.">
 <meta property="og:url" content="https://deskterminal.com/forex-tools/position-size-calculator/">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://deskterminal.com/assets/og/home.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Free Position Size Calculator — Forex Lot Size | DeskTerminal">
-<meta name="twitter:description" content="Free position size calculator for forex, gold and crypto. Calculate the exact lot size from your account balance, risk percentage and stop-loss.">
+<meta name="twitter:title" content="Position Size Calculator | DeskTerminal">
+<meta name="twitter:description" content="Position size calculator for forex, gold and crypto. Calculate the exact lot size from your account balance, risk percentage and stop-loss.">
 <meta name="twitter:image" content="https://deskterminal.com/assets/og/home.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebPage",
   "name": "Position Size Calculator",
-  "description": "Free position size calculator for forex, gold, and crypto. Calculate the exact lot size to trade based on your risk tolerance and stop-loss.",
+  "description": "Position size calculator for forex, gold, and crypto. Calculate the exact lot size to trade based on your risk tolerance and stop-loss.",
   "url": "https://deskterminal.com/forex-tools/position-size-calculator/",
   "isPartOf": { "@type": "WebSite", "name": "DeskTerminal", "url": "https://deskterminal.com/" },
   "breadcrumb": {
@@ -51,7 +51,7 @@
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "Free Position Size Calculator",
+  "name": "Position Size Calculator",
   "url": "https://deskterminal.com/forex-tools/position-size-calculator/",
   "applicationCategory": "FinanceApplication",
   "operatingSystem": "Web",
@@ -91,7 +91,7 @@
     {
       "@type": "Question",
       "name": "Can I use this for gold or crypto?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Yes. The same risk-based sizing works for forex, metals and major cryptocurrencies, using each instrument's contract size." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. The same risk-based sizing works for forex, metals and major cryptocurrencies, using each instrument's contract size. Gold (XAU/USD) uses a 0.01 pip on a 100-ounce standard lot, the same convention as our gold page." }
     },
     {
       "@type": "Question",
@@ -597,6 +597,12 @@
   }
 
 
+  /* exact nav anchors responsive */
+  @media (max-width:1150px){
+    .navlinks{ gap:.5rem !important; }
+    .navlinks a{ padding:.3rem .4rem !important; }
+    .navlinks .nav-icon{ display:none !important; }
+  }
 </style>
 <link rel="stylesheet" href="../../assets/site.css">
 <script src="../../assets/timezone.js"></script>
@@ -620,12 +626,12 @@
     </a>
   </div>
   <div class="navlinks">
-    <a href="../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Home</a>
-    <a href="../../market"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 3 3 5-5"/></svg>Market</a>
-    <a href="../../calendar"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Economic Calendar</a>
-    <a href="../../news"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h13a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg>News</a>
-    <a href="../../forex-tools" class="active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h2M8 15h2M12 15h2M16 15h2"/></svg>Forex Tools</a>
-  <a href="../../brokers/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M4 21V9l8-6 8 6v12M9 21v-6h6v6"/></svg>Brokers</a>
+    <a href="/market"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 3 3 5-5"/></svg>Market</a>
+    <a href="/calendar"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Economic Calendar</a>
+    <a href="/news"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h13a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg>News</a>
+    <a href="/forex-tools" class="active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h2M8 15h2M12 15h2M16 15h2"/></svg>Forex Tools</a>
+    <a href="/journal"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M9 8h7M9 12h7"/></svg>Trading Journal</a>
+    <a href="/contact"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>Contact</a>
   </div>
   <div class="nav-right">
     <span class="nav-clock mono" id="navClock"></span>
@@ -638,12 +644,12 @@
 </nav>
 
 <div class="mobile-subnav" id="mobileSubnav">
-  <a href="../../">Home</a>
-  <a href="../../market">Market</a>
-  <a href="../../news">News</a>
-  <a href="../../calendar">Calendar</a>
-  <a href="../../forex-tools" class="active">Forex Tools</a>
-  <a href="../../brokers/">Brokers</a>
+  <a href="/market">Market</a>
+  <a href="/calendar">Economic Calendar</a>
+  <a href="/news">News</a>
+  <a href="/forex-tools" class="active">Forex Tools</a>
+  <a href="/journal">Trading Journal</a>
+  <a href="/contact">Contact</a>
 </div>
 
 <nav class="breadcrumb-nav" aria-label="Breadcrumb">
@@ -653,7 +659,7 @@
 </nav>
 
 <div class="pagehead">
-  <h1>Free Position Size Calculator</h1>
+  <h1>Position Size Calculator</h1>
 </div>
 
 <div class="tabbar" style="display:none;"></div>
@@ -757,6 +763,7 @@
   <p>Account balance $10,000, risk 1% — so the most this trade may lose is $100. Stop-loss 50 pips away on EUR/USD, where one pip on a standard lot is worth $10.</p>
   <p><strong>Lot size = amount at risk ÷ (stop-loss in pips × pip value per lot)</strong> = $100 ÷ (50 × $10) = <strong>0.20 lots</strong> (20,000 units).</p>
   <p>Trade 0.20 lots and a stop-loss hit costs $100, as planned. Trade 1.00 lot instead and the same 50-pip move costs $500 — 5% of the account on one idea. That difference is the whole job of this calculator.</p>
+  <p><strong>Account currency, contract sizes and fees:</strong> risk amount and notional value are shown in the deposit currency you select. Contract sizes follow the instrument (100,000 units per standard forex lot, 100 troy ounces per gold lot, 1 unit per crypto lot); gold uses a 0.01 pip. Spreads, commissions and swap are not included in the risk figure.</p>
 
   <h2>Frequently Asked Questions</h2>
   <h3>How is position size calculated?</h3>
@@ -775,7 +782,7 @@
   <p>Risk amount is what you lose if the stop-loss is hit. Notional value is the full size of the position your leverage controls.</p>
 
   <h3>Can I use this for gold or crypto?</h3>
-  <p>Yes. The same risk-based sizing works for forex, metals and major cryptocurrencies, using each instrument's contract size.</p>
+  <p>Yes. The same risk-based sizing works for forex, metals and major cryptocurrencies, using each instrument's contract size. Gold (XAU/USD) uses a 0.01 pip on a 100-ounce standard lot, the same convention as our gold page.</p>
 
   <h3>What if I don't know my stop-loss yet?</h3>
   <p>Decide the stop first, where the trade idea is wrong. Position size follows from the stop — never the other way around.</p>
@@ -784,18 +791,20 @@
   <p>This tool sets the size before you enter. The profit calculator shows what that size earns or loses at your exit price.</p>
 
   <h2>Related Forex Tools</h2>
-  <p>Other free calculators on DeskTerminal that pair with this one:</p>
+  <p>Other calculators on DeskTerminal that pair with this one:</p>
   <p>
     <a href="../pip-calculator/">Pip Calculator</a> — Work out what one pip is worth in your deposit currency for any lot size, across forex pairs, gold, silver and crypto.<br>
     <a href="../profit-calculator/">Profit Calculator</a> — See the gross and net profit or loss on a trade — entry, exit, lot size and broker fees — before or after you place it.<br>
-    <a href="../currency-converter/">Currency Converter</a> — Convert between 150+ world currencies at live mid-market rates, refreshed every five minutes.<br>
+    <a href="../currency-converter/">Currency Converter</a> — Convert between 150+ world currencies at ExchangeRate-API daily reference rates.<br>
     <a href="../../forex-tools">All Forex Tools</a> — every DeskTerminal calculator in one place.
   </p>
 </section>
 
 <footer>
   Calculations are estimates using standard contract sizes and live exchange rates — always confirm exact contract specs, spreads, and fees with your own broker. Not financial advice.<br>
-  <a href="../../about">About</a> · <a href="../../contact">Contact</a> · <a href="../../legal/privacy-policy">Privacy</a> · <a href="../../legal/terms">Terms</a> · <a href="../../forex-tools">All Forex Tools</a>
+  
+  <a href="/market">Market</a> · <a href="/calendar">Economic Calendar</a> · <a href="/news">News</a> · <a href="/forex-tools">Forex Tools</a> · <a href="/journal">Trading Journal</a> · <a href="/contact">Contact</a><br>
+  <a href="/about">About</a> · <a href="/legal/privacy-policy">Privacy</a> · <a href="/legal/terms">Terms</a>
 </footer>
 
 
@@ -984,7 +993,7 @@ async function fetchLivePrice(inst){
 
 // Real, standard pip sizes by instrument type.
 function pipSizeFor(inst){
-  if(inst.key === 'XAUUSD') return 0.1;
+  if(inst.key === 'XAUUSD') return 0.01;
   if(inst.key === 'XAGUSD') return 0.01;
   if(inst.key === 'XPTUSD' || inst.key === 'XPDUSD') return 0.1;
   if(inst.quote === 'JPY') return 0.01;

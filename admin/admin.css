@@ -387,3 +387,11 @@ body.link-modal-open{ overflow:hidden; }
   .editor-area{ min-height:240px; }
   .editor-btn{ min-width:30px; height:28px; padding:0 .4rem; }
 }
+.admin-list-tools{ display:flex; align-items:center; gap:.6rem; padding:.65rem 1.1rem; border-bottom:1px solid var(--a-line-soft); }
+.admin-list-tools input{ flex:1; min-width:0; padding:.45rem .6rem; border:1px solid var(--a-line); border-radius:6px; background:#0D131A; color:var(--a-text); font-family:inherit; font-size:.8125rem; }
+.admin-list-tools input:focus{ border-color:var(--a-gold); outline:none; }
+.admin-list-count{ color:var(--a-muted); font-size:.6875rem; white-space:nowrap; }
+.admin-list-pager{ display:flex; align-items:center; justify-content:space-between; padding:.55rem 1.1rem; border-top:1px solid var(--a-line-soft); color:var(--a-muted); font-size:.75rem; }
+.admin-list-pager[hidden]{ display:none; }
+.admin-list-pager .admin-textbtn{ margin:0; }
+.admin-list-pager .admin-textbtn:disabled{ opacity:.4; cursor:default; text-decoration:none; color:var(--a-muted); }

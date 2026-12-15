@@ -28,12 +28,94 @@ import { getMarketStatus, isIndexCashOpen, activeFxSessions, assetClassFor } fro
 const INSTRUMENTS = globalThis.INSTRUMENTS || {};
 const PATH_RE = /^\/(forex|commodities|crypto|indices)\/([a-z0-9-]+)\/?$/;
 const CACHE_SECONDS = 60;
-const CACHE_VERSION = "3";
+const CACHE_VERSION = "4";
 const QUOTE_BUDGET_MS = 4000;
 const TECH_BUDGET_MS = 4500;
 const DB_BUDGET_MS = 2500;
 const BRIEF_RETRY_MS = 10 * 60 * 1000;
 const lastBriefAttempt = new Map();
+
+function forexMeta (sentenceName, questionName, provider, unit, unitField, venue) {
+  return {
+    sentenceName,
+    questionName,
+    citationName: sentenceName,
+    unit,
+    unitField,
+    money: false,
+    provider,
+    quoteType: "Indicative spot (not executable)",
+    venue: venue || "Indicative interbank-derived rate from Yahoo Finance; not an executable broker quote — broker spreads and markups differ.",
+  };
+}
+
+// Per-instrument wording for the quotable snapshot block, FAQ answer and
+// citation line. Display names, units and venue distinctions only — every
+// price, change and timestamp comes from the live quote record.
+const SNAPSHOT_META = {
+  "eur-gbp": forexMeta("EUR/GBP", "EUR/GBP", "Yahoo Finance FX (EURGBP=X)", "British pounds per euro", "GBP per EUR"),
+  "aud-usd": forexMeta("AUD/USD", "AUD/USD", "Yahoo Finance FX (AUDUSD=X)", "US dollars per Australian dollar", "USD per AUD"),
+  "usd-chf": forexMeta("USD/CHF", "USD/CHF", "Yahoo Finance FX (CHF=X)", "Swiss francs per US dollar", "CHF per USD"),
+  "usd-hkd": forexMeta("USD/HKD", "USD/HKD", "Yahoo Finance FX (HKD=X)", "Hong Kong dollars per US dollar", "HKD per USD"),
+  "usd-sgd": forexMeta("USD/SGD", "USD/SGD", "Yahoo Finance FX (SGD=X)", "Singapore dollars per US dollar", "SGD per USD"),
+  "usd-inr": forexMeta("USD/INR", "USD/INR", "Yahoo Finance FX (INR=X)", "Indian rupees per US dollar", "INR per USD"),
+  "usd-cnh": forexMeta("USD/CNH", "USD/CNH", "Yahoo Finance FX (CNH=X)", "offshore Chinese yuan per US dollar", "CNH per USD",
+    "USD/CNH here tracks offshore yuan (CNH), not onshore CNY; the two trade separately and are never substituted for each other."),
+  "eur-usd": forexMeta("EUR/USD", "EUR/USD", "Yahoo Finance FX (EURUSD=X)", "US dollars per euro", "USD per EUR",
+    "EUR/USD here is an indicative interbank-derived rate, not an executable broker quote; broker spreads and markups differ."),
+  "gbp-usd": forexMeta("GBP/USD", "GBP/USD", "Yahoo Finance FX (GBPUSD=X)", "US dollars per British pound", "USD per GBP"),
+  "usd-jpy": forexMeta("USD/JPY", "USD/JPY", "Yahoo Finance FX (JPY=X)", "Japanese yen per US dollar", "JPY per USD"),
+  "usd-cad": forexMeta("USD/CAD", "USD/CAD", "Yahoo Finance FX (CAD=X)", "Canadian dollars per US dollar", "USD per CAD"),
+  "gold": {
+    sentenceName: "Gold", questionName: "gold", citationName: "Gold (XAU/USD)",
+    unit: "per troy ounce", unitField: "USD per troy ounce", money: true,
+    provider: "Gold-API spot XAU/USD; daily change, high and low derived from COMEX gold futures (Yahoo Finance GC=F)",
+    quoteType: "Indicative spot, basis-anchored to COMEX futures",
+    venue: "XAU/USD here is spot gold, not a COMEX GC futures quote; the daily change and range are derived from COMEX gold futures adjusted for the spot–futures basis.",
+  },
+  "silver": {
+    sentenceName: "Silver", questionName: "silver", citationName: "Silver (XAG/USD)",
+    unit: "per troy ounce", unitField: "USD per troy ounce", money: true,
+    provider: "Gold-API spot XAG/USD; daily change, high and low derived from COMEX silver futures (Yahoo Finance SI=F)",
+    quoteType: "Indicative spot, basis-anchored to COMEX futures",
+    venue: "XAG/USD here is spot silver, not a COMEX SI futures quote; the daily change and range are derived from COMEX silver futures adjusted for the spot–futures basis.",
+  },
+  "crude-oil": {
+    sentenceName: "WTI crude oil", questionName: "WTI crude oil", citationName: "WTI crude oil (CL)",
+    unit: "per barrel", unitField: "USD per barrel", money: true,
+    provider: "Yahoo Finance (CL=F front-month WTI futures)",
+    quoteType: "Delayed front-month futures",
+    venue: "WTI crude oil here is the front-month NYMEX futures contract (CL=F), not a physical spot cargo price.",
+  },
+  "bitcoin": {
+    sentenceName: "Bitcoin", questionName: "Bitcoin", citationName: "Bitcoin (BTC/USD)",
+    unit: "per bitcoin", unitField: "USD per bitcoin", money: true,
+    provider: "Yahoo Finance Bitcoin USD (BTC-USD, aggregated from major exchanges)",
+    quoteType: "Indicative spot (24/7)",
+    venue: "BTC/USD is priced in US dollars on aggregated exchange data, not a BTC/USDT stablecoin pair.",
+  },
+  "ethereum": {
+    sentenceName: "Ethereum", questionName: "Ethereum", citationName: "Ethereum (ETH/USD)",
+    unit: "per ether", unitField: "USD per ether", money: true,
+    provider: "Yahoo Finance Ethereum USD (ETH-USD)",
+    quoteType: "Indicative spot (24/7)",
+    venue: "ETH/USD is priced in US dollars, not an ETH/USDT stablecoin pair.",
+  },
+  "sp500": {
+    sentenceName: "S&P 500", questionName: "S&P 500", citationName: "S&P 500",
+    unit: "index points", unitField: "Index points", money: false,
+    provider: "Yahoo Finance (^GSPC)",
+    quoteType: "Indicative cash index (may be delayed)",
+    venue: "S&P 500 here is the cash index (^GSPC), not SPY, ES futures or any other ETF.",
+  },
+  "nasdaq": {
+    sentenceName: "Nasdaq 100", questionName: "Nasdaq 100", citationName: "Nasdaq 100",
+    unit: "index points", unitField: "Index points", money: false,
+    provider: "Yahoo Finance (^NDX)",
+    quoteType: "Indicative cash index (may be delayed)",
+    venue: "Nasdaq 100 here is the cash index (^NDX), not QQQ or NQ futures.",
+  },
+};
 
 /* ------------------------------------------------------------------ */
 /* Escaping and small formatting helpers                              */
@@ -78,6 +160,68 @@ function timeAgo (iso) {
   const days = Math.floor(hrs / 24);
   if (days < 3) return `${days} day${days === 1 ? "" : "s"} ago`;
   return new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
+
+function utcStampYmd (input) {
+  const d = input instanceof Date ? input : new Date(input);
+  if (isNaN(d.getTime())) return "";
+  const pad2 = (n) => String(n).padStart(2, "0");
+  return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())} UTC`;
+}
+
+function fmtPriceWithUnit (value, meta, decimals) {
+  if (!Number.isFinite(value)) return "—";
+  const core = `${meta.money ? "$" : ""}${fmtNumber(value, decimals)}`;
+  return meta.unit ? `${core} ${meta.unit}` : core;
+}
+
+function fmtSignedAbs (value, meta, decimals) {
+  if (!Number.isFinite(value)) return "";
+  const dp = Number.isFinite(decimals) ? decimals : priceDecimals(Math.abs(value));
+  const sign = value >= 0 ? "+" : "-";
+  return `${sign}${meta.money ? "$" : ""}${fmtNumber(Math.abs(value), dp)}`;
+}
+
+function freshnessLabel (snap, nowMs) {
+  if (!snap) return "Unavailable";
+  if (snap.stale) return "Last available";
+  const age = nowMs - snap.timeMs;
+  if (age > 24 * 3600 * 1000) return "Last available";
+  if (age > 15 * 60 * 1000) return "Delayed";
+  return "Live";
+}
+
+function buildSnapshotRecord (quote, quotesPayload, technicals, now) {
+  if (quote && Number.isFinite(quote.price) && quote.price > 0) {
+    const parsedUpdated = quotesPayload && Date.parse(quotesPayload.updatedAt);
+    const timeMs = Number.isFinite(quote.time) && quote.time > 0
+      ? quote.time * 1000
+      : (Number.isFinite(parsedUpdated) ? parsedUpdated : now.getTime());
+    const prevClose = Number.isFinite(quote.prevClose) ? quote.prevClose : null;
+    let changePct = Number.isFinite(quote.changePct) ? quote.changePct : null;
+    if (changePct === null && prevClose) changePct = ((quote.price - prevClose) / prevClose) * 100;
+    return {
+      price: quote.price,
+      prevClose,
+      changePct,
+      high: Number.isFinite(quote.high) ? quote.high : null,
+      low: Number.isFinite(quote.low) ? quote.low : null,
+      timeMs,
+      stale: false,
+    };
+  }
+  if (technicals && Number.isFinite(technicals.refPrice) && technicals.refPrice > 0) {
+    return {
+      price: technicals.refPrice,
+      prevClose: null,
+      changePct: null,
+      high: Number.isFinite(technicals.sessionHigh) ? technicals.sessionHigh : null,
+      low: Number.isFinite(technicals.sessionLow) ? technicals.sessionLow : null,
+      timeMs: Date.parse(technicals.updatedAt) || now.getTime(),
+      stale: true,
+    };
+  }
+  return null;
 }
 
 function utcStamp (iso) {
@@ -198,27 +342,36 @@ function sessionStatus (inst, now = new Date()) {
 /* Section renderers                                                  */
 /* ------------------------------------------------------------------ */
 
-function renderHero (html, { quote, inst, now }) {
-  if (!quote) {
+function renderHero (html, { snap, meta, inst, now }) {
+  if (!snap) {
     html = replaceById(html, "heroPrice", "Unavailable");
+    html = setClassById(html, "heroChange", "hero-change mono");
     html = replaceById(html, "heroChange", "—");
     html = replaceById(html, "statHigh", "—");
     html = replaceById(html, "statLow", "—");
     html = replaceById(html, "statRange", "—");
+    html = replaceById(html, "statPrevClose", "—");
   } else {
-    const decimals = priceDecimals(quote.price);
-    html = replaceById(html, "heroPrice", escapeHtml(fmtNumber(quote.price, decimals)));
-    const change = fmtChangePct(quote.changePct);
-    if (change) {
-      html = setClassById(html, "heroChange", `hero-change mono ${quote.changePct >= 0 ? "up" : "down"}`);
-      html = replaceById(html, "heroChange", escapeHtml(change));
-    } else {
-      html = replaceById(html, "heroChange", "—");
+    const decimals = priceDecimals(snap.price);
+    html = replaceById(html, "heroPrice", escapeHtml(fmtNumber(snap.price, decimals)));
+    const changeAbs = snap.prevClose !== null ? snap.price - snap.prevClose : null;
+    const pct = snap.changePct;
+    let changeText = "—";
+    let changeCls = "hero-change mono";
+    if (changeAbs !== null && Number.isFinite(pct)) {
+      changeText = `${fmtSignedAbs(changeAbs, meta, decimals)} (${fmtChangePct(pct)})`;
+      changeCls += pct >= 0 ? " up" : " down";
+    } else if (Number.isFinite(pct)) {
+      changeText = fmtChangePct(pct);
+      changeCls += pct >= 0 ? " up" : " down";
     }
-    html = replaceById(html, "statHigh", escapeHtml(fmtNumber(quote.high, decimals)));
-    html = replaceById(html, "statLow", escapeHtml(fmtNumber(quote.low, decimals)));
-    const range = Number.isFinite(quote.high) && Number.isFinite(quote.low) ? quote.high - quote.low : null;
+    html = setClassById(html, "heroChange", changeCls);
+    html = replaceById(html, "heroChange", escapeHtml(changeText));
+    html = replaceById(html, "statHigh", escapeHtml(fmtNumber(snap.high, decimals)));
+    html = replaceById(html, "statLow", escapeHtml(fmtNumber(snap.low, decimals)));
+    const range = Number.isFinite(snap.high) && Number.isFinite(snap.low) ? snap.high - snap.low : null;
     html = replaceById(html, "statRange", range === null ? "—" : escapeHtml(fmtNumber(range, decimals)));
+    html = replaceById(html, "statPrevClose", snap.prevClose === null ? "—" : escapeHtml(fmtNumber(snap.prevClose, decimals)));
   }
 
   html = replaceById(html, "statSpread", "N/A (broker-specific)");
@@ -228,12 +381,106 @@ function renderHero (html, { quote, inst, now }) {
   html = replaceById(html, "statStatus", escapeHtml(session.status));
   html = replaceById(html, "statSession", escapeHtml(session.session));
 
-  const stamp = quote && Number.isFinite(quote.time) && quote.time > 0
-    ? new Date(quote.time * 1000)
-    : now;
+  const stamp = snap ? new Date(snap.timeMs) : now;
   const iso = stamp.toISOString();
-  const clock = `${String(stamp.getUTCHours()).padStart(2, "0")}:${String(stamp.getUTCMinutes()).padStart(2, "0")} UTC`;
-  html = replaceById(html, "statUpdated", `<time datetime="${iso}">${clock}</time>`);
+  html = replaceById(html, "statUpdated", `<time datetime="${iso}">${escapeHtml(utcStampYmd(stamp))}</time>`);
+  return html;
+}
+
+function snapshotCopy ({ meta, snap, now, checkedAt, responseAt, canonical }) {
+  const decimals = snap ? priceDecimals(snap.price) : 2;
+  const checkIso = (checkedAt || now).toISOString();
+  let sentence;
+  let rangeText = "";
+  let observedIso = "";
+  let observedText = "Unavailable";
+  if (snap) {
+    observedIso = new Date(snap.timeMs).toISOString();
+    observedText = utcStampYmd(observedIso);
+    const changeAbs = snap.prevClose !== null ? snap.price - snap.prevClose : null;
+    const pct = snap.changePct;
+    let changePart = "";
+    if (changeAbs !== null && Number.isFinite(pct)) {
+      changePart = `, ${fmtSignedAbs(changeAbs, meta, decimals)} (${fmtChangePct(pct)}) against the previous daily close`;
+    } else if (Number.isFinite(pct)) {
+      changePart = `, ${fmtChangePct(pct)} against the previous daily close`;
+    }
+    sentence = `${meta.sentenceName} last traded at ${fmtPriceWithUnit(snap.price, meta, decimals)}${changePart}. Snapshot taken ${observedText}.`;
+    if (Number.isFinite(snap.high) && Number.isFinite(snap.low)) {
+      const val = (v) => `${meta.money ? "$" : ""}${fmtNumber(v, decimals)}`;
+      rangeText = `Today's range so far is ${val(snap.low)} to ${val(snap.high)}.`;
+    }
+  } else {
+    sentence = `${meta.sentenceName} price is unavailable right now — the quote feed returned no valid price. Last checked ${utcStampYmd(now)}.`;
+  }
+  const answer = sentence + (rangeText ? ` ${rangeText}` : "");
+  const figuresAsOf = snap ? observedText : utcStampYmd(now);
+  const citation = `Suggested citation: DeskTerminal, '${meta.citationName} price and chart', ${canonical}, figures as of ${figuresAsOf}. Indicative price from third-party feeds, not a broker quote.`;
+  return { sentence, rangeText, answer, citation, observedIso, observedText, checkIso, decimals };
+}
+
+function injectFaqSchema (html, question, answer) {
+  return html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g, (m, open, body, close) => {
+    try {
+      const obj = JSON.parse(body);
+      if (obj && obj["@type"] === "FAQPage" && Array.isArray(obj.mainEntity)) {
+        obj.mainEntity = obj.mainEntity.filter((it) => !it || it.name !== question);
+        obj.mainEntity.unshift({
+          "@type": "Question",
+          name: question,
+          acceptedAnswer: { "@type": "Answer", text: answer },
+        });
+        return `${open}\n${JSON.stringify(obj, null, 2)}\n${close}`;
+      }
+    } catch (err) { /* leave non-JSON blocks untouched */ }
+    return m;
+  });
+}
+
+function renderSnapshot (html, { meta, snap, inst, now, checkedAt, responseAt, canonical, session, freshness }) {
+  const copy = snapshotCopy({ meta, snap, now, checkedAt, responseAt, canonical });
+  const stateText = `${session.status}${session.status === "Closed" ? " (last close)" : ""} · ${session.session}`;
+  const freshClass = freshness.toLowerCase().replace(/\s+/g, "-");
+  const question = `What is the ${meta.questionName} price today?`;
+  const observedCell = snap
+    ? `<time id="snapObserved" datetime="${escapeHtml(copy.observedIso)}">${escapeHtml(copy.observedText)}</time>`
+    : `Unavailable`;
+  const checkedIso = (checkedAt || now).toISOString();
+  const block =
+`<section class="section" id="priceSnapshot" data-sentence-name="${escapeHtml(meta.sentenceName)}" data-question="${escapeHtml(question)}" data-citation-name="${escapeHtml(meta.citationName)}" data-unit="${escapeHtml(meta.unit)}" data-unit-field="${escapeHtml(meta.unitField)}" data-money="${meta.money ? "1" : "0"}" data-canonical="${escapeHtml(canonical)}" data-provider="${escapeHtml(meta.provider)}" data-quote-type="${escapeHtml(meta.quoteType)}">
+  <h2 class="section-label">Latest price snapshot</h2>
+  <div class="snapshot-panel">
+    <p class="snapshot-sentence" id="snapSentence">${escapeHtml(copy.sentence)}</p>
+    <p class="snapshot-range" id="snapRange">${escapeHtml(copy.rangeText)}</p>
+    <dl class="snapshot-meta">
+      <div class="snapshot-field"><dt>Provider / source</dt><dd id="snapProvider">${escapeHtml(meta.provider)}</dd></div>
+      <div class="snapshot-field"><dt>Quote type</dt><dd id="snapQuoteType">${escapeHtml(meta.quoteType)}</dd></div>
+      <div class="snapshot-field"><dt>Unit</dt><dd id="snapUnit">${escapeHtml(meta.unitField)}</dd></div>
+      <div class="snapshot-field"><dt>Market state</dt><dd id="snapState">${escapeHtml(stateText)}</dd></div>
+      <div class="snapshot-field"><dt>Freshness</dt><dd><span class="snapshot-fresh ${freshClass}" id="snapFreshness">${escapeHtml(freshness)}</span></dd></div>
+      <div class="snapshot-field"><dt>Observation time (source)</dt><dd>${observedCell}</dd></div>
+      <div class="snapshot-field"><dt>Server check time</dt><dd><time id="snapChecked" datetime="${escapeHtml(checkedIso)}">${escapeHtml(utcStampYmd(checkedIso))}</time></dd></div>
+      <div class="snapshot-field"><dt>Page response time</dt><dd><time id="snapResponse" datetime="${escapeHtml(responseAt.toISOString())}">${escapeHtml(utcStampYmd(responseAt))}</time></dd></div>
+    </dl>
+    <p class="snapshot-venue" id="snapVenue">${escapeHtml(meta.venue)}</p>
+    <p class="snapshot-disclosure">Indicative price from third-party feeds, not a broker quote. Not investment advice.</p>
+    <p class="snapshot-cite" id="snapCitation">${escapeHtml(copy.citation)}</p>
+    <p class="snapshot-how">How this page is produced: the snapshot is server-rendered from the shared Market terminal quote feed (cached for at most 60 seconds) and refreshed in your browser from the same feed, so the header, snapshot sentence, FAQ answer and structured data all show one price.</p>
+  </div>
+</section>
+`;
+  const chartRe = /(<section class="section">\s*<h2 class="section-label">[^<]*Live Chart<\/h2>)/;
+  if (chartRe.test(html)) {
+    html = html.replace(chartRe, (m) => block + m);
+  }
+  const faqItem =
+`<div class="faq-item">
+      <div class="faq-q">${escapeHtml(question)}</div>
+      <div class="faq-a">${escapeHtml(copy.answer)}</div>
+    </div>
+    `;
+  html = html.replace(/(<div id="faqContainer">)/, (m) => m + "\n    " + faqItem);
+  html = injectFaqSchema(html, question, copy.answer);
   return html;
 }
 
@@ -271,10 +518,11 @@ function renderBrief (html, { brief, inst }) {
   );
 
   const generated = Date.parse(brief.generatedAt);
-  const stampText = Number.isFinite(generated) ? utcStamp(brief.generatedAt) : utcStamp(new Date().toISOString());
+  const stampIso = Number.isFinite(generated) ? new Date(generated).toISOString() : new Date().toISOString();
+  const stampText = utcStampYmd(stampIso);
   html = html.replace(
     /<time id="briefUpdated">[\s\S]*?<\/time>/,
-    (m) => `<time id="briefUpdated" datetime="${escapeHtml(new Date(generated || Date.now()).toISOString())}" data-server="1">${escapeHtml(stampText)}</time>`
+    () => `<time id="briefUpdated" datetime="${escapeHtml(stampIso)}" data-server="1">${escapeHtml(stampText)}</time>`
   );
   return html;
 }
@@ -422,7 +670,7 @@ function newsKeywordsFor (inst) {
   return [...set].filter(Boolean);
 }
 
-export function pickNews (posts, inst) {
+export function pickNewsDetailed (posts, inst) {
   const usable = posts.filter((p) => p.category !== "education" && p.category !== "bonus");
   const countries = (inst.calendarCountries || []).map((c) => String(c).toUpperCase());
   const keywords = newsKeywordsFor(inst);
@@ -434,8 +682,11 @@ export function pickNews (posts, inst) {
     return keywords.some((k) => title.includes(k));
   };
 
-  const picked = [];
-  const seen = new Set();
+  const matched = usable.filter(isMatch).slice(0, 6);
+  if (matched.length >= 3) return { items: matched, fallback: false };
+
+  const picked = [...matched];
+  const seen = new Set(matched.map((p) => p.slug || p.id));
   const push = (list) => {
     for (const p of list) {
       const id = p.slug || p.id;
@@ -446,8 +697,6 @@ export function pickNews (posts, inst) {
     }
   };
 
-  push(usable.filter(isMatch));
-
   if (picked.length < 3) {
     push(usable.filter((p) => p.impact === "high" || p.breaking));
   }
@@ -457,11 +706,16 @@ export function pickNews (posts, inst) {
   if (picked.length < 3) {
     push(usable);
   }
-  return picked.slice(0, 6);
+  const items = picked.slice(0, 6);
+  return { items, fallback: items.length > matched.length };
+}
+
+export function pickNews (posts, inst) {
+  return pickNewsDetailed(posts, inst).items;
 }
 
 function renderNews (html, { posts, inst }) {
-  const picked = pickNews(posts, inst);
+  const { items: picked, fallback } = pickNewsDetailed(posts, inst);
   if (!picked.length) {
     html = html.replace(
       /<div class="news-grid" id="newsGrid">[\s\S]*?<\/div>/,
@@ -469,6 +723,10 @@ function renderNews (html, { posts, inst }) {
     );
     return html;
   }
+
+  const fallbackNote = fallback
+    ? `<p class="content-note" id="newsFallbackNote">Few stories are currently tagged to ${escapeHtml(inst.name)}, so this list also includes the latest market news that is not specifically tagged to ${escapeHtml(inst.name)}.</p>`
+    : "";
 
   const cards = picked.map((p) => {
     const href = `/news/${encodeURIComponent(String(p.slug || p.id))}`;
@@ -494,7 +752,7 @@ function renderNews (html, { posts, inst }) {
 
   html = html.replace(
     /<div class="news-grid" id="newsGrid">[\s\S]*?<\/div>/,
-    () => `<div class="news-grid" id="newsGrid">${cards}</div>`
+    () => `${fallbackNote}<div class="news-grid" id="newsGrid">${cards}</div>`
   );
   return html;
 }
@@ -594,8 +852,16 @@ function readPageConfig (html, inst) {
 }
 
 function injectDateModified (html, iso) {
-  if (/"dateModified"\s*:/.test(html)) return html;
-  return html.replace(/("@type":\s*"WebPage",)/, (m) => `${m}\n  "dateModified": "${iso}",`);
+  return html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g, (m, open, body, close) => {
+    try {
+      const obj = JSON.parse(body);
+      if (obj && obj["@type"] === "WebPage") {
+        obj.dateModified = iso;
+        return `${open}\n${JSON.stringify(obj, null, 2)}\n${close}`;
+      }
+    } catch (err) { /* leave non-JSON blocks untouched */ }
+    return m;
+  });
 }
 
 /* ------------------------------------------------------------------ */
@@ -651,23 +917,34 @@ export async function handler (event, context) {
   ]);
 
   const quotes = (quotesPayload && quotesPayload.quotes) || {};
-  let quote = quotes[inst.tvSymbol] || null;
+  const rawQuote = quotes[inst.tvSymbol] || null;
+  const snap = buildSnapshotRecord(rawQuote, quotesPayload, technicals, now);
+  const quote = rawQuote || (snap ? {
+    price: snap.price,
+    changePct: snap.changePct,
+    high: snap.high,
+    low: snap.low,
+    time: Math.floor(snap.timeMs / 1000),
+  } : null);
 
-  // If the quote feed missed this symbol, the daily series still has a real
-  // last value; use it rather than printing a dash.
-  if (!quote && technicals && Number.isFinite(technicals.refPrice)) {
-    quote = {
-      price: technicals.refPrice,
-      changePct: null,
-      high: technicals.sessionHigh,
-      low: technicals.sessionLow,
-      time: Math.floor(Date.parse(technicals.updatedAt) / 1000) || null,
-    };
-  }
+  const meta = SNAPSHOT_META[key] || {
+    sentenceName: inst.name, questionName: inst.name, citationName: inst.name,
+    unit: "", unitField: "", money: false,
+    provider: "Third-party market data feed", quoteType: "Indicative",
+    venue: "Indicative price from third-party feeds; not a broker quote.",
+  };
+  const session = sessionStatus(inst, now);
+  const checkedAt = quotesPayload && !isNaN(Date.parse(quotesPayload.updatedAt))
+    ? new Date(quotesPayload.updatedAt)
+    : now;
+  const freshness = freshnessLabel(snap, now.getTime());
+  const canonical = `https://deskterminal.com${requestUrl.pathname}`;
 
   const brief = storedBrief || deriveBrief({ inst: { ...inst, key }, quote: quote || { price: null }, technicals, events, now });
 
-  html = renderHero(html, { quote, inst, now });
+  html = renderHero(html, { snap, meta, inst, now });
+  const responseAt = new Date();
+  html = renderSnapshot(html, { meta, snap, inst, now, checkedAt, responseAt, canonical, session, freshness });
   html = renderBrief(html, { brief, inst });
   html = renderTechnicals(html, { technicals, decimals: pageConfig.decimals });
   html = renderEvents(html, { events });
@@ -676,9 +953,11 @@ export async function handler (event, context) {
   html = renderRelated(html, { inst, quotes });
   html = renderCalculator(html, { config: pageConfig });
 
-  const stamp = brief.generatedAt && !isNaN(Date.parse(brief.generatedAt))
-    ? new Date(brief.generatedAt).toISOString()
-    : now.toISOString();
+  const stamp = snap
+    ? new Date(snap.timeMs).toISOString()
+    : brief.generatedAt && !isNaN(Date.parse(brief.generatedAt))
+      ? new Date(brief.generatedAt).toISOString()
+      : now.toISOString();
   html = injectDateModified(html, stamp);
 
   const response = new Response(html, {

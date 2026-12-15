@@ -141,16 +141,6 @@
 <priority>0.7</priority>
 </url>
 <url>
-<loc>https://deskterminal.com/brokers/</loc>
-<changefreq>weekly</changefreq>
-<priority>0.6</priority>
-</url>
-<url>
-<loc>https://deskterminal.com/opinion/</loc>
-<changefreq>weekly</changefreq>
-<priority>0.6</priority>
-</url>
-<url>
 <loc>https://deskterminal.com/academy/</loc>
 <changefreq>weekly</changefreq>
 <priority>0.6</priority>
@@ -409,5 +399,10 @@
 <loc>https://deskterminal.com/legal/terms</loc>
 <changefreq>yearly</changefreq>
 <priority>0.2</priority>
+</url>
+<url>
+<loc>https://deskterminal.com/news/archive</loc>
+<changefreq>daily</changefreq>
+<priority>0.6</priority>
 </url>
 </urlset>

@@ -204,8 +204,17 @@
             <button type="button" class="admin-textbtn" id="adminRefresh">Refresh</button>
           </div>
         </div>
+        <div class="admin-list-tools">
+          <input type="search" id="adminSearch" placeholder="Search headlines…" aria-label="Search headlines" autocomplete="off">
+          <span class="admin-list-count" id="adminListCount"></span>
+        </div>
         <div class="admin-list" id="adminList">
           <div class="admin-empty">Loading…</div>
+        </div>
+        <div class="admin-list-pager" id="adminPager" hidden>
+          <button type="button" class="admin-textbtn" id="adminPrev">Previous</button>
+          <span id="adminPageInfo"></span>
+          <button type="button" class="admin-textbtn" id="adminNext">Next</button>
         </div>
       </aside>
     </div>

@@ -100,76 +100,129 @@
   function num(v) { return Number.isFinite(v) ? v : null; }
 
   async function fetchPrice() {
-    const quotePromise = getMarketQuote();
-
-    if (inst.priceSource === 'binance') {
-      try {
-        const res = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${inst.binanceSymbol}`);
-        const data = await res.json();
-        const price = parseFloat(data.lastPrice);
-        const changePct = parseFloat(data.priceChangePercent);
-        const dayHigh = parseFloat(data.highPrice);
-        const dayLow = parseFloat(data.lowPrice);
-        if (Number.isFinite(price)) {
-          return {
-            price,
-            changePct: Number.isFinite(changePct) ? changePct : null,
-            dayHigh: Number.isFinite(dayHigh) ? dayHigh : null,
-            dayLow: Number.isFinite(dayLow) ? dayLow : null,
-          };
-        }
-      } catch (e) { /* fall through to the market quote */ }
-    }
-
-    try {
-      if (inst.priceSource === 'goldapi') {
-        const res = await fetch(`https://api.gold-api.com/price/${inst.goldApiCode}`);
-        const data = await res.json();
-        const quote = await quotePromise;
-        if (quote && Number.isFinite(quote.price)) {
-          return { price: quote.price, changePct: num(quote.changePct), dayHigh: num(quote.high), dayLow: num(quote.low) };
-        }
-        return { price: Number.isFinite(data.price) ? data.price : null, changePct: null, dayHigh: null, dayLow: null };
-      }
-      if (inst.priceSource === 'frankfurter') {
-        const [latestRes, prevRes] = await Promise.all([
-          fetch(`https://api.frankfurter.dev/v1/latest?base=${inst.base}&symbols=${inst.quote}`),
-          fetch(`https://api.frankfurter.dev/v1/${isoDaysAgo(3)}..${isoDaysAgo(1)}?base=${inst.base}&symbols=${inst.quote}`),
-        ]);
-        const latest = await latestRes.json();
-        const prevSeries = await prevRes.json();
-        const price = latest.rates?.[inst.quote];
-        const prevDates = prevSeries.rates ? Object.keys(prevSeries.rates).sort() : [];
-        const prevRate = prevDates.length ? prevSeries.rates[prevDates[prevDates.length - 1]][inst.quote] : null;
-        const changePct = (price && prevRate) ? ((price - prevRate) / prevRate) * 100 : null;
-        const quote = await quotePromise;
-        if (quote && Number.isFinite(quote.price)) {
-          return { price: quote.price, changePct: num(quote.changePct), dayHigh: num(quote.high), dayLow: num(quote.low) };
-        }
-        return { price: price ?? null, changePct, dayHigh: null, dayLow: null };
-      }
-    } catch (e) { /* fall through to the market quote */ }
-
-    const quote = await quotePromise;
+    // One source of truth: the shared Market quote feed that also drives the
+    // server-rendered hero and snapshot. No direct third-party fetches here.
+    const quote = await getMarketQuote();
     if (quote && Number.isFinite(quote.price)) {
-      return { price: quote.price, changePct: num(quote.changePct), dayHigh: num(quote.high), dayLow: num(quote.low) };
+      return {
+        price: quote.price,
+        prevClose: num(quote.prevClose),
+        changePct: num(quote.changePct),
+        dayHigh: num(quote.high),
+        dayLow: num(quote.low),
+        time: num(quote.time),
+      };
     }
-    return { price: null, changePct: null, dayHigh: null, dayLow: null };
+    return { price: null, prevClose: null, changePct: null, dayHigh: null, dayLow: null, time: null };
   }
-  function isoDaysAgo(days) {
-    const d = new Date();
-    d.setDate(d.getDate() - days);
-    return d.toISOString().slice(0, 10);
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function utcStampYmd(input) {
+    const d = input instanceof Date ? input : new Date(input);
+    if (isNaN(d.getTime())) return '';
+    return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())} UTC`;
+  }
+  function fmtFixed(n, decimals) {
+    if (!Number.isFinite(n)) return '—';
+    return Number(n).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  }
+  function fmtSignedAbs(value, money, decimals) {
+    if (!Number.isFinite(value)) return '';
+    const sign = value >= 0 ? '+' : '-';
+    return `${sign}${money ? '$' : ''}${fmtFixed(Math.abs(value), decimals)}`;
+  }
+  function fmtPriceDecimals(n) { return Number.isFinite(n) && Math.abs(n) < 10 ? 4 : 2; }
+  function freshnessFor(timeMs) {
+    if (!Number.isFinite(timeMs)) return 'Unavailable';
+    const age = Date.now() - timeMs;
+    if (age > 24 * 3600 * 1000) return 'Last available';
+    if (age > 15 * 60 * 1000) return 'Delayed';
+    return 'Live';
   }
   function fmtPrice(n) {
     if (n === null || n === undefined || isNaN(n)) return '—';
-    const decimals = n < 10 ? 4 : 2;
-    return Number(n).toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    return fmtFixed(n, fmtPriceDecimals(n));
   }
   function fmtChangePct(pct) {
     if (!Number.isFinite(pct)) return '';
     const r = Math.round(pct * 100) / 100;
     return (r > 0 ? '+' : '') + r.toFixed(2) + '%';
+  }
+
+  /* ---------------- Snapshot sentence / FAQ / schema sync ---------------- */
+  function snapshotConfig() {
+    const el = document.getElementById('priceSnapshot');
+    if (!el) return null;
+    const d = el.dataset;
+    return {
+      sentenceName: d.sentenceName || inst.name,
+      question: d.question || '',
+      citationName: d.citationName || inst.name,
+      unit: d.unit || '',
+      money: d.money === '1',
+      canonical: d.canonical || location.href.split('#')[0],
+    };
+  }
+  function updateFaqSchema(question, answer) {
+    const scripts = document.querySelectorAll('script[type="application/ld+json"]');
+    for (let i = 0; i < scripts.length; i++) {
+      const s = scripts[i];
+      if (s.textContent.indexOf('"FAQPage"') === -1) continue;
+      try {
+        const obj = JSON.parse(s.textContent);
+        if (!obj || obj['@type'] !== 'FAQPage' || !Array.isArray(obj.mainEntity)) continue;
+        const found = obj.mainEntity.find(it => it && it.name === question);
+        if (found) found.acceptedAnswer = { '@type': 'Answer', text: answer };
+        else obj.mainEntity.unshift({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } });
+        s.textContent = JSON.stringify(obj, null, 2);
+      } catch (e) { /* leave schema untouched */ }
+      return;
+    }
+  }
+  function updateSnapshot(priceData) {
+    const cfg = snapshotConfig();
+    if (!cfg || priceData.price === null) return;
+    const price = priceData.price;
+    const decimals = fmtPriceDecimals(price);
+    const timeMs = priceData.time ? priceData.time * 1000 : Date.now();
+    const iso = new Date(timeMs).toISOString();
+    const stamp = utcStampYmd(timeMs);
+    const priceText = `${cfg.money ? '$' : ''}${fmtFixed(price, decimals)}${cfg.unit ? ' ' + cfg.unit : ''}`;
+    const changeAbs = priceData.prevClose !== null ? price - priceData.prevClose : null;
+    const pct = priceData.changePct;
+    let changePart = '';
+    if (changeAbs !== null && pct !== null) {
+      changePart = `, ${fmtSignedAbs(changeAbs, cfg.money, decimals)} (${fmtChangePct(pct)}) against the previous daily close`;
+    } else if (pct !== null) {
+      changePart = `, ${fmtChangePct(pct)} against the previous daily close`;
+    }
+    const sentence = `${cfg.sentenceName} last traded at ${priceText}${changePart}. Snapshot taken ${stamp}.`;
+    const range = (priceData.dayLow !== null && priceData.dayHigh !== null)
+      ? `Today's range so far is ${cfg.money ? '$' : ''}${fmtFixed(priceData.dayLow, decimals)} to ${cfg.money ? '$' : ''}${fmtFixed(priceData.dayHigh, decimals)}.`
+      : '';
+    const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+    set('snapSentence', sentence);
+    set('snapRange', range);
+    set('snapCitation', `Suggested citation: DeskTerminal, '${cfg.citationName} price and chart', ${cfg.canonical}, figures as of ${stamp}. Indicative price from third-party feeds, not a broker quote.`);
+    const obs = document.getElementById('snapObserved');
+    if (obs) { obs.setAttribute('datetime', iso); obs.textContent = stamp; }
+    const fresh = document.getElementById('snapFreshness');
+    if (fresh) {
+      const label = freshnessFor(timeMs);
+      fresh.textContent = label;
+      fresh.className = 'snapshot-fresh ' + label.toLowerCase().replace(/\s+/g, '-');
+    }
+    const sessionInfo = computeSessionInfo();
+    set('snapState', `${sessionInfo.status}${sessionInfo.status === 'Closed' ? ' (last close)' : ''} · ${sessionInfo.session}`);
+    if (cfg.question) {
+      const answer = sentence + (range ? ' ' + range : '');
+      const container = document.getElementById('faqContainer');
+      if (container) {
+        const firstQ = container.querySelector('.faq-q');
+        const firstA = container.querySelector('.faq-a');
+        if (firstQ && firstA && firstQ.textContent.trim() === cfg.question) firstA.textContent = answer;
+      }
+      updateFaqSchema(cfg.question, answer);
+    }
   }
 
   /* ---------------- Render hero ---------------- */
@@ -186,31 +239,49 @@
     // returned a value, so a slow or blocked quote feed can never turn
     // server-rendered data back into dashes.
     if (priceData.price !== null) {
-      document.getElementById('heroPrice').textContent = fmtPrice(priceData.price);
-      document.getElementById('statUpdated').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const decimals = fmtPriceDecimals(priceData.price);
+      document.getElementById('heroPrice').textContent = fmtFixed(priceData.price, decimals);
+      const timeMs = priceData.time ? priceData.time * 1000 : Date.now();
+      const iso = new Date(timeMs).toISOString();
+      document.getElementById('statUpdated').innerHTML = `<time datetime="${iso}">${utcStampYmd(timeMs)}</time>`;
+
+      const cfg = snapshotConfig();
+      const money = !!(cfg && cfg.money);
+      const changeEl = document.getElementById('heroChange');
+      const changeAbs = priceData.prevClose !== null ? priceData.price - priceData.prevClose : null;
+      const pct = priceData.changePct;
+      if (changeAbs !== null && pct !== null) {
+        changeEl.textContent = `${fmtSignedAbs(changeAbs, money, decimals)} (${fmtChangePct(pct)})`;
+        changeEl.className = 'hero-change mono ' + (pct >= 0 ? 'up' : 'down');
+      } else if (pct !== null) {
+        changeEl.textContent = fmtChangePct(pct);
+        changeEl.className = 'hero-change mono ' + (pct >= 0 ? 'up' : 'down');
+      } else if (!seoMode) {
+        changeEl.textContent = '—';
+      }
+
+      const setStat = (id, value) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (value !== null) el.textContent = fmtFixed(value, decimals);
+        else if (!seoMode) el.textContent = '—';
+      };
+      setStat('statHigh', priceData.dayHigh);
+      setStat('statLow', priceData.dayLow);
+      setStat('statPrevClose', priceData.prevClose);
+      if (priceData.dayHigh !== null && priceData.dayLow !== null) {
+        document.getElementById('statRange').textContent = fmtFixed(priceData.dayHigh - priceData.dayLow, decimals);
+      } else if (!seoMode) {
+        document.getElementById('statRange').textContent = '—';
+      }
+      updateSnapshot(priceData);
     } else if (!seoMode) {
       document.getElementById('heroPrice').textContent = '—';
-    }
-
-    const changeEl = document.getElementById('heroChange');
-    if (priceData.changePct !== null) {
-      const pct = Math.round(priceData.changePct * 100) / 100;
-      changeEl.textContent = fmtChangePct(priceData.changePct);
-      changeEl.className = 'hero-change ' + (pct >= 0 ? 'up' : 'down');
-    } else if (!seoMode) {
-      changeEl.textContent = '—';
-    }
-
-    const setStat = (id, value) => {
-      if (value !== null) document.getElementById(id).textContent = fmtPrice(value);
-      else if (!seoMode) document.getElementById(id).textContent = '—';
-    };
-    setStat('statHigh', priceData.dayHigh);
-    setStat('statLow', priceData.dayLow);
-    if (priceData.dayHigh !== null && priceData.dayLow !== null) {
-      document.getElementById('statRange').textContent = fmtPrice(priceData.dayHigh - priceData.dayLow);
-    } else if (!seoMode) {
-      document.getElementById('statRange').textContent = '—';
+      document.getElementById('heroChange').textContent = '—';
+      ['statHigh', 'statLow', 'statRange', 'statPrevClose'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = '—';
+      });
     }
     document.getElementById('statSpread').textContent = 'N/A (broker-specific)';
 
@@ -232,7 +303,7 @@
     script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
     script.async = true;
     script.text = JSON.stringify({
-      autosize: true, symbol: inst.tvSymbol, interval: '60', timezone: 'Etc/UTC',
+      autosize: true, symbol: inst.tvSymbol, interval: '60', range: '5D', timezone: 'Etc/UTC',
       theme: 'dark', style: '1', locale: 'en', toolbar_bg: '#151A22',
       enable_publishing: false, allow_symbol_change: false, hide_legend: true,
       hide_side_toolbar: false, withdateranges: true, calendar: false,

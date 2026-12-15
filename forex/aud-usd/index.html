@@ -128,7 +128,7 @@
 </script>
 <link rel="preconnect" href="https://s3.tradingview.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="../../assets/instrument-styles.css?v=20261202">
+<link rel="stylesheet" href="../../assets/instrument-styles.css?v=20261215">
 <style>
 
   /* ---------------- Hamburger + nav drawer ---------------- */
@@ -521,6 +521,12 @@
     .deskai-toggle-wrap{ right:16px; bottom:16px; }
   }
 
+  /* exact nav anchors responsive */
+  @media (max-width:1150px){
+    .navlinks{ gap:.5rem !important; }
+    .navlinks a{ padding:.3rem .4rem !important; }
+    .navlinks .nav-icon{ display:none !important; }
+  }
 </style>
 <link rel="stylesheet" href="../../assets/site.css">
 <script src="../../assets/timezone.js"></script>
@@ -544,12 +550,12 @@
     </a>
   </div>
   <div class="navlinks">
-    <a href="../../"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Home</a>
-    <a href="../../market"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 3 3 5-5"/></svg>Market</a>
-    <a href="../../calendar"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Economic Calendar</a>
-    <a href="../../news"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h13a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg>News</a>
-    <a href="../../forex-tools"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h2M8 15h2M12 15h2M16 15h2"/></svg>Forex Tools</a>
-  <a href="../../brokers/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M4 21V9l8-6 8 6v12M9 21v-6h6v6"/></svg>Brokers</a>
+    <a href="/market"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 3 3 5-5"/></svg>Market</a>
+    <a href="/calendar"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Economic Calendar</a>
+    <a href="/news"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h13a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg>News</a>
+    <a href="/forex-tools"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h2M8 15h2M12 15h2M16 15h2"/></svg>Forex Tools</a>
+    <a href="/journal"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M9 8h7M9 12h7"/></svg>Trading Journal</a>
+    <a href="/contact"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>Contact</a>
   </div>
   <div class="nav-right">
     <span class="nav-clock mono" id="navClock"></span>
@@ -561,12 +567,12 @@
 </nav>
 
 <div class="mobile-subnav" id="mobileSubnav">
-  <a href="../../">Home</a>
-  <a href="../../market">Market</a>
-  <a href="../../news">News</a>
-  <a href="../../calendar">Calendar</a>
-  <a href="../../forex-tools">Forex Tools</a>
-  <a href="../../brokers/">Brokers</a>
+  <a href="/market">Market</a>
+  <a href="/calendar">Economic Calendar</a>
+  <a href="/news">News</a>
+  <a href="/forex-tools">Forex Tools</a>
+  <a href="/journal">Trading Journal</a>
+  <a href="/contact">Contact</a>
 </div>
 
 <div class="nav-drawer-overlay" id="navOverlay"></div>
@@ -576,16 +582,14 @@
     <button class="drawer-close" id="drawerClose">✕</button>
   </div>
   <div class="nav-drawer-links">
-    <a href="../../">Home</a>
-    <a href="../../market">Market</a>
-    <a href="../../instruments" class="active">Instruments</a>
-    <a href="../../forex-tools">Forex Tools</a>
-    <a href="../../journal">Trading Journal</a>
-    <a href="../../news">News</a>
-    <a href="../../calendar">Economic Calendar</a>
-    <a href="../../opinion/">Opinion</a>
-    <a href="../../academy/">Academy</a>
-    <a href="../../brokers/">Brokers</a>
+    <a href="/market">Market</a>
+    <a href="/calendar">Economic Calendar</a>
+    <a href="/news">News</a>
+    <a href="/forex-tools">Forex Tools</a>
+    <a href="/journal">Trading Journal</a>
+    <a href="/contact">Contact</a>
+    <a href="/instruments">Instruments</a>
+    <a href="/academy/">Academy</a>
   </div>
   <div class="nav-drawer-note">DESKTERMINAL · FULL SITE MENU</div>
 </div>
@@ -609,6 +613,7 @@
     <div class="hero-stat"><div class="hero-stat-label">Day High</div><div class="hero-stat-value" id="statHigh">—</div></div>
     <div class="hero-stat"><div class="hero-stat-label">Day Low</div><div class="hero-stat-value" id="statLow">—</div></div>
     <div class="hero-stat"><div class="hero-stat-label">Day Range</div><div class="hero-stat-value" id="statRange">—</div></div>
+    <div class="hero-stat"><div class="hero-stat-label">Prev Close</div><div class="hero-stat-value" id="statPrevClose">—</div></div>
     <div class="hero-stat"><div class="hero-stat-label">Spread</div><div class="hero-stat-value" id="statSpread">—</div></div>
     <div class="hero-stat"><div class="hero-stat-label">Market Status</div><div class="hero-stat-value" id="statStatus">—</div></div>
     <div class="hero-stat"><div class="hero-stat-label">Session</div><div class="hero-stat-value" id="statSession">—</div></div>
@@ -625,9 +630,7 @@
   <h2 class="section-label">AUD/USD Daily Market Brief</h2>
   <div class="brief-meta">
     <span class="live-dot"></span>
-    <span>Generated from live price data</span>
-    <span>·</span>
-    <span>Last updated <time id="briefUpdated">—</time></span>
+    <span>Analysis snapshot as of <time id="briefUpdated">—</time></span>
   </div>
   <div class="insight-grid">
     <div class="insight-main" id="insightMain"><p class="insight-loading">Generating today's analysis…</p></div>
@@ -811,7 +814,9 @@
 
 <footer>
   Prices and data from third-party sources (Frankfurter/ECB, Binance, Gold-API, TradingView) — may be delayed. AI analysis is general information, not financial advice.<br>
-  <a href="../../about">About</a> · <a href="../../contact">Contact</a> · <a href="../../legal/privacy-policy">Privacy</a> · <a href="../../legal/terms">Terms</a>
+  
+  <a href="/market">Market</a> · <a href="/calendar">Economic Calendar</a> · <a href="/news">News</a> · <a href="/forex-tools">Forex Tools</a> · <a href="/journal">Trading Journal</a> · <a href="/contact">Contact</a><br>
+  <a href="/about">About</a> · <a href="/legal/privacy-policy">Privacy</a> · <a href="/legal/terms">Terms</a>
 </footer>
 
 <div class="profile-dropdown" id="profileDropdown">

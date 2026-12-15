@@ -14,7 +14,7 @@
     bonus: 'Forex Bonuses'
   };
 
-  var state = { user: null, admin: false, busy: false, editingId: null, editImageUrl: '' };
+  var state = { user: null, admin: false, busy: false, editingId: null, editImageUrl: '', listPage: 0, listQuery: '', listSeq: 0 };
 
   function $(id) { return document.getElementById(id); }
 
@@ -776,8 +776,8 @@
       .then(function (imageUrl) {
         row.image_url = imageUrl || null;
         var query = editingId
-          ? sb.from('news_posts').update(row).eq('id', editingId).select('id').single()
-          : sb.from('news_posts').insert(row).select('id').single();
+          ? sb.from('news_posts').update(row).eq('id', editingId).select('id,slug').single()
+          : sb.from('news_posts').insert(row).select('id,slug').single();
         return query;
       })
       .then(function (res) {
@@ -788,9 +788,18 @@
           }
           throw new Error(msg);
         }
+        var savedSlug = (res.data && res.data.slug) || row.slug || '';
         status(editingId ? 'Story updated.' : (statusValue === 'draft' ? 'Draft saved.' : 'Published — live at /news/' + row.slug), 'ok');
+        if (statusValue === 'published' && savedSlug) {
+          fetch('/api/indexnow', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ slug: savedSlug })
+          }).catch(function () {});
+        }
         exitEditMode();
         clearForm();
+        if (!editingId) state.listPage = 0;
         loadList();
       })
       .catch(function (err) {
@@ -823,22 +832,50 @@
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
+  var LIST_PAGE_SIZE = 40;
+
   function loadList() {
     var list = $('adminList');
     if (!list || !sb || !state.admin) return;
+    var seq = ++state.listSeq;
     list.innerHTML = '<div class="admin-empty">Loading…</div>';
-    sb.from('news_posts')
-      .select('id,slug,title,category,status,published_at,featured,breaking')
-      .order('published_at', { ascending: false })
-      .limit(40)
+    var searchEl = $('adminSearch');
+    var query = searchEl ? searchEl.value.trim() : '';
+    state.listQuery = query;
+    var start = state.listPage * LIST_PAGE_SIZE;
+    var base = sb.from('news_posts')
+      .select('id,slug,title,category,status,published_at,featured,breaking', { count: 'exact' });
+    if (query) base = base.ilike('title', '%' + query.replace(/[\\%_]/g, '\\$&') + '%');
+    base.order('published_at', { ascending: false })
+      .range(start, start + LIST_PAGE_SIZE - 1)
       .then(function (res) {
+        if (seq !== state.listSeq) return;
         if (res.error) {
           list.innerHTML = '<div class="admin-empty">Could not load posts: ' + escapeHtml(res.error.message) + '</div>';
           return;
         }
         var rows = res.data || [];
+        var total = typeof res.count === 'number' ? res.count : rows.length;
+        if (!rows.length && state.listPage > 0) {
+          state.listPage = Math.max(0, Math.ceil(total / LIST_PAGE_SIZE) - 1);
+          loadList();
+          return;
+        }
+        var countEl = $('adminListCount');
+        if (countEl) {
+          countEl.textContent = total ? (start + 1) + '–' + (start + rows.length) + ' of ' + total : '';
+        }
+        var pager = $('adminPager');
+        if (pager) {
+          var pages = Math.max(1, Math.ceil(total / LIST_PAGE_SIZE));
+          pager.hidden = total <= LIST_PAGE_SIZE;
+          var prev = $('adminPrev'), next = $('adminNext'), info = $('adminPageInfo');
+          if (prev) prev.disabled = state.listPage <= 0;
+          if (next) next.disabled = state.listPage >= pages - 1;
+          if (info) info.textContent = 'Page ' + (state.listPage + 1) + ' of ' + pages;
+        }
         if (!rows.length) {
-          list.innerHTML = '<div class="admin-empty">No stories yet. Publish the first one on the left.</div>';
+          list.innerHTML = '<div class="admin-empty">' + (query ? 'No headlines match “' + escapeHtml(query) + '”.' : 'No stories yet. Publish the first one on the left.') + '</div>';
           return;
         }
         list.innerHTML = rows.map(function (row) {
@@ -864,6 +901,7 @@
         }).join('');
       })
       .catch(function () {
+        if (seq !== state.listSeq) return;
         list.innerHTML = '<div class="admin-empty">Could not load posts.</div>';
       });
   }
@@ -955,6 +993,23 @@
     });
 
     $('adminRefresh').addEventListener('click', loadList);
+
+    var adminSearchEl = $('adminSearch');
+    if (adminSearchEl) {
+      var searchTimer = null;
+      adminSearchEl.addEventListener('input', function () {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () { state.listPage = 0; loadList(); }, 250);
+      });
+    }
+    var prevBtn = $('adminPrev');
+    if (prevBtn) prevBtn.addEventListener('click', function () {
+      if (state.listPage > 0) { state.listPage--; loadList(); }
+    });
+    var nextBtn = $('adminNext');
+    if (nextBtn) nextBtn.addEventListener('click', function () {
+      state.listPage++; loadList();
+    });
 
     var thumbsBtn = $('adminThumbs');
     if (thumbsBtn) thumbsBtn.addEventListener('click', function () { backfillThumbs(thumbsBtn); });
