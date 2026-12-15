@@ -37,6 +37,22 @@ function fullDate(iso) {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 }
 
+// Matches the client timeAgo() wording used for the ticker meta and rate stamp.
+function timeAgo(value) {
+  const d = new Date(value);
+  if (isNaN(d.getTime())) return "recently";
+  let diff = Date.now() - d.getTime();
+  if (diff < 0) diff = 0;
+  const min = Math.floor(diff / 60000);
+  if (min < 1) return "just now";
+  if (min < 60) return min + " min ago";
+  const hr = Math.floor(min / 60);
+  if (hr < 24) return hr + (hr === 1 ? " hr ago" : " hrs ago");
+  const days = Math.floor(hr / 24);
+  if (days < 3) return days + (days === 1 ? " day ago" : " days ago");
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
 import { supabaseBase } from "../supabase.js";
 import { cardImageTag, hotImageTag } from "../news-image.js";
 
@@ -145,6 +161,10 @@ function renderRow(post) {
 
 function renderHotSlide(post) {
   if (!post || !storyPath(post)) return "";
+  const desc = String(post.description || "");
+  const summary = desc
+    ? `<p class="ff-hot-sum">${escapeHtml(desc.slice(0, 220))}${desc.length > 220 ? "…" : ""}</p>`
+    : "";
   return `<div class="ff-hot-media">${mediaFor(post, true)}</div>` +
     `<div class="ff-hot-main">` +
       `<h3 class="ff-hot-title">` +
@@ -152,9 +172,77 @@ function renderHotSlide(post) {
         titleLink(post) +
         `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>` +
       `</h3>` +
-      `<div class="ff-hot-meta">${metaHtml(post, true)}</div>` +
-      snippet(post) +
+      `<div class="ff-hot-meta">${impactChip(post)}${metaHtml(post, true)}</div>` +
+      summary +
     `</div>`;
+}
+
+function renderHotPager(hot) {
+  return hot.map((_, i) =>
+    `<button type="button" role="tab" data-i="${i}" aria-selected="${i === 0 ? "true" : "false"}" aria-label="Story ${i + 1}">${i + 1}</button>`
+  ).join("");
+}
+
+function renderTicker(stories) {
+  const breaking = stories.filter((p) => p.breaking);
+  const pool = [];
+  const seen = new Set();
+  for (const p of breaking.concat(stories.slice(0, 3))) {
+    const key = (storyPath(p) || p.title || "").toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    pool.push(p);
+    if (pool.length >= 6) break;
+  }
+  const item = pool[0];
+  if (!item) {
+    return {
+      label: "Latest",
+      link: "No stories published yet — newsroom uploads appear here.",
+      href: "",
+      meta: "Newsroom",
+    };
+  }
+  return {
+    label: item.breaking ? "Breaking" : (item.impact === "high" ? "High impact" : "Latest"),
+    link: item.title,
+    href: storyPath(item),
+    meta: `${stripSource(item.source_name)} · ${timeAgo(item.published_at)}`,
+  };
+}
+
+function stripSource(v) {
+  return String(v || "").trim() || "DeskTerminal";
+}
+
+function renderRatesHtml(data) {
+  if (!data || !Array.isArray(data.rates) || !data.rates.length) {
+    return { table: '<div class="ff-empty">Rate board is not connected yet.</div>', stamp: "Unavailable" };
+  }
+  const order = ["AUD", "USD", "GBP", "NZD", "EUR", "CAD", "JPY", "CHF"];
+  const rows = data.rates.slice().sort((a, b) => {
+    let ia = order.indexOf(String(a.currency || "").toUpperCase());
+    let ib = order.indexOf(String(b.currency || "").toUpperCase());
+    if (ia === -1) ia = 99;
+    if (ib === -1) ib = 99;
+    return ia - ib;
+  });
+  const table = '<table class="ff-rates"><tbody>' + rows.map((row) => {
+    const code = String(row.currency || "").toUpperCase();
+    const flag = String(row.flag || code).toLowerCase();
+    const name = row.bank || row.country || code;
+    return '<tr title="' + escapeHtml(name) + '">' +
+      '<td class="ff-rate-cc">' +
+        '<span class="ff-flag"><img src="https://flagcdn.com/w40/' + escapeHtml(flag) + '.png" alt="" width="22" height="15" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.className=\'ff-flag noimg\';this.remove()"><span class="ff-flag-code">' + escapeHtml(code) + '</span></span>' +
+        '<span class="ff-rate-bank">' + escapeHtml(name) + '</span>' +
+      '</td>' +
+      '<td class="ff-rate-val">' + escapeHtml(row.rate) + '</td>' +
+    '</tr>';
+  }).join("") + "</tbody></table>";
+  const d = new Date(data.updated);
+  const stamp = '<span class="live-dot"></span>' +
+    (!isNaN(d.getTime()) ? "Updated " + escapeHtml(timeAgo(d)) : "Policy rates");
+  return { table, stamp };
 }
 
 function itemListJsonLd(stories) {
@@ -175,12 +263,13 @@ function itemListJsonLd(stories) {
 }
 
 export async function handler (event, context) {
+  const requestUrl = new URL(context.request.url);
   const supabaseUrl = supabaseBase();
   const anonKey = process.env.SUPABASE_ANON_KEY;
 
   let htmlContent;
   try {
-    const assetRes = await context.env.ASSETS.fetch(new URL("/news.html", context.request.url));
+    const assetRes = await context.env.ASSETS.fetch(new URL("/news.html", requestUrl.origin));
     if (!assetRes.ok) throw new Error(`static asset returned ${assetRes.status}`);
     htmlContent = await assetRes.text();
   } catch (err) {
@@ -201,19 +290,71 @@ export async function handler (event, context) {
     // A Supabase miss just means "no extra markup".
   }
 
+  let ratesData = null;
+  try {
+    const ratesRes = await context.env.ASSETS.fetch(new URL("/news/central-bank-rates.json", requestUrl.origin));
+    if (ratesRes.ok) ratesData = await ratesRes.json();
+  } catch (err) {
+    // Rate board falls back to the placeholder when the asset is unavailable.
+  }
+  const rates = renderRatesHtml(ratesData);
+
   if (stories.length) {
     const latest = stories.filter((p) => p.category !== "education" && p.category !== "bonus");
     const hot = latest.filter(isHot).slice(0, HOT_LIMIT);
+    const ticker = renderTicker(stories);
+    const shown = Math.min(20, latest.length);
 
     htmlContent = htmlContent
       .replace(
         '<div class="ff-empty" id="hotPlaceholder">Loading hot stories…</div>',
-        renderHotSlide(hot[0] || latest[0])
+        renderHotSlide(hot[0] || latest[0] || stories[0])
+      )
+      .replace(
+        '<div class="ff-hot-pager" id="hotPager" role="tablist" aria-label="Hot stories"></div>',
+        `<div class="ff-hot-pager" id="hotPager" role="tablist" aria-label="Hot stories">${renderHotPager(hot)}</div>`
       )
       .replace(
         '<ul class="ff-list" id="newsContainer"></ul>',
         `<ul class="ff-list" id="newsContainer">${latest.slice(0, 20).map(renderRow).join("")}</ul>`
+      )
+      .replace(
+        /<span class="ff-stamp" id="wireStamp">[^<]*<\/span>/,
+        '<span class="ff-stamp" id="wireStamp">Updated just now</span>'
+      )
+      .replace(
+        /<span id="wireStatus">[^<]*<\/span>/,
+        `<span id="wireStatus">Showing ${shown} of</span>`
+      )
+      .replace(
+        /<strong id="newsResultCount">[^<]*<\/strong>/,
+        `<strong id="newsResultCount">${latest.length}</strong>`
+      )
+      .replace(
+        '<div id="newsWire" aria-live="polite" aria-busy="true">',
+        '<div id="newsWire" aria-live="polite" aria-busy="false">'
+      )
+      .replace(
+        '<span class="ff-ticker-label" id="breakingLabel">Latest</span>',
+        `<span class="ff-ticker-label" id="breakingLabel">${escapeHtml(ticker.label)}</span>`
+      )
+      .replace(
+        /<span class="ff-ticker-meta" id="breakingMeta">[^<]*<\/span>/,
+        `<span class="ff-ticker-meta" id="breakingMeta">${escapeHtml(ticker.meta)}</span>`
       );
+
+    if (ticker.href) {
+      htmlContent = htmlContent.replace(
+        /<a class="ff-ticker-link" id="breakingLink" href="[^"]*">[^<]*<\/a>/,
+        `<a class="ff-ticker-link" id="breakingLink" href="${escapeHtml(ticker.href)}">${escapeHtml(ticker.link)}</a>`
+      );
+    }
+    if (latest.length > 20) {
+      htmlContent = htmlContent.replace(
+        '<div class="ff-more" id="loadMoreWrap" hidden>',
+        '<div class="ff-more" id="loadMoreWrap">'
+      );
+    }
 
     SECTIONS.forEach((key) => {
       const posts = stories.filter((p) => p.category === key).slice(0, 6);
@@ -225,7 +366,27 @@ export async function handler (event, context) {
     });
 
     htmlContent = htmlContent.replace("</head>", `${itemListJsonLd(latest.slice(0, 20))}\n</head>`);
+  } else {
+    htmlContent = htmlContent
+      .replace('<div class="ff-empty" id="hotPlaceholder">Loading hot stories…</div>', '<div class="ff-empty">No hot stories right now.</div>')
+      .replace(/<span class="ff-stamp" id="wireStamp">[^<]*<\/span>/, '<span class="ff-stamp" id="wireStamp">Live</span>')
+      .replace(/<span id="wireStatus">[^<]*<\/span>/, '<span id="wireStatus">No stories published yet.</span>')
+      .replace('<div id="newsWire" aria-live="polite" aria-busy="true">', '<div id="newsWire" aria-live="polite" aria-busy="false">')
+      .replace(
+        /<a class="ff-ticker-link" id="breakingLink" href="[^"]*">[^<]*<\/a>/,
+        '<a class="ff-ticker-link" id="breakingLink" href="#latest">No stories published yet — newsroom uploads appear here.</a>'
+      );
   }
+
+  htmlContent = htmlContent
+    .replace(
+      '<div id="centralBankRates"><div class="ff-empty">Loading…</div></div>',
+      `<div id="centralBankRates">${rates.table}</div>`
+    )
+    .replace(
+      '<span class="ff-stamp" id="ratesStamp"></span>',
+      `<span class="ff-stamp" id="ratesStamp">${rates.stamp}</span>`
+    );
 
   return {
     statusCode: 200,

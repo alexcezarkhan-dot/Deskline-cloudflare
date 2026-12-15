@@ -29,11 +29,11 @@ export function cardImageTag(src, className, sizes, width, height) {
     `decoding="async" referrerpolicy="no-referrer">`;
 }
 
-// <img> for the Hot Stories slide (300x190 desktop, 76x76 phone).
+// <img> for the Hot Stories slide (240x150 desktop, 76x76 phone).
 export function hotImageTag(src, className) {
   const w800 = proxiedImage(src, 800);
   const w400 = proxiedImage(src, 400);
   return `<img class="${className}" src="${w800}" srcset="${w400} 400w, ${w800} 800w" ` +
-    `sizes="(max-width: 700px) 76px, 300px" width="300" height="190" alt="" ` +
-    `loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
+    `sizes="(max-width: 700px) 76px, 240px" width="240" height="150" alt="" ` +
+    `loading="eager" fetchpriority="high" decoding="async" referrerpolicy="no-referrer">`;
 }

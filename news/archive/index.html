@@ -33,21 +33,23 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/news.css?v=20261130d">
-<link rel="stylesheet" href="/assets/news-ff.css?v=20261130c">
+<link rel="stylesheet" href="/assets/news-ff.css?v=20261215a">
 <style>
   .arc-tabs{ display:flex; flex-wrap:wrap; gap:.5rem; margin:0 0 1.2rem; }
   .arc-tabs a{ padding:.45rem .8rem; border:1px solid rgba(255,255,255,.12); border-radius:999px; color:#C9D0DC; text-decoration:none; font-size:.8125rem; }
   .arc-tabs a:hover{ border-color:#E8B15C; color:#E8B15C; }
   .arc-tabs a[aria-current="page"]{ border-color:#E8B15C; color:#E8B15C; background:rgba(232,177,92,.1); }
   .arc-summary{ color:#7C8598; font-size:.8125rem; margin:0 0 1rem; }
+  .arc-summary a{ color:#E8B15C; text-decoration:none; border-bottom:1px solid rgba(232,177,92,.35); }
+  .arc-summary a:visited{ color:#E8B15C; }
+  .arc-summary a:hover, .arc-summary a:focus{ color:#F2F4F7; border-bottom-color:#E8B15C; }
+  .arc-badge{ display:inline-block; padding:.1rem .45rem; border:1px solid rgba(232,177,92,.5); border-radius:999px; background:rgba(232,177,92,.12); color:#E8B15C; font-size:.6875rem; font-weight:700; letter-spacing:.03em; text-transform:uppercase; line-height:1.5; }
+  .ff-empty a{ color:#E8B15C; }
   .arc-pager{ display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin:1.4rem 0 0; }
   .arc-pager a, .arc-pager span{ padding:.45rem .8rem; border:1px solid rgba(255,255,255,.12); border-radius:6px; font-size:.8125rem; text-decoration:none; color:#C9D0DC; }
   .arc-pager a:hover{ border-color:#E8B15C; color:#E8B15C; }
   .arc-pager span[aria-current="page"]{ border-color:#E8B15C; color:#E8B15C; }
   .arc-pager span.is-disabled{ opacity:.4; }
-  .ff-archive-links{ display:flex; flex-wrap:wrap; gap:.55rem; margin:0 0 1.1rem; font-size:.8125rem; }
-  .ff-archive-links a{ color:#E8B15C; text-decoration:none; border-bottom:1px solid rgba(232,177,92,.35); padding-bottom:1px; }
-  .ff-archive-links a:hover{ border-bottom-color:#E8B15C; }
 </style>
 <script src="/assets/timezone.js"></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5547231211085295" crossorigin="anonymous"></script>
@@ -67,12 +69,12 @@
     </a>
   </div>
   <div class="navlinks">
+    <a href="/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Home</a>
     <a href="/market"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 3 3 5-5"/></svg>Market</a>
     <a href="/calendar"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Economic Calendar</a>
     <a href="/news" class="active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h13a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg>News</a>
     <a href="/forex-tools"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h2M8 15h2M12 15h2M16 15h2"/></svg>Forex Tools</a>
-    <a href="/journal"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M9 8h7M9 12h7"/></svg>Trading Journal</a>
-    <a href="/contact"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>Contact</a>
+    <a href="/brokers/"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M4 21V9l8-6 8 6v12M9 21v-6h6v6"/></svg>Brokers</a>
   </div>
   <div class="nav-right">
     <span class="nav-clock mono" id="navClock"></span>
@@ -84,12 +86,12 @@
 </nav>
 
 <div class="mobile-subnav" id="mobileSubnav">
+  <a href="/">Home</a>
   <a href="/market">Market</a>
   <a href="/calendar">Economic Calendar</a>
   <a href="/news" class="active">News</a>
   <a href="/forex-tools">Forex Tools</a>
-  <a href="/journal">Trading Journal</a>
-  <a href="/contact">Contact</a>
+  <a href="/brokers/">Brokers</a>
 </div>
 
 <div class="nav-drawer-overlay" id="navOverlay"></div>
@@ -99,16 +101,16 @@
     <button class="drawer-close" id="drawerClose" aria-label="Close menu">✕</button>
   </div>
   <div class="nav-drawer-links">
+    <a href="/">Home</a>
     <a href="/market">Market</a>
     <a href="/calendar">Economic Calendar</a>
     <a href="/news" class="active">News</a>
     <a href="/forex-tools">Forex Tools</a>
     <a href="/journal">Trading Journal</a>
-    <a href="/contact">Contact</a>
     <a href="/instruments">Instruments</a>
     <a href="/academy/">Academy</a>
+    <a href="/contact">Contact</a>
   </div>
-  <div class="nav-drawer-note">DESKTERMINAL · FULL SITE MENU</div>
 </div>
 
 <main class="ff-page">

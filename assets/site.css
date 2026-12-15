@@ -739,8 +739,8 @@ footer{
 .nav-drawer-links{
   display:flex;
   flex-direction:column;
-  gap:.5rem;
-  padding:.75rem;
+  gap:.4rem;
+  padding:.6rem;
 }
 .nav-drawer-links a{
   border:1px solid var(--line-soft);
@@ -773,7 +773,7 @@ body .nav-drawer-links a{
   font-weight:700;
   letter-spacing:0;
   color:#E6E8EC;
-  padding:.85rem 1rem;
+  padding:.7rem 1rem;
   border:1px solid var(--line-soft);
   border-radius:0;
   transition:background .15s, color .15s, border-color .15s;

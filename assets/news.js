@@ -170,7 +170,7 @@
     var w800 = escapeHtml(imageUrl(src, 800));
     if (hot) {
       return '<img class="ff-thumb" src="' + w800 + '" srcset="' + w400 + ' 400w, ' + w800 + ' 800w" ' +
-        'sizes="(max-width: 700px) 76px, 300px" width="300" height="190" alt="" loading="lazy" ' +
+        'sizes="(max-width: 700px) 76px, 240px" width="240" height="150" alt="" loading="eager" ' +
         'decoding="async" referrerpolicy="no-referrer">';
     }
     return '<img class="ff-thumb" src="' + w400 + '" srcset="' + w200 + ' 200w, ' + w400 + ' 400w" ' +
@@ -412,7 +412,7 @@
       if (loadWrap) loadWrap.hidden = true;
     } else {
       container.innerHTML = visible.map(rowHtml).join('');
-      if (loadWrap) loadWrap.hidden = visible.length >= filtered.length;
+      if (loadWrap) loadWrap.hidden = !(visible.length < filtered.length || (hasMorePosts && filtered.length > 0));
       updateRelativeTimes(container);
     }
     var wire = $('newsWire');
@@ -601,16 +601,28 @@
 
   /* ------------------------------- loading -------------------------------- */
 
-  function loadAdminPosts() {
-    if (!sb) return Promise.resolve();
+  var FETCH_PAGE = 60;
+  var publishedOffset = 0;
+  var hasMorePosts = true;
+
+  function loadAdminPosts(reset) {
+    if (!sb) { hasMorePosts = false; return Promise.resolve(0); }
+    if (reset) publishedOffset = 0;
     return sb.from('news_posts').select('id,slug,title,description,category,source_name,source_url,image_url,impact,currency,effect,featured,breaking,published_at')
       .eq('status', 'published')
-      .order('published_at', { ascending: false }).limit(60)
+      .order('published_at', { ascending: false })
+      .range(publishedOffset, publishedOffset + FETCH_PAGE - 1)
       .then(function (res) {
-        if (res.error || !res.data) return;
-        publishedPosts = res.data.map(normaliseEditorial).filter(Boolean);
+        if (res.error || !res.data) return 0;
+        var rows = res.data.map(normaliseEditorial).filter(Boolean);
+        publishedOffset += res.data.length;
+        if (reset) hasMorePosts = res.data.length >= FETCH_PAGE;
+        else if (res.data.length < FETCH_PAGE) hasMorePosts = false;
+        if (reset) publishedPosts = rows;
+        else publishedPosts = publishedPosts.concat(rows);
+        return rows.length;
       })
-      .catch(function () {});
+      .catch(function () { return 0; });
   }
 
   function mergeAll() {
@@ -621,14 +633,22 @@
 
   function refreshAll(showSkeleton) {
     var container = $('newsContainer');
-    if (showSkeleton && container) {
+    if (showSkeleton && container && !container.querySelector('.ff-row')) {
       container.innerHTML = '<div class="wire-skeleton"></div><div class="wire-skeleton"></div><div class="wire-skeleton"></div><div class="wire-skeleton"></div><div class="wire-skeleton"></div>';
     }
     return Promise.resolve()
-      .then(loadAdminPosts)
+      .then(function () { return loadAdminPosts(true); })
       .then(function () {
         state.lastFetch = new Date().toISOString();
         mergeAll();
+        // If the browser fetch fails while server-rendered rows are already on
+        // the page, keep those rows instead of replacing them with an empty state.
+        if (!state.items.length && container && container.querySelector('.ff-row')) {
+          var wire = $('newsWire');
+          if (wire) wire.setAttribute('aria-busy', 'false');
+          tickClock();
+          return;
+        }
         playNewHighImpactAlert();
         renderTabs();
         renderWire();
@@ -1087,6 +1107,24 @@
     if (more) more.addEventListener('click', function () {
       state.visible += pageSize();
       renderWire();
+      if (hasMorePosts && state.visible >= currentFiltered().length) {
+        more.disabled = true;
+        more.textContent = 'Loading stories…';
+        loadAdminPosts(false).then(function (added) {
+          more.disabled = false;
+          more.textContent = 'Load more stories';
+          state.lastFetch = new Date().toISOString();
+          mergeAll();
+          renderTabs();
+          renderWire();
+          if (added) {
+            renderSections();
+            renderHotStories();
+            buildTicker();
+          }
+          tickClock();
+        });
+      }
     });
 
     var stream = $('streamToggle');
@@ -1169,7 +1207,7 @@
     tickClock();
     setInterval(tickClock, 30000);
     setInterval(function () { updateRelativeTimes(document); }, 60000);
-    setInterval(function () { tickerIndex += 1; renderTicker(); }, 9000);
+    setInterval(function () { if (!tickerItems.length) return; tickerIndex += 1; renderTicker(); }, 9000);
 
     loadEditorial()
       .then(function () { return refreshAll(true); })

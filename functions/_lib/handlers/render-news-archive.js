@@ -61,18 +61,19 @@ function archiveUrl(desk, page) {
   return "/news/archive" + (qs ? "?" + qs : "");
 }
 
-function renderRow(post) {
+function renderRow(post, desk) {
   const slug = post.slug || post.id;
   if (!slug || !post.title) return "";
   const href = `/news/${encodeURIComponent(String(slug))}`;
   const desc = String(post.description || "");
   const snippet = desc ? `<p class="ff-snippet">${escapeHtml(desc.slice(0, 160))}${desc.length > 160 ? "…" : ""}</p>` : "";
-  const label = SECTION_LABELS[post.category] || "Latest News";
+  const label = desk === "hot" ? "Hot Stories" : (SECTION_LABELS[post.category] || "Latest News");
+  const labelHtml = desk === "hot" ? `<span class="arc-badge">${escapeHtml(label)}</span>` : `<span>${escapeHtml(label)}</span>`;
   const date = fullDate(post.published_at);
   return `<li class="ff-row">` +
     `<div class="ff-body">` +
       `<a class="ff-title" href="${escapeHtml(href)}">${escapeHtml(post.title)}</a>` +
-      `<div class="ff-meta"><span>${escapeHtml(label)}</span>` +
+      `<div class="ff-meta">${labelHtml}` +
         (date ? `<span class="ff-sep">|</span><span>${escapeHtml(date)}</span>` : "") +
       `</div>` +
       snippet +
@@ -159,7 +160,7 @@ export async function handler (event, context) {
       `<section class="ff-panel" aria-labelledby="archiveListTitle">` +
         `<header class="ff-panel-head"><h2 id="archiveListTitle">${escapeHtml(heading)}</h2>` +
         `<span class="ff-stamp">${total} ${total === 1 ? "story" : "stories"}</span></header>` +
-        `<ul class="ff-list" id="newsArchiveList">${pageRows.map(renderRow).join("")}</ul>` +
+        `<ul class="ff-list" id="newsArchiveList">${pageRows.map((p) => renderRow(p, desk)).join("")}</ul>` +
         renderPager(desk, safePage, totalPages) +
       `</section>`;
   } else {

@@ -28,7 +28,7 @@ import { getMarketStatus, isIndexCashOpen, activeFxSessions, assetClassFor } fro
 const INSTRUMENTS = globalThis.INSTRUMENTS || {};
 const PATH_RE = /^\/(forex|commodities|crypto|indices)\/([a-z0-9-]+)\/?$/;
 const CACHE_SECONDS = 60;
-const CACHE_VERSION = "4";
+const CACHE_VERSION = "5";
 const QUOTE_BUDGET_MS = 4000;
 const TECH_BUDGET_MS = 4500;
 const DB_BUDGET_MS = 2500;
@@ -444,7 +444,7 @@ function renderSnapshot (html, { meta, snap, inst, now, checkedAt, responseAt, c
   const question = `What is the ${meta.questionName} price today?`;
   const observedCell = snap
     ? `<time id="snapObserved" datetime="${escapeHtml(copy.observedIso)}">${escapeHtml(copy.observedText)}</time>`
-    : `Unavailable`;
+    : `<span id="snapObserved">Unavailable</span>`;
   const checkedIso = (checkedAt || now).toISOString();
   const block =
 `<section class="section" id="priceSnapshot" data-sentence-name="${escapeHtml(meta.sentenceName)}" data-question="${escapeHtml(question)}" data-citation-name="${escapeHtml(meta.citationName)}" data-unit="${escapeHtml(meta.unit)}" data-unit-field="${escapeHtml(meta.unitField)}" data-money="${meta.money ? "1" : "0"}" data-canonical="${escapeHtml(canonical)}" data-provider="${escapeHtml(meta.provider)}" data-quote-type="${escapeHtml(meta.quoteType)}">
@@ -452,20 +452,22 @@ function renderSnapshot (html, { meta, snap, inst, now, checkedAt, responseAt, c
   <div class="snapshot-panel">
     <p class="snapshot-sentence" id="snapSentence">${escapeHtml(copy.sentence)}</p>
     <p class="snapshot-range" id="snapRange">${escapeHtml(copy.rangeText)}</p>
-    <dl class="snapshot-meta">
-      <div class="snapshot-field"><dt>Provider / source</dt><dd id="snapProvider">${escapeHtml(meta.provider)}</dd></div>
-      <div class="snapshot-field"><dt>Quote type</dt><dd id="snapQuoteType">${escapeHtml(meta.quoteType)}</dd></div>
-      <div class="snapshot-field"><dt>Unit</dt><dd id="snapUnit">${escapeHtml(meta.unitField)}</dd></div>
-      <div class="snapshot-field"><dt>Market state</dt><dd id="snapState">${escapeHtml(stateText)}</dd></div>
-      <div class="snapshot-field"><dt>Freshness</dt><dd><span class="snapshot-fresh ${freshClass}" id="snapFreshness">${escapeHtml(freshness)}</span></dd></div>
-      <div class="snapshot-field"><dt>Observation time (source)</dt><dd>${observedCell}</dd></div>
-      <div class="snapshot-field"><dt>Server check time</dt><dd><time id="snapChecked" datetime="${escapeHtml(checkedIso)}">${escapeHtml(utcStampYmd(checkedIso))}</time></dd></div>
-      <div class="snapshot-field"><dt>Page response time</dt><dd><time id="snapResponse" datetime="${escapeHtml(responseAt.toISOString())}">${escapeHtml(utcStampYmd(responseAt))}</time></dd></div>
-    </dl>
-    <p class="snapshot-venue" id="snapVenue">${escapeHtml(meta.venue)}</p>
-    <p class="snapshot-disclosure">Indicative price from third-party feeds, not a broker quote. Not investment advice.</p>
-    <p class="snapshot-cite" id="snapCitation">${escapeHtml(copy.citation)}</p>
-    <p class="snapshot-how">How this page is produced: the snapshot is server-rendered from the shared Market terminal quote feed (cached for at most 60 seconds) and refreshed in your browser from the same feed, so the header, snapshot sentence, FAQ answer and structured data all show one price.</p>
+    <p class="snapshot-when"><span class="snapshot-fresh ${freshClass}" id="snapFreshness">${escapeHtml(freshness)}</span><span class="snapshot-sep">·</span><span>Source time ${observedCell}</span></p>
+    <details class="snapshot-details">
+      <summary>Data details</summary>
+      <dl class="snapshot-meta">
+        <div class="snapshot-field"><dt>Provider / source</dt><dd id="snapProvider">${escapeHtml(meta.provider)}</dd></div>
+        <div class="snapshot-field"><dt>Quote type</dt><dd id="snapQuoteType">${escapeHtml(meta.quoteType)}</dd></div>
+        <div class="snapshot-field"><dt>Unit</dt><dd id="snapUnit">${escapeHtml(meta.unitField)}</dd></div>
+        <div class="snapshot-field"><dt>Market state</dt><dd id="snapState">${escapeHtml(stateText)}</dd></div>
+        <div class="snapshot-field"><dt>Server check time</dt><dd><time id="snapChecked" datetime="${escapeHtml(checkedIso)}">${escapeHtml(utcStampYmd(checkedIso))}</time></dd></div>
+        <div class="snapshot-field"><dt>Page response time</dt><dd><time id="snapResponse" datetime="${escapeHtml(responseAt.toISOString())}">${escapeHtml(utcStampYmd(responseAt))}</time></dd></div>
+      </dl>
+      <p class="snapshot-venue" id="snapVenue">${escapeHtml(meta.venue)}</p>
+      <p class="snapshot-disclosure">Indicative price from third-party feeds, not a broker quote. Not investment advice.</p>
+      <p class="snapshot-cite" id="snapCitation">${escapeHtml(copy.citation)}</p>
+      <p class="snapshot-how">How this page is produced: the snapshot is server-rendered from the shared Market terminal quote feed (cached for at most 60 seconds) and refreshed in your browser from the same feed, so the header, snapshot sentence, FAQ answer and structured data all show one price.</p>
+    </details>
   </div>
 </section>
 `;
