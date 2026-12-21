@@ -2,3 +2,13 @@ name = "deskterminal"
 compatibility_date = "2026-11-13"
 compatibility_flags = ["nodejs_compat"]
 pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "deskterminal-news"
+database_id = "ac1598a5-590b-4fb1-b32f-581de521fb9f"
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "deskterminal-news"
+database_id = "ac1598a5-590b-4fb1-b32f-581de521fb9f"
