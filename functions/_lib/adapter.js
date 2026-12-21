@@ -13,7 +13,12 @@ export async function buildEvent(request, url) {
   for (const [key, value] of request.headers) headers[key] = value;
 
   let body = null;
-  if (request.method !== "GET" && request.method !== "HEAD") {
+  // Multipart uploads (admin-news image upload) must keep the raw request
+  // stream intact for request.formData() in the handler; reading it as
+  // text here would consume the body and break the upload.
+  const contentType = request.headers.get("content-type") || "";
+  if (request.method !== "GET" && request.method !== "HEAD" &&
+      !contentType.includes("multipart/form-data")) {
     body = await request.text();
   }
 
