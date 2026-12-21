@@ -16,6 +16,35 @@
 
   var state = { user: null, admin: false, busy: false, editingId: null, editImageUrl: '', listPage: 0, listQuery: '', listSeq: 0 };
 
+  // MIGRATION (2026-12-21): token path for /api/admin-news so publishing
+  // works while Supabase Auth/storage are down (402). The token is the
+  // ADMIN_TOKEN Pages secret, asked once and kept in sessionStorage only.
+  var tokenPrompted = false;
+  function adminToken() {
+    var t = sessionStorage.getItem('dtAdminToken') || '';
+    if (!t && !tokenPrompted) {
+      tokenPrompted = true;
+      t = window.prompt('Newsroom admin token (Cloudflare ADMIN_TOKEN):') || '';
+      if (t) sessionStorage.setItem('dtAdminToken', t);
+    }
+    return t;
+  }
+  function hasAdminToken() {
+    return !!sessionStorage.getItem('dtAdminToken');
+  }
+  function adminApi(method, path, body) {
+    return fetch('/api/admin-news' + path, {
+      method: method,
+      headers: { 'Content-Type': 'application/json', 'x-admin-token': adminToken() },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (res) {
+      return res.json().then(function (data) {
+        if (!res.ok) throw new Error(data.error || 'Admin API failed.');
+        return data;
+      });
+    });
+  }
+
   function $(id) { return document.getElementById(id); }
 
   function escapeHtml(value) {
@@ -82,28 +111,44 @@
     sb.auth.signOut().finally(function () { window.location.reload(); });
   }
 
+  function enterDash() {
+    state.admin = true;
+    setView('dash');
+    setWhenNow();
+    loadList();
+  }
+
   function handleSession(session) {
     state.user = session && session.user ? session.user : null;
     if (!state.user) {
-      state.admin = false;
       renderTop(null);
+      // No Supabase session: offer the token path once (cancel = gate).
+      if (hasAdminToken() || adminToken()) { enterDash(); return; }
+      state.admin = false;
       setView('gate');
       return;
     }
     renderTop(state.user);
-    if (!sb) { setView('denied'); return; }
+    if (!sb) {
+      if (hasAdminToken() || adminToken()) { enterDash(); return; }
+      setView('denied');
+      return;
+    }
     sb.from('profiles').select('role').eq('id', state.user.id).single()
       .then(function (res) {
         state.admin = !res.error && res.data && res.data.role === 'admin';
         if (!state.admin) {
+          // Supabase unreachable (402): offer the token path once.
+          if (hasAdminToken() || adminToken()) { enterDash(); return; }
           setView('denied');
           return;
         }
-        setView('dash');
-        setWhenNow();
-        loadList();
+        enterDash();
       })
-      .catch(function () { setView('denied'); });
+      .catch(function () {
+        if (hasAdminToken() || adminToken()) { enterDash(); return; }
+        setView('denied');
+      });
   }
 
   function gateNote(message) {
@@ -115,12 +160,13 @@
 
   function bootAuth() {
     if (!sb) {
+      if (hasAdminToken()) { handleSession(null); return; }
       gateNote('Supabase did not load. Check your connection and reload.');
       return;
     }
     sb.auth.getSession().then(function (res) {
       handleSession(res && res.data ? res.data.session : null);
-    });
+    }).catch(function () { handleSession(null); });
     sb.auth.onAuthStateChange(function (_event, session) { handleSession(session); });
 
     var signin = $('adminSignin');
@@ -482,13 +528,13 @@
   }
 
   function loadPost(id) {
-    if (!sb || !id) return;
+    if (!id) return;
     status('Loading story…', 'busy');
-    sb.from('news_posts').select('*').eq('id', id).single()
-      .then(function (res) {
-        if (res.error || !res.data) throw new Error(res.error ? res.error.message : 'Story not found.');
-        fillForm(res.data);
-        status('Editing “' + res.data.title + '”.', 'ok');
+    adminApi('GET', '?id=' + encodeURIComponent(id))
+      .then(function (data) {
+        if (!data.post) throw new Error('Story not found.');
+        fillForm(data.post);
+        status('Editing “' + data.post.title + '”.', 'ok');
         var form = $('postForm');
         if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
       })
@@ -580,16 +626,9 @@
   }
 
   function uploadThumbSet(img, path) {
-    var bucket = sb.storage.from('news-submissions');
-    return Promise.all(THUMB_WIDTHS.map(function (width) {
-      return renderThumb(img, width).then(function (blob) {
-        if (!blob) return false;
-        return bucket.upload(thumbPathFor(path, width), blob, { contentType: 'image/webp', upsert: true })
-          .then(function (res) { return !res.error; });
-      });
-    })).then(function (oks) {
-      return oks.filter(Boolean).length;
-    });
+    // Thumbnails now ride along with the uploadImage() multipart request
+    // and are stored server-side; nothing uploads separately anymore.
+    return Promise.resolve(0);
   }
 
   function publicImagePath(url) {
@@ -612,68 +651,41 @@
   }
 
   function backfillThumbs(button) {
-    if (!sb || !state.admin || button.disabled) return;
-    var label = button.textContent;
-    button.disabled = true;
-    button.textContent = 'Checking images…';
-    sb.from('news_posts')
-      .select('image_url')
-      .not('image_url', 'is', null)
-      .order('published_at', { ascending: false })
-      .limit(200)
-      .then(function (res) {
-        if (res.error) throw new Error(res.error.message);
-        var urls = [];
-        (res.data || []).forEach(function (row) {
-          var u = String(row.image_url || '');
-          if (thumbPublicUrl(u, 800) && urls.indexOf(u) === -1) urls.push(u);
-        });
-        var index = 0, made = 0, skipped = 0, failed = 0;
-        function next() {
-          if (index >= urls.length) {
-            button.disabled = false;
-            button.textContent = label;
-            status('Thumbnails: ' + made + ' generated, ' + skipped + ' already there' +
-              (failed ? ', ' + failed + ' skipped' : '') + '.', 'ok');
-            return;
-          }
-          var url = urls[index++];
-          button.textContent = 'Images ' + index + '/' + urls.length;
-          headOk(thumbPublicUrl(url, 800)).then(function (exists) {
-            if (exists) { skipped += 1; next(); return; }
-            loadRemoteImage(url)
-              .then(function (img) { return uploadThumbSet(img, publicImagePath(url)); })
-              .then(function (count) { if (count) made += 1; else skipped += 1; })
-              .catch(function () { failed += 1; })
-              .then(next);
-          });
-        }
-        next();
-      })
-      .catch(function (err) {
-        button.disabled = false;
-        button.textContent = label;
-        status('Could not prepare thumbnails: ' + (err && err.message ? err.message : 'unknown error'), 'err');
-      });
+    // Obsolete after the D1 migration: thumbnails are generated on upload
+    // and migrated stories already carry theirs. Kept as a harmless no-op
+    // so the existing button never errors.
+    if (button) button.disabled = false;
+    status('Thumbnails are generated automatically on upload now.', 'ok');
   }
 
   function uploadImage(file) {
     if (!file) return Promise.resolve('');
-    if (!sb) return Promise.reject(new Error('Storage is not configured.'));
-    var safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-60);
-    var path = state.user.id + '/admin-' + Date.now() + '_' + safeName;
-    return sb.storage.from('news-submissions').upload(path, file, { upsert: false })
-      .then(function (res) {
-        if (res.error) throw new Error('Image upload failed: ' + res.error.message);
-        // Thumbnails are an optimisation: if the browser cannot make them the
-        // original still displays, so this never fails the upload.
-        return loadImageElement(file)
-          .then(function (img) { return uploadThumbSet(img, path); })
-          .catch(function () { return 0; });
+    var form = new FormData();
+    form.append('file', file);
+    // Thumbnails are an optimisation: if the browser cannot make them the
+    // original still displays, so this never fails the upload. They ride
+    // along as thumb200/400/800 and are stored beside the original.
+    return loadImageElement(file)
+      .then(function (img) {
+        return Promise.all(THUMB_WIDTHS.map(function (width) {
+          return renderThumb(img, width).then(function (blob) {
+            if (blob) form.append('thumb' + width, blob, 'thumb-w' + width + '.webp');
+          });
+        }));
       })
+      .catch(function () { return null; })
       .then(function () {
-        var pub = sb.storage.from('news-submissions').getPublicUrl(path);
-        return pub && pub.data ? pub.data.publicUrl : '';
+        return fetch('/api/admin-news?action=upload', {
+          method: 'POST',
+          headers: { 'x-admin-token': adminToken() },
+          body: form
+        });
+      })
+      .then(function (res) {
+        return res.json().then(function (data) {
+          if (!res.ok) throw new Error(data.error || 'Image upload failed.');
+          return data.image_url || '';
+        });
       });
   }
 
@@ -758,7 +770,6 @@
       status(err.message, 'err');
       return;
     }
-    if (!sb) { status('Supabase is not loaded — reload the page.', 'err'); return; }
 
     state.busy = true;
     var editingId = state.editingId;
@@ -766,29 +777,20 @@
     status(statusValue === 'draft' ? 'Saving draft…' : 'Publishing…', 'busy');
 
     if (editingId) {
-      // Keep the existing public URL and original author on edits.
+      // Keep the existing public URL on edits (server preserves it too).
       delete row.slug;
-    } else {
-      row.author_id = state.user.id;
     }
+    // author_id stays null on the token path; the server keeps it as-is.
 
     resolveImage()
       .then(function (imageUrl) {
         row.image_url = imageUrl || null;
-        var query = editingId
-          ? sb.from('news_posts').update(row).eq('id', editingId).select('id,slug').single()
-          : sb.from('news_posts').insert(row).select('id,slug').single();
-        return query;
+        return editingId
+          ? adminApi('PUT', '', { id: editingId, row: row })
+          : adminApi('POST', '', { row: row });
       })
       .then(function (res) {
-        if (res.error) {
-          var msg = res.error.message || 'Could not save the story.';
-          if (/relation .*news_posts.* does not exist|Could not find the table/i.test(msg)) {
-            msg = 'The news_posts table is missing. Run supabase-news-posts.sql in the Supabase SQL editor first.';
-          }
-          throw new Error(msg);
-        }
-        var savedSlug = (res.data && res.data.slug) || row.slug || '';
+        var savedSlug = (res && res.slug) || row.slug || '';
         status(editingId ? 'Story updated.' : (statusValue === 'draft' ? 'Draft saved.' : 'Published — live at /news/' + row.slug), 'ok');
         if (statusValue === 'published' && savedSlug) {
           fetch('/api/indexnow', {
@@ -836,26 +838,19 @@
 
   function loadList() {
     var list = $('adminList');
-    if (!list || !sb || !state.admin) return;
+    if (!list || !state.admin) return;
     var seq = ++state.listSeq;
     list.innerHTML = '<div class="admin-empty">Loading…</div>';
     var searchEl = $('adminSearch');
     var query = searchEl ? searchEl.value.trim() : '';
     state.listQuery = query;
     var start = state.listPage * LIST_PAGE_SIZE;
-    var base = sb.from('news_posts')
-      .select('id,slug,title,category,status,published_at,featured,breaking', { count: 'exact' });
-    if (query) base = base.ilike('title', '%' + query.replace(/[\\%_]/g, '\\$&') + '%');
-    base.order('published_at', { ascending: false })
-      .range(start, start + LIST_PAGE_SIZE - 1)
-      .then(function (res) {
+    adminApi('GET', '?limit=' + LIST_PAGE_SIZE + '&offset=' + start +
+        (query ? '&q=' + encodeURIComponent(query) : ''))
+      .then(function (data) {
         if (seq !== state.listSeq) return;
-        if (res.error) {
-          list.innerHTML = '<div class="admin-empty">Could not load posts: ' + escapeHtml(res.error.message) + '</div>';
-          return;
-        }
-        var rows = res.data || [];
-        var total = typeof res.count === 'number' ? res.count : rows.length;
+        var rows = data.posts || [];
+        var total = typeof data.total === 'number' ? data.total : rows.length;
         if (!rows.length && state.listPage > 0) {
           state.listPage = Math.max(0, Math.ceil(total / LIST_PAGE_SIZE) - 1);
           loadList();
@@ -900,15 +895,16 @@
           '</div>';
         }).join('');
       })
-      .catch(function () {
+      .catch(function (err) {
         if (seq !== state.listSeq) return;
-        list.innerHTML = '<div class="admin-empty">Could not load posts.</div>';
+        list.innerHTML = '<div class="admin-empty">Could not load posts: ' +
+          escapeHtml(err && err.message ? err.message : 'unknown error') + '</div>';
       });
   }
 
   function removePost(button) {
     var id = button.dataset.del;
-    if (!id || !sb) return;
+    if (!id) return;
     var item = button.closest('.admin-item');
     var note = item ? item.querySelector('.admin-del-note') : null;
 
@@ -934,18 +930,12 @@
     button.classList.remove('is-confirm');
     button.textContent = 'Deleting…';
 
-    // select('id') makes the response say whether a row was really removed;
-    // a policy-blocked delete returns no rows instead of an error.
-    sb.from('news_posts').delete().eq('id', id).select('id').then(function (res) {
-      var removed = !res.error && Array.isArray(res.data) && res.data.length > 0;
-      if (!removed) {
+    // data.deleted says whether a row was really removed.
+    adminApi('DELETE', '?id=' + encodeURIComponent(id)).then(function (data) {
+      if (!data.deleted) {
         button.disabled = false;
         button.textContent = 'Delete';
-        if (note) {
-          note.textContent = res.error
-            ? 'Delete failed: ' + (res.error.message || 'unknown error')
-            : 'Delete was blocked — no story was removed.';
-        }
+        if (note) note.textContent = 'Delete was blocked — no story was removed.';
         return;
       }
       if (item) item.remove();
