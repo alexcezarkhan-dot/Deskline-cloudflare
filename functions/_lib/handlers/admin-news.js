@@ -92,8 +92,32 @@ async function dualWrite(context, method, id, row) {
   } catch (err) { /* Supabase down/402: D1 remains source of truth */ }
 }
 
+async function authOk(event, context) {
+  if (tokenOk(event, context)) return true;
+  // Normal path: signed-in newsroom admin (Supabase session JWT). Verify
+  // the user and their admin role server-side; token is only the 402
+  // fallback when Supabase Auth is unreachable.
+  try {
+    const auth = (event.headers && (event.headers["authorization"] || event.headers["Authorization"])) || "";
+    const jwt = auth.replace(/^Bearer\s+/i, "");
+    if (!jwt) return false;
+    const base = supabaseBase();
+    const anon = process.env.SUPABASE_ANON_KEY || (context.env && context.env.SUPABASE_ANON_KEY);
+    if (!base || !anon) return false;
+    const ures = await fetch(base + "/auth/v1/user", { headers: { apikey: anon, Authorization: "Bearer " + jwt } });
+    if (!ures.ok) return false;
+    const user = await ures.json();
+    if (!user || !user.id) return false;
+    const pres = await fetch(base + "/rest/v1/profiles?select=role&id=eq." + encodeURIComponent(user.id),
+      { headers: { apikey: anon, Authorization: "Bearer " + jwt } });
+    if (!pres.ok) return false;
+    const rows = await pres.json();
+    return Array.isArray(rows) && rows[0] && rows[0].role === "admin";
+  } catch (err) { return false; }
+}
+
 export async function handler(event, context) {
-  if (!tokenOk(event, context)) return json(401, { error: "Admin token required." });
+  if (!(await authOk(event, context))) return json(401, { error: "Admin token required." });
   const db = context.env && context.env.DB;
   if (!db) return json(503, { error: "D1 binding DB is not configured." });
 
