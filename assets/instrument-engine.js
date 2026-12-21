@@ -33,6 +33,10 @@
     let u;
     try { u = new URL(src); } catch (e) { return src; }
     if(u.protocol !== 'https:') return src;
+    if(u.hostname === 'deskterminal.com' && u.pathname === '/api/news-image') {
+      if (width) u.searchParams.set('w', String(width));
+      return u.pathname + '?' + u.searchParams.toString();
+    }
     if(u.hostname !== 'odlyvhxhktdjrydpkmta.supabase.co' && u.hostname !== 'images.pexels.com') return src;
     return '/api/news-image?u=' + encodeURIComponent(u.href) + (width ? '&w=' + width : '');
   }

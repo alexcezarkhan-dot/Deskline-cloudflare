@@ -159,6 +159,10 @@
     var u;
     try { u = new URL(src); } catch (e) { return src; }
     if (u.protocol !== 'https:') return src;
+    if (u.hostname === 'deskterminal.com' && u.pathname === '/api/news-image') {
+      if (width) u.searchParams.set('w', String(width));
+      return u.pathname + '?' + u.searchParams.toString();
+    }
     if (u.hostname !== 'odlyvhxhktdjrydpkmta.supabase.co' && u.hostname !== 'images.pexels.com') return src;
     return '/api/news-image?u=' + encodeURIComponent(u.href) + (width ? '&w=' + width : '');
   }
@@ -606,18 +610,14 @@
   var hasMorePosts = true;
 
   function loadAdminPosts(reset) {
-    if (!sb) { hasMorePosts = false; return Promise.resolve(0); }
     if (reset) publishedOffset = 0;
-    return sb.from('news_posts').select('id,slug,title,description,category,source_name,source_url,image_url,impact,currency,effect,featured,breaking,published_at')
-      .eq('status', 'published')
-      .order('published_at', { ascending: false })
-      .range(publishedOffset, publishedOffset + FETCH_PAGE - 1)
-      .then(function (res) {
-        if (res.error || !res.data) return 0;
-        var rows = res.data.map(normaliseEditorial).filter(Boolean);
-        publishedOffset += res.data.length;
-        if (reset) hasMorePosts = res.data.length >= FETCH_PAGE;
-        else if (res.data.length < FETCH_PAGE) hasMorePosts = false;
+    return fetch('/api/news-list?limit=' + FETCH_PAGE + '&offset=' + publishedOffset)
+      .then(function (res) { return res.ok ? res.json() : []; })
+      .then(function (data) {
+        if (!Array.isArray(data)) return 0;
+        var rows = data.map(normaliseEditorial).filter(Boolean);
+        publishedOffset += data.length;
+        hasMorePosts = data.length >= FETCH_PAGE;
         if (reset) publishedPosts = rows;
         else publishedPosts = publishedPosts.concat(rows);
         return rows.length;
