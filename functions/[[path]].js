@@ -20,6 +20,9 @@ import * as indexNow from "./_lib/handlers/indexnow.js";
 import * as renderMarket from "./_lib/handlers/render-market.js";
 import * as renderNewsRss from "./_lib/handlers/render-news-rss.js";
 import * as newsImage from "./_lib/handlers/news-image.js";
+import * as newsList from "./_lib/handlers/news-list.js";
+import * as adminNews from "./_lib/handlers/admin-news.js";
+import * as adminImport from "./_lib/handlers/admin-import.js";
 import * as renderInstrument from "./_lib/handlers/render-instrument.js";
 import * as renderNews from "./_lib/handlers/render-news.js";
 import * as renderNewsArchive from "./_lib/handlers/render-news-archive.js";
@@ -48,6 +51,9 @@ const API_ROUTES = {
   "market-quotes": marketQuotes.handler,
   "news-feed": newsFeed.handler,
   "news-image": newsImage.handler,
+  "news-list": newsList.handler,
+  "admin-news": adminNews.handler,
+  "admin-import": adminImport.handler,
   "render-calendar": renderCalendar.handler,
   "render-news": renderNews.handler,
   "replay-data-forex": replayDataForex.handler,
