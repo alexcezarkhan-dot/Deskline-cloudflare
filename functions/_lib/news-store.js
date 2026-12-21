@@ -51,7 +51,7 @@ export async function queryNews(context, opts = {}) {
         (where.length ? " WHERE " + where.join(" AND ") : "") +
         " ORDER BY published_at DESC LIMIT ? OFFSET ?";
       const { results } = await db.prepare(sql).bind(...binds, limit, offset).all();
-      if (Array.isArray(results) && (results.length || opts.slug || opts.id)) {
+      if (Array.isArray(results) && results.length) {
         return results.map(normalise);
       }
       // Empty D1 = migration not imported yet; fall through to Supabase.
