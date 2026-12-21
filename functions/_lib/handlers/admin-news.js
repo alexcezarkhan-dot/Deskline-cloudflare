@@ -101,7 +101,7 @@ async function authOk(event, context) {
     const auth = (event.headers && (event.headers["authorization"] || event.headers["Authorization"])) || "";
     const jwt = auth.replace(/^Bearer\s+/i, "");
     if (!jwt) return false;
-    const base = supabaseBase();
+    const base = ((context.env && context.env.SUPABASE_URL) || process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "").replace(/\/rest\/v1$/, "");
     const anon = process.env.SUPABASE_ANON_KEY || (context.env && context.env.SUPABASE_ANON_KEY);
     if (!base || !anon) return false;
     const ures = await fetch(base + "/auth/v1/user", { headers: { apikey: anon, Authorization: "Bearer " + jwt } });
