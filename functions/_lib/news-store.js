@@ -35,6 +35,11 @@ export async function queryNews(context, opts = {}) {
   const limit = Math.min(Math.max(parseInt(opts.limit || 60, 10) || 60, 1), 5000);
   const offset = Math.max(parseInt(opts.offset || 0, 10) || 0, 0);
 
+  // MERGE, never replace: until the D1 import completes, D1 holds only
+  // newly published stories while history lives in Supabase/snapshot.
+  // Returning D1 alone hid all previous news (2026-12-21 incident).
+  const fetchLimit = Math.min(limit + offset, 5000);
+  let d1Rows = [];
   const db = d1(context);
   if (db) {
     try {
@@ -50,20 +55,28 @@ export async function queryNews(context, opts = {}) {
         `SELECT ${COLUMNS} FROM news_posts` +
         (where.length ? " WHERE " + where.join(" AND ") : "") +
         " ORDER BY published_at DESC LIMIT ? OFFSET ?";
-      const { results } = await db.prepare(sql).bind(...binds, limit, offset).all();
-      if (Array.isArray(results) && results.length) {
-        return results.map(normalise);
-      }
-      // Empty D1 = migration not imported yet; fall through to Supabase.
+      const { results } = await db.prepare(sql).bind(...binds, fetchLimit, 0).all();
+      if (Array.isArray(results)) d1Rows = results;
     } catch (err) {
       console.error("D1 news read failed:", err && err.message ? err.message : err);
     }
   }
+  if ((opts.slug || opts.id) && d1Rows.length) return d1Rows.map(normalise);
 
-  const rows = await querySupabase(opts, limit, offset).catch(() => null);
-  if (rows) return rows.map(normalise);
-
-  return querySnapshot(context, opts, limit, offset);
+  let other = await querySupabase(opts, fetchLimit, 0).catch(() => null);
+  if (!other || !other.length) {
+    other = await querySnapshot(context, opts, fetchLimit, 0);
+  }
+  const seen = new Set();
+  const merged = [];
+  for (const row of [...d1Rows, ...(other || [])]) {
+    const key = row.slug || row.id;
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    merged.push(row);
+  }
+  merged.sort((a, b) => new Date(b.published_at || 0) - new Date(a.published_at || 0));
+  return merged.slice(offset, offset + limit).map(normalise);
 }
 
 async function querySupabase(opts, limit, offset) {
