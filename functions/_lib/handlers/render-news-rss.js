@@ -6,6 +6,7 @@
 // (created_at, falling back to published_at for older rows).
 
 import { supabaseBase } from "../supabase.js";
+import { absoluteProxiedImage } from "../news-image.js";
 
 const FEED_URL = "https://deskterminal.com/news/rss.xml";
 const SITE_URL = "https://deskterminal.com";
@@ -75,7 +76,10 @@ export async function handler(event, context) {
       title: String(r.title).replace(/\s+/g, " ").trim(),
       description: String(r.description || "").replace(/\s+/g, " ").trim(),
       category: r.category,
-      image: /^https?:\/\//i.test(String(r.image_url || "")) ? String(r.image_url) : "",
+      image: absoluteProxiedImage(
+        /^https?:\/\//i.test(String(r.image_url || "")) ? String(r.image_url) : "",
+        800
+      ),
       date: new Date(r.created_at || r.published_at),
       modified: new Date(r.published_at || r.created_at),
     }))
@@ -99,7 +103,7 @@ export async function handler(event, context) {
         `<description>${escapeXml(it.description)}</description>`,
       ];
       if (it.image) {
-        lines.push(`<enclosure url="${escapeXml(it.image)}" type="image/jpeg" length="0"/>`);
+        lines.push(`<enclosure url="${escapeXml(it.image)}" type="image/webp" length="0"/>`);
         lines.push(`<media:content url="${escapeXml(it.image)}" medium="image"/>`);
       }
       lines.push("</item>");

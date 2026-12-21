@@ -7,7 +7,7 @@
 // the markup stays editable like every other page on the site.
 
 import { supabaseBase } from "../supabase.js";
-import { proxiedImage } from "../news-image.js";
+import { proxiedImage, absoluteProxiedImage } from "../news-image.js";
 
 const SITE = "https://deskterminal.com";
 const CATEGORY_LABELS = {
@@ -134,7 +134,7 @@ function sanitizeHtml(input) {
         if (!href) return "";
         out += ` href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer"`;
       } else {
-        const src = safeHttpUrl(attrValue(attrs, "src"));
+        const src = proxiedImage(safeHttpUrl(attrValue(attrs, "src")), 800);
         if (!src) return "";
         out += ` src="${escapeHtml(src)}" alt="${escapeHtml(attrValue(attrs, "alt"))}" loading="lazy" decoding="async"`;
       }
@@ -155,7 +155,7 @@ function articleBody(post) {
 
 function metaBlock(post, canonical, description) {
   const title = `${post.title} — DeskTerminal`;
-  const image = safeHttpUrl(post.image_url);
+  const image = absoluteProxiedImage(safeHttpUrl(post.image_url), 800);
   const section = sectionLabel(post.category);
   const published = post.published_at || "";
   return [
@@ -183,7 +183,7 @@ function metaBlock(post, canonical, description) {
 }
 
 function jsonLdBlocks(post, canonical, description) {
-  const image = safeHttpUrl(post.image_url);
+  const image = absoluteProxiedImage(safeHttpUrl(post.image_url), 800);
   const section = sectionLabel(post.category);
   const article = {
     "@context": "https://schema.org",
@@ -231,7 +231,7 @@ function jsonLdBlocks(post, canonical, description) {
 function heroBlock(post) {
   const image = safeHttpUrl(post.image_url);
   if (!image) return "";
-  return `<figure class="article-hero"><img src="${escapeHtml(proxiedImage(image))}" alt="${escapeHtml(cleanText(post.title))}" loading="eager" referrerpolicy="no-referrer"></figure>`;
+  return `<figure class="article-hero"><img src="${escapeHtml(proxiedImage(image, 800))}" srcset="${escapeHtml(proxiedImage(image, 400))} 400w, ${escapeHtml(proxiedImage(image, 800))} 800w" sizes="(max-width: 760px) 100vw, 800px" alt="${escapeHtml(cleanText(post.title))}" loading="eager" referrerpolicy="no-referrer"></figure>`;
 }
 
 function impactBlock(post) {
