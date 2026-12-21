@@ -32,11 +32,25 @@
   function hasAdminToken() {
     return !!sessionStorage.getItem('dtAdminToken');
   }
+  function authHeaders(extra) {
+    var headers = extra || {};
+    var t = sessionStorage.getItem('dtAdminToken') || '';
+    if (t) headers['x-admin-token'] = t;
+    if (!sb) return Promise.resolve(headers);
+    return sb.auth.getSession().then(function (res) {
+      var session = res && res.data ? res.data.session : null;
+      if (session && session.access_token) headers['Authorization'] = 'Bearer ' + session.access_token;
+      else if (!t) headers['x-admin-token'] = adminToken();
+      return headers;
+    }).catch(function () { return headers; });
+  }
   function adminApi(method, path, body) {
-    return fetch('/api/admin-news' + path, {
-      method: method,
-      headers: { 'Content-Type': 'application/json', 'x-admin-token': adminToken() },
-      body: body ? JSON.stringify(body) : undefined
+    return authHeaders({ 'Content-Type': 'application/json' }).then(function (headers) {
+      return fetch('/api/admin-news' + path, {
+        method: method,
+        headers: headers,
+        body: body ? JSON.stringify(body) : undefined
+      });
     }).then(function (res) {
       return res.json().then(function (data) {
         if (!res.ok) throw new Error(data.error || 'Admin API failed.');
@@ -675,10 +689,12 @@
       })
       .catch(function () { return null; })
       .then(function () {
-        return fetch('/api/admin-news?action=upload', {
-          method: 'POST',
-          headers: { 'x-admin-token': adminToken() },
-          body: form
+        return authHeaders({}).then(function (headers) {
+          return fetch('/api/admin-news?action=upload', {
+            method: 'POST',
+            headers: headers,
+            body: form
+          });
         });
       })
       .then(function (res) {
