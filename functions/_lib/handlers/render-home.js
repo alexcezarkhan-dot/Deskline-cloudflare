@@ -8,7 +8,7 @@
 // that can drift. Every fragment is best-effort: a slow or failed feed
 // leaves an honest "updating" line, and the browser refreshers still run.
 
-import { supabaseBase } from "../supabase.js";
+import { queryNews } from "../news-store.js";
 import {
   cachedFragment,
   escapeHtml,
@@ -77,33 +77,15 @@ function renderItem(item) {
       </div>`;
 }
 
-async function fetchNews(supabaseUrl, anonKey) {
-  if (!supabaseUrl || !anonKey) return [];
-  let items = [];
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), NEWS_TIMEOUT_MS);
+async function fetchNews(context) {
   try {
-    const query =
-      "select=title,slug,category,published_at,impact,breaking&status=eq.published&order=published_at.desc&limit=12";
-    const res = await fetch(`${supabaseUrl}/rest/v1/news_posts?${query}`, {
-      headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
-      signal: controller.signal,
-    });
-    if (res.ok) {
-      const rows = await res.json();
-      if (Array.isArray(rows)) {
-        items = rows
-          .filter((r) => r && r.title)
-          .slice(0, 5);
-      }
-    }
+    const rows = await queryNews(context, { limit: 12 });
+    return rows.filter((r) => r && r.title).slice(0, 5);
   } catch (err) {
     // Timeout or network error: the honest fallback line stays and the
     // browser fills the card in.
-  } finally {
-    clearTimeout(timer);
+    return [];
   }
-  return items;
 }
 
 // Bound each feed so one slow upstream cannot hold the first paint.
@@ -141,7 +123,7 @@ export async function handler(event, context) {
   const newsPromise = cachedFragment(
     edge, requestUrl, "/__ssr/data/news", 30000,
     async () => {
-      const rows = await fetchNews(supabaseBase(), process.env.SUPABASE_ANON_KEY);
+      const rows = await fetchNews(context);
       return rows.length ? rows : null;
     },
     waitUntil, 900000

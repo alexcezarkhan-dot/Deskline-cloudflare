@@ -53,7 +53,7 @@ function timeAgo(value) {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
-import { supabaseBase } from "../supabase.js";
+import { queryNews } from "../news-store.js";
 import { cardImageTag, hotImageTag } from "../news-image.js";
 
 const SECTIONS = ["hot", "fundamental", "technical", "education", "bonus"];
@@ -264,8 +264,6 @@ function itemListJsonLd(stories) {
 
 export async function handler (event, context) {
   const requestUrl = new URL(context.request.url);
-  const supabaseUrl = supabaseBase();
-  const anonKey = process.env.SUPABASE_ANON_KEY;
 
   let htmlContent;
   try {
@@ -278,16 +276,10 @@ export async function handler (event, context) {
 
   let stories = [];
   try {
-    if (supabaseUrl && anonKey) {
-      const res = await fetch(
-        `${supabaseUrl}/rest/v1/news_posts?select=id,slug,title,description,category,image_url,published_at,impact,breaking,featured&status=eq.published&order=published_at.desc&limit=60`,
-        { headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` } }
-      );
-      const rows = await res.json();
-      if (Array.isArray(rows)) stories = rows.filter((r) => r && r.title).sort(newestFirst);
-    }
+    const rows = await queryNews(context, { limit: 60 });
+    stories = rows.filter((r) => r && r.title).sort(newestFirst);
   } catch (err) {
-    // A Supabase miss just means "no extra markup".
+    // news-store already fell back D1 -> Supabase -> snapshot.
   }
 
   let ratesData = null;

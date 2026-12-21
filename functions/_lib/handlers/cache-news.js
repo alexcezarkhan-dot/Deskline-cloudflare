@@ -194,10 +194,14 @@ function isDuplicate(a, b) {
 
 import { supabaseBase } from "../supabase.js";
 
-export async function handler (event) {
+export async function handler (event, context) {
+  // MIGRATION (2026-12-21): when the D1 binding DB is present, cached_news
+  // lives in D1 (free, no Supabase egress, survives the 402); otherwise the
+  // original Supabase path below runs unchanged (pre-migration safety).
+  const db = (context && context.env && context.env.DB) || null;
   const supabaseUrl = supabaseBase();
   const serviceKey = process.env.SUPABASE_SERVICE_KEY;
-  if (!supabaseUrl || !serviceKey) {
+  if (!db && (!supabaseUrl || !serviceKey)) {
     return { statusCode: 500, body: JSON.stringify({ error: "Supabase service credentials not configured." }) };
   }
   const includeMarketaux = event.queryStringParameters && event.queryStringParameters.marketaux === "true";
@@ -246,16 +250,29 @@ export async function handler (event) {
     // a genuinely new one once — this is the real fix: without this
     // check, every scheduled run would re-classify the same ~60
     // headlines that were already classified 5 minutes ago.
-    const linksParam = deduped.map((item) => `"${item.link.replace(/"/g, '\\"')}"`).join(",");
     let existingLinks = new Set();
-    if (linksParam) {
-      const existingRes = await fetch(
-        `${supabaseUrl}/rest/v1/cached_news?select=link&link=in.(${linksParam})`,
-        { headers }
-      );
-      const existingRows = await existingRes.json();
-      if (Array.isArray(existingRows)) {
-        existingLinks = new Set(existingRows.map((r) => r.link));
+    if (db && deduped.length) {
+      // Chunked to stay under D1's bound-parameter limit.
+      for (let i = 0; i < deduped.length; i += 50) {
+        const chunk = deduped.slice(i, i + 50).map((item) => item.link);
+        const placeholders = chunk.map(() => "?").join(",");
+        const { results } = await db
+          .prepare(`SELECT link FROM cached_news WHERE link IN (${placeholders})`)
+          .bind(...chunk)
+          .all();
+        (results || []).forEach((r) => existingLinks.add(r.link));
+      }
+    } else if (!db) {
+      const linksParam = deduped.map((item) => `"${item.link.replace(/"/g, '\\"')}"`).join(",");
+      if (linksParam) {
+        const existingRes = await fetch(
+          `${supabaseUrl}/rest/v1/cached_news?select=link&link=in.(${linksParam})`,
+          { headers }
+        );
+        const existingRows = await existingRes.json();
+        if (Array.isArray(existingRows)) {
+          existingLinks = new Set(existingRows.map((r) => r.link));
+        }
       }
     }
 
@@ -278,7 +295,23 @@ export async function handler (event) {
     }));
 
     let writeStatus = "skipped";
-    if (rows.length) {
+    if (rows.length && db) {
+      try {
+        const stmt = db.prepare(
+          "INSERT OR IGNORE INTO cached_news (title,link,source,image,description,pub_date,impact,currency,effect) VALUES (?,?,?,?,?,?,?,?,?)"
+        );
+        const batch = rows.map((r) => stmt.bind(
+          r.title, r.link, r.source, r.image, r.description, r.pub_date,
+          r.impact, r.currency, r.effect
+        ));
+        for (let i = 0; i < batch.length; i += 50) {
+          await db.batch(batch.slice(i, i + 50));
+        }
+        writeStatus = "ok";
+      } catch (err) {
+        writeStatus = "d1: " + (err && err.message ? err.message : String(err)).slice(0, 200);
+      }
+    } else if (rows.length) {
       // `resolution=ignore-duplicates` alone resolves conflicts on the
       // primary key; without on_conflict=link a re-seen headline aborts the
       // whole batch with 23505 and NOTHING is inserted.
@@ -300,11 +333,19 @@ export async function handler (event) {
     // untagged until it expired. Fill any remaining slots from those rows.
     const spareSlots = 20 - toClassifyThisRun.length;
     if (spareSlots > 0) {
-      const pendingRes = await fetch(
-        `${supabaseUrl}/rest/v1/cached_news?select=title,link,description&impact=is.null&order=pub_date.desc&limit=${spareSlots}`,
-        { headers }
-      );
-      const pendingRows = await pendingRes.json();
+      let pendingRows = [];
+      if (db) {
+        const pending = await db.prepare(
+          "SELECT title,link,description FROM cached_news WHERE impact IS NULL ORDER BY pub_date DESC LIMIT ?"
+        ).bind(spareSlots).all();
+        pendingRows = pending.results || [];
+      } else {
+        const pendingRes = await fetch(
+          `${supabaseUrl}/rest/v1/cached_news?select=title,link,description&impact=is.null&order=pub_date.desc&limit=${spareSlots}`,
+          { headers }
+        );
+        pendingRows = await pendingRes.json();
+      }
       if (Array.isArray(pendingRows)) {
         const queuedLinks = new Set(deduped.map((item) => item.link));
         for (const row of pendingRows) {
@@ -321,19 +362,35 @@ export async function handler (event) {
         const c = classifications.get(item.title);
         if (!c) continue;
         newlyClassifiedCount++;
-        await fetch(`${supabaseUrl}/rest/v1/cached_news?link=eq.${encodeURIComponent(item.link)}`, {
-          method: "PATCH", headers,
-          body: JSON.stringify({ impact: c.impact, currency: c.currency, effect: c.effect }),
-        });
+        if (db) {
+          await db.prepare(
+            "UPDATE cached_news SET impact=?,currency=?,effect=? WHERE link=?"
+          ).bind(c.impact, c.currency, c.effect, item.link).run();
+        } else {
+          await fetch(`${supabaseUrl}/rest/v1/cached_news?link=eq.${encodeURIComponent(item.link)}`, {
+            method: "PATCH", headers,
+            body: JSON.stringify({ impact: c.impact, currency: c.currency, effect: c.effect }),
+          });
+        }
       }
     }
 
     // Real 2-day expiry — delete anything older than 2 days, every run.
     const cutoff = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
-    const del = await fetch(`${supabaseUrl}/rest/v1/cached_news?fetched_at=lt.${encodeURIComponent(cutoff)}`, {
-      method: "DELETE", headers,
-    });
-    const deleteStatus = del.ok ? "ok" : `${del.status} ${(await del.text()).slice(0, 200)}`;
+    let deleteStatus;
+    if (db) {
+      try {
+        await db.prepare("DELETE FROM cached_news WHERE fetched_at < ?").bind(cutoff).run();
+        deleteStatus = "ok";
+      } catch (err) {
+        deleteStatus = "d1: " + (err && err.message ? err.message : String(err)).slice(0, 200);
+      }
+    } else {
+      const del = await fetch(`${supabaseUrl}/rest/v1/cached_news?fetched_at=lt.${encodeURIComponent(cutoff)}`, {
+        method: "DELETE", headers,
+      });
+      deleteStatus = del.ok ? "ok" : `${del.status} ${(await del.text()).slice(0, 200)}`;
+    }
 
     return {
       statusCode: 200,

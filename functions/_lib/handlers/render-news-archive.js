@@ -5,7 +5,7 @@
 // "Load more" button. Reads the static template from the asset store and
 // injects crawlable markup; reads published rows from Supabase.
 
-import { supabaseBase } from "../supabase.js";
+import { queryNews } from "../news-store.js";
 
 const PER_PAGE = 40;
 const MAX_ROWS = 1000;
@@ -119,27 +119,13 @@ export async function handler (event, context) {
   const rawPage = parseInt(requestUrl.searchParams.get("page") || "1", 10);
   const page = isFinite(rawPage) && rawPage > 0 ? Math.min(rawPage, 10000) : 1;
 
-  const supabaseUrl = supabaseBase();
-  const anonKey = process.env.SUPABASE_ANON_KEY;
   let stories = [];
-  if (supabaseUrl && anonKey) {
-    try {
-      const headers = { apikey: anonKey, Authorization: `Bearer ${anonKey}` };
-      const select = "select=id,slug,title,description,category,published_at,featured,breaking&status=eq.published&order=published_at.desc";
-      // Page through every published row so stories past the first 1,000
-      // stay reachable by archive links.
-      for (let offset = 0; offset < 50000; offset += MAX_ROWS) {
-        const res = await fetch(`${supabaseUrl}/rest/v1/news_posts?${select}&limit=${MAX_ROWS}&offset=${offset}`, { headers });
-        if (!res.ok) break;
-        const rows = await res.json();
-        if (!Array.isArray(rows) || !rows.length) break;
-        stories = stories.concat(rows.filter((r) => r && r.title && (r.slug || r.id)));
-        if (rows.length < MAX_ROWS) break;
-      }
-      stories.sort((a, b) => new Date(b.published_at || 0) - new Date(a.published_at || 0));
-    } catch (err) {
-      // Fall through to the honest empty state below.
-    }
+  try {
+    stories = (await queryNews(context, { limit: 5000 }))
+      .filter((r) => r && r.title && (r.slug || r.id));
+    stories.sort((a, b) => new Date(b.published_at || 0) - new Date(a.published_at || 0));
+  } catch (err) {
+    // Fall through to the honest empty state below.
   }
 
   const filtered = desk ? stories.filter(DESKS[desk].test) : stories;

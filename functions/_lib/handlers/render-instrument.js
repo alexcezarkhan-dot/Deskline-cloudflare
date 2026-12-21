@@ -19,6 +19,7 @@
 
 import "../../../assets/instruments-data.js";
 import { supabaseBase } from "../supabase.js";
+import { queryNews } from "../news-store.js";
 import { proxiedImage } from "../news-image.js";
 import { loadQuotes } from "./market-quotes.js";
 import { computeTechnicals } from "../../api/instrument-technicals.js";
@@ -298,22 +299,10 @@ async function readCalendarEvents (countries) {
   }
 }
 
-export async function readNewsPosts () {
-  const supabaseUrl = supabaseBase();
-  const anonKey = process.env.SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !anonKey) return [];
-
-  const query =
-    "select=id,slug,title,description,category,image_url,published_at,impact,currency,breaking,featured" +
-    "&status=eq.published&order=published_at.desc&limit=80";
+export async function readNewsPosts (context) {
   try {
-    const res = await fetch(`${supabaseUrl}/rest/v1/news_posts?${query}`, {
-      headers: dbHeaders(anonKey),
-      signal: AbortSignal.timeout(DB_BUDGET_MS),
-    });
-    if (!res.ok) return [];
-    const rows = await res.json();
-    return Array.isArray(rows) ? rows.filter((r) => r && r.title) : [];
+    const rows = await queryNews(context, { limit: 80 });
+    return rows.filter((r) => r && r.title);
   } catch (err) {
     return [];
   }
@@ -914,7 +903,7 @@ export async function handler (event, context) {
     withTimeout(loadQuotes().catch(() => null), QUOTE_BUDGET_MS, null),
     withTimeout(computeTechnicals(key).catch(() => null), TECH_BUDGET_MS, null),
     withTimeout(readCalendarEvents(pageConfig.countries).catch(() => []), DB_BUDGET_MS, []),
-    withTimeout(readNewsPosts().catch(() => []), DB_BUDGET_MS, []),
+    withTimeout(readNewsPosts(context).catch(() => []), DB_BUDGET_MS, []),
     withTimeout(readBrief(key).catch(() => null), DB_BUDGET_MS, null),
   ]);
 

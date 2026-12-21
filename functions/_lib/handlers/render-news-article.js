@@ -6,8 +6,8 @@
 // The template lives in news-article.html and is filled in per request, so
 // the markup stays editable like every other page on the site.
 
-import { supabaseBase } from "../supabase.js";
 import { proxiedImage, absoluteProxiedImage } from "../news-image.js";
+import { queryNews } from "../news-store.js";
 
 const SITE = "https://deskterminal.com";
 const CATEGORY_LABELS = {
@@ -27,8 +27,6 @@ const LEGACY_LABELS = {
 function sectionLabel(category) {
   return CATEGORY_LABELS[category] || LEGACY_LABELS[category] || "Latest News";
 }
-
-const SELECT = "id,slug,title,description,body,category,source_name,source_url,image_url,published_at,created_at,impact,currency,effect,breaking";
 
 function escapeHtml(str) {
   if (str === null || str === undefined) return "";
@@ -392,16 +390,6 @@ async function readTemplate(context) {
   return res.text();
 }
 
-async function fetchRows(base, key, query) {
-  const res = await fetch(`${base}/rest/v1/news_posts?${query}`, {
-    headers: { apikey: key, Authorization: `Bearer ${key}` },
-  });
-  if (!res.ok) throw new Error(`news_posts returned ${res.status}`);
-  const rows = await res.json();
-  if (!Array.isArray(rows)) throw new Error("news_posts returned a non-array body");
-  return rows;
-}
-
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function handler (event, context) {
@@ -413,30 +401,14 @@ export async function handler (event, context) {
   try { slug = decodeURIComponent(match[1]); } catch (e) { slug = match[1]; }
   if (!slug) return context.next();
 
-  const base = supabaseBase();
-  const key = process.env.SUPABASE_ANON_KEY || (context.env && context.env.SUPABASE_ANON_KEY);
-  if (!base || !key) {
-    return {
-      statusCode: 503,
-      headers: { "Content-Type": "text/html; charset=utf-8", "Retry-After": "300", "Cache-Control": "no-store" },
-      body: errorPage(503, "This story is briefly unavailable", "The newsroom database could not be reached. Please try again in a few minutes."),
-    };
-  }
-
   let post = null;
   try {
-    const bySlug = await fetchRows(
-      base, key,
-      `select=${SELECT}&slug=eq.${encodeURIComponent(slug)}&status=eq.published&limit=1`
-    );
+    const bySlug = await queryNews(context, { slug, limit: 1 });
     post = bySlug[0] || null;
 
     // Older links used the row id. Send them to the canonical slug URL.
     if (!post && UUID_RE.test(slug)) {
-      const byId = await fetchRows(
-        base, key,
-        `select=${SELECT}&id=eq.${encodeURIComponent(slug)}&status=eq.published&limit=1`
-      );
+      const byId = await queryNews(context, { id: slug, limit: 1 });
       if (byId[0]) {
         const target = storyPath(byId[0]);
         if (target) {
@@ -475,15 +447,9 @@ export async function handler (event, context) {
 
   let related = [];
   try {
-    related = await fetchRows(
-      base, key,
-      `select=id,slug,title,category,published_at&status=eq.published&category=eq.${encodeURIComponent(post.category)}&id=neq.${encodeURIComponent(post.id)}&order=published_at.desc&limit=3`
-    );
+    related = await queryNews(context, { category: post.category, excludeId: post.id, limit: 3 });
     if (!related.length) {
-      related = await fetchRows(
-        base, key,
-        `select=id,slug,title,category,published_at&status=eq.published&id=neq.${encodeURIComponent(post.id)}&order=published_at.desc&limit=3`
-      );
+      related = await queryNews(context, { excludeId: post.id, limit: 3 });
     }
   } catch (err) {
     // Related stories are optional; the article still renders without them.

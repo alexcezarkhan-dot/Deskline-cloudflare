@@ -1,11 +1,14 @@
 // DeskTerminal — News RSS feed
 // -----------------------------------------------------------------------
-// /news/rss.xml is generated from the same Supabase news_posts table the
-// news pages read, so a published story appears the moment it goes live.
-// Newest first, up to 100 items; pubDate is the original publish time
-// (created_at, falling back to published_at for older rows).
+// /news/rss.xml, newest first, up to 100 items; pubDate is the original
+// publish time (created_at, falling back to published_at).
+//
+// MIGRATION (2026-12-21): reads via news-store (D1 primary) and enclosure /
+// media:content now point at the right-sized proxied image
+// (https://deskterminal.com/api/news-image?...&w=800) instead of the direct
+// Supabase original, which feed readers/crawlers re-downloaded at full size.
 
-import { supabaseBase } from "../supabase.js";
+import { queryNews } from "../news-store.js";
 import { absoluteProxiedImage } from "../news-image.js";
 
 const FEED_URL = "https://deskterminal.com/news/rss.xml";
@@ -50,24 +53,7 @@ function storyUrl(slug) {
 }
 
 export async function handler(event, context) {
-  const base = supabaseBase();
-  const key = process.env.SUPABASE_ANON_KEY || (context.env && context.env.SUPABASE_ANON_KEY);
-
-  let rows = [];
-  if (base && key) {
-    try {
-      const res = await fetch(
-        `${base}/rest/v1/news_posts?select=slug,title,description,category,image_url,published_at,created_at&status=eq.published&order=published_at.desc&limit=${MAX_ITEMS}`,
-        { headers: { apikey: key, Authorization: `Bearer ${key}` } }
-      );
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data)) rows = data;
-      }
-    } catch (err) {
-      rows = [];
-    }
-  }
+  const rows = await queryNews(context, { limit: MAX_ITEMS }).catch(() => []);
 
   const items = rows
     .filter((r) => r && r.slug && r.title && String(r.title).trim())
