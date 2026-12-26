@@ -36,7 +36,9 @@
     var headers = extra || {};
     var t = sessionStorage.getItem('dtAdminToken') || '';
     if (t) headers['x-admin-token'] = t;
-    if (!sb) return Promise.resolve(headers);
+    // Token-primary (2026-12-26): with a token present, never touch
+    // Supabase session/role checks — publishing must not depend on it.
+    if (t || !sb) return Promise.resolve(headers);
     return sb.auth.getSession().then(function (res) {
       var session = res && res.data ? res.data.session : null;
       if (session && session.access_token) headers['Authorization'] = 'Bearer ' + session.access_token;
@@ -121,7 +123,8 @@
   }
 
   function signOut() {
-    if (!sb) return;
+    sessionStorage.removeItem('dtAdminToken');
+    if (!sb) { window.location.reload(); return; }
     sb.auth.signOut().finally(function () { window.location.reload(); });
   }
 
@@ -173,6 +176,19 @@
   }
 
   function bootAuth() {
+    // Token-primary: a stored ADMIN_TOKEN skips Supabase entirely.
+    // Validate it against the API once; a bad token falls back to gate.
+    if (hasAdminToken()) {
+      adminApi('GET', '?limit=1').then(function () {
+        renderTop(null);
+        enterDash();
+      }).catch(function () {
+        sessionStorage.removeItem('dtAdminToken');
+        gateNote('Saved admin token was rejected. Sign in or reload to re-enter it.');
+        setView('gate');
+      });
+      return;
+    }
     if (!sb) {
       if (hasAdminToken()) { handleSession(null); return; }
       gateNote('Supabase did not load. Check your connection and reload.');
