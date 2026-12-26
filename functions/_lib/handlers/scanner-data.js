@@ -180,9 +180,12 @@ export async function handler () {
     if (r.status === "fulfilled") intraday[CODES[i]] = r.value;
   });
 
-  if (CODES.every((code) => intraday[code])) {
+  // Hardening (2026-12-26): build from >=6 of 8 codes instead of
+  // all-8-or-nothing, so one failed symbol cannot blank the scanner.
+  const available = CODES.filter((code) => intraday[code]);
+  if (available.length >= 6) {
     const usdChange = { USD: 0 };
-    const pairs = CODES.map((code) => {
+    const pairs = available.map((code) => {
       const s = intraday[code];
       if (code !== "XAU") usdChange[code] = QUOTE_IS_USD[code] ? s.pctChange : -s.pctChange;
       return {
@@ -222,11 +225,8 @@ export async function handler () {
       rows = null;
     }
     if (!res.ok || !Array.isArray(rows) || !rows.length) {
-      return json(502, {
-        error: "No snapshot data collected yet — check back shortly.",
-        upstream: `${res.status} ${raw.slice(0, 200)}`,
-        target,
-      });
+      // Never leak upstream URL/body to visitors.
+      return json(502, { error: "No snapshot data collected yet — check back shortly." });
     }
     const built = buildFromSnapshots(rows);
     if (!built.pairs.length) {
