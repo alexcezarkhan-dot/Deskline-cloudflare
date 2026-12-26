@@ -14,6 +14,7 @@
 
 import { supabaseBase } from "../supabase.js";
 import { fetchFormattedEvents } from "./econ-calendar.js";
+import { queryNews } from "../news-store.js";
 
 const BODY_PLACEHOLDER = /<div id="calendarBody">\s*<div class="cal-status">[^<]*<\/div>\s*<\/div>/;
 const STATUS_PLACEHOLDER = /<div class="filter-status" id="filterStatus"><\/div>/;
@@ -171,14 +172,10 @@ const CAL_NEWS_KEYWORDS = [
   "interest rate", "rate cut", "rate hike", "gdp", "pce", "pmi", "retail sales", "central bank",
 ];
 
-function readNewsStories() {
-  const supabaseUrl = supabaseBase();
-  const anonKey = process.env.SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !anonKey) return Promise.resolve([]);
-  const query = "select=title,slug,category,published_at,description&status=eq.published&order=published_at.desc&limit=30";
-  return fetch(`${supabaseUrl}/rest/v1/news_posts?${query}`, {
-    headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
-  }).then((res) => (res.ok ? res.json() : [])).then((rows) => (Array.isArray(rows) ? rows.filter((r) => r && r.title && r.slug) : []))
+function readNewsStories(context) {
+  // D1/snapshot via news-store (2026-12-26), not Supabase news_posts.
+  return queryNews(context, { limit: 30 })
+    .then((rows) => (Array.isArray(rows) ? rows.filter((r) => r && r.title && r.slug) : []))
     .catch(() => []);
 }
 
@@ -327,7 +324,7 @@ export async function handler (event, context) {
     }
   }
 
-  const newsPromise = readNewsStories();
+  const newsPromise = readNewsStories(context);
 
   let seed = null;
   try {
