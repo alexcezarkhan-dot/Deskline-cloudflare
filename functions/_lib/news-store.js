@@ -9,7 +9,6 @@
 // Row shape is identical to the old Supabase rows (booleans restored from
 // D1's 0/1 integers), so renderers need no markup changes.
 
-import { supabaseBase } from "./supabase.js";
 
 const COLUMNS =
   "id,slug,title,description,body,category,source_name,source_url,image_url," +
@@ -63,10 +62,11 @@ export async function queryNews(context, opts = {}) {
   }
   if ((opts.slug || opts.id) && d1Rows.length) return d1Rows.map(normalise);
 
-  let other = await querySupabase(opts, fetchLimit, 0).catch(() => null);
-  if (!other || !other.length) {
-    other = await querySnapshot(context, opts, fetchLimit, 0);
-  }
+  // Supabase removed from the read merge (2026-12-26): D1 holds the full
+  // imported archive (369 stories, 2026-12-21) plus everything since;
+  // the static snapshot (368 stories to 2026-12-21) remains the
+  // last-resort merge partner so old stories can never blank.
+  const other = await querySnapshot(context, opts, fetchLimit, 0);
   const seen = new Set();
   const merged = [];
   for (const row of [...d1Rows, ...(other || [])]) {
@@ -79,28 +79,6 @@ export async function queryNews(context, opts = {}) {
   return merged.slice(offset, offset + limit).map(normalise);
 }
 
-async function querySupabase(opts, limit, offset) {
-  const base = supabaseBase();
-  const key = process.env.SUPABASE_ANON_KEY;
-  if (!base || !key) return null;
-  const params = new URLSearchParams({
-    select: COLUMNS,
-    order: "published_at.desc",
-    limit: String(limit),
-    offset: String(offset),
-  });
-  if (!opts.includeDrafts) params.set("status", "eq.published");
-  if (opts.slug) params.set("slug", "eq." + opts.slug);
-  if (opts.id) params.set("id", "eq." + opts.id);
-  if (opts.category) params.set("category", "eq." + opts.category);
-  if (opts.excludeId) params.set("id", "neq." + opts.excludeId);
-  const res = await fetch(`${base}/rest/v1/news_posts?${params}`, {
-    headers: { apikey: key, Authorization: `Bearer ${key}` },
-  });
-  if (!res.ok) return null; // includes Supabase 402 during restriction
-  const rows = await res.json();
-  return Array.isArray(rows) ? rows : null;
-}
 
 async function querySnapshot(context, opts, limit, offset) {
   try {
@@ -138,18 +116,5 @@ export async function queryCachedNews(context, limit = 100) {
       if (Array.isArray(results) && results.length) return results;
     } catch (err) { /* fall through */ }
   }
-  const base = supabaseBase();
-  const key = process.env.SUPABASE_ANON_KEY;
-  if (!base || !key) return [];
-  try {
-    const res = await fetch(
-      `${base}/rest/v1/cached_news?select=*&order=pub_date.desc.nullslast&limit=${limit}`,
-      { headers: { apikey: key, Authorization: `Bearer ${key}` } }
-    );
-    if (!res.ok) return [];
-    const rows = await res.json();
-    return Array.isArray(rows) ? rows : [];
-  } catch (err) {
-    return [];
-  }
+  return [];
 }
