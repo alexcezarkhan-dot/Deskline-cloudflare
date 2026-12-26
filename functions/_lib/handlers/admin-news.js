@@ -23,7 +23,6 @@
 //          -> { image_url, key }  image_url is the deskterminal.com
 //             /api/news-image?k= URL stored on the row.
 
-import { supabaseBase } from "../supabase.js";
 
 const COLUMNS = [
   "title", "slug", "description", "body", "category", "source_name",
@@ -65,32 +64,6 @@ function cleanRow(input) {
   return row;
 }
 
-// Best-effort mirror to Supabase; never blocks or fails the publish.
-async function dualWrite(context, method, id, row) {
-  try {
-    const base = supabaseBase();
-    const key = process.env.SUPABASE_SERVICE_KEY ||
-      (context.env && context.env.SUPABASE_SERVICE_KEY);
-    if (!base || !key) return;
-    const headers = {
-      "content-type": "application/json",
-      apikey: key,
-      Authorization: `Bearer ${key}`,
-      Prefer: "resolution=merge-duplicates",
-    };
-    const supaRow = { ...row, featured: !!row.featured, breaking: !!row.breaking };
-    if (method === "DELETE") {
-      await fetch(`${base}/rest/v1/news_posts?id=eq.${encodeURIComponent(id)}`,
-        { method: "DELETE", headers });
-    } else if (method === "PUT") {
-      await fetch(`${base}/rest/v1/news_posts?id=eq.${encodeURIComponent(id)}`,
-        { method: "PATCH", headers, body: JSON.stringify(supaRow) });
-    } else {
-      await fetch(`${base}/rest/v1/news_posts?on_conflict=id`,
-        { method: "POST", headers, body: JSON.stringify({ id, ...supaRow }) });
-    }
-  } catch (err) { /* Supabase down/402: D1 remains source of truth */ }
-}
 
 async function authOk(event, context) {
   if (tokenOk(event, context)) return true;
@@ -192,7 +165,6 @@ export async function handler(event, context) {
         await db.prepare(
           `INSERT INTO news_posts (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`
         ).bind(id, ...Object.values(row)).run();
-        context.waitUntil(dualWrite(context, "POST", id, row));
         return json(200, { id, slug: row.slug });
       }
       const id = input.id;
@@ -203,7 +175,6 @@ export async function handler(event, context) {
         .bind(...Object.values(row), id).run();
       const saved = await db.prepare("SELECT id,slug FROM news_posts WHERE id = ?")
         .bind(id).first();
-      context.waitUntil(dualWrite(context, "PUT", id, row));
       return json(200, saved || { id });
     }
 
@@ -211,7 +182,6 @@ export async function handler(event, context) {
       const id = (event.queryStringParameters || {}).id;
       if (!id) return json(400, { error: "id required." });
       const res = await db.prepare("DELETE FROM news_posts WHERE id = ?").bind(id).run();
-      context.waitUntil(dualWrite(context, "DELETE", id, {}));
       return json(200, { deleted: !!(res.meta && res.meta.changes) });
     }
 
