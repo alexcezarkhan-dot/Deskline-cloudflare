@@ -65,7 +65,7 @@ async function fetchGoldSpot() {
 }
 
 async function fetchIntradayCandles(code) {
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(YAHOO_SYMBOLS[code])}?range=1d&interval=30m`;
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(YAHOO_SYMBOLS[code])}?range=5d&interval=30m`;
   const res = await fetch(url, {
     headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" },
   });
