@@ -8,7 +8,7 @@
 // published rows in Supabase first so this endpoint cannot be used as an
 // open relay to submit arbitrary URLs.
 
-import { supabaseBase } from "../supabase.js";
+import { queryNews } from "../news-store.js";
 
 const HOST = "deskterminal.com";
 const SITE = `https://${HOST}`;
@@ -40,16 +40,11 @@ function extractSlug(payload, url) {
 }
 
 async function isPublished(slug, context) {
-  const base = supabaseBase();
-  const key = process.env.SUPABASE_ANON_KEY || (context.env && context.env.SUPABASE_ANON_KEY);
-  if (!base || !key) return false;
+  // D1/snapshot via news-store (2026-12-26). The old Supabase check
+  // returned false for every story while the project is restricted,
+  // silently disabling IndexNow pings.
   try {
-    const res = await fetch(
-      `${base}/rest/v1/news_posts?select=slug&status=eq.published&slug=eq.${encodeURIComponent(slug)}&limit=1`,
-      { headers: { apikey: key, Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(4000) }
-    );
-    if (!res.ok) return false;
-    const rows = await res.json();
+    const rows = await queryNews(context, { slug, limit: 1 });
     return Array.isArray(rows) && rows.length > 0;
   } catch (err) {
     return false;
