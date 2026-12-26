@@ -16,7 +16,6 @@
 
 import { callAIWithFallback } from "./ai-providers.js";
 import { fetchFormattedEvents } from "./econ-calendar.js";
-import { supabaseBase } from "../supabase.js";
 import { getMarketStatus, buildMarketNotice, assetClassFor, getWeekWindows } from "../market-clock.js";
 
 const NO_FABRICATION =
@@ -135,21 +134,20 @@ async function fetchCalendarSlice (fromDate, toDate) {
 
 // High-impact headlines already classified by the news cache. Used to
 // explain *why* last week moved, without a second news fetch.
-async function fetchHeadlines () {
-  const base = supabaseBase();
-  const key = process.env.SUPABASE_SERVICE_KEY;
-  if (!base || !key) return null;
+async function fetchHeadlines (context) {
+  // D1 cached_news (2026-12-26): same rows cache-news.js writes,
+  // no Supabase read. Graceful null when D1 is unbound/empty.
+  const db = context && context.env && context.env.DB;
+  if (!db) return null;
 
   try {
     const since = new Date(Date.now() - 72 * 60 * 60 * 1000).toISOString();
-    const res = await fetch(
-      `${base}/rest/v1/cached_news?select=title,source,pub_date,impact,currency&pub_date=gte.${encodeURIComponent(since)}&order=pub_date.desc&limit=80`,
-      { headers: { "apikey": key, "Authorization": `Bearer ${key}` } }
-    );
-    if (!res.ok) return null;
-    const rows = await res.json();
-    if (!Array.isArray(rows)) return null;
-    return rows
+    const { results } = await db.prepare(
+      "SELECT title,source,pub_date,impact,currency FROM cached_news " +
+      "WHERE pub_date >= ? ORDER BY pub_date DESC LIMIT 80"
+    ).bind(since).all();
+    if (!Array.isArray(results)) return null;
+    return results
       .filter((r) => r.impact === "high" || r.impact === "medium")
       .slice(0, 10)
       .map((r) => `${stamp(r.pub_date)} UTC | ${r.source || "news"} | ${r.title}${r.currency ? ` [${r.currency}]` : ""}`);
@@ -191,7 +189,7 @@ function describeStatus (status, assetClass = "forex") {
   return `CLOSED ${scope}. Next open ${open}${hours ? ` (in about ${hours}h)` : ""}. Crypto trades 24/7.`;
 }
 
-export async function handler (event) {
+export async function handler (event, ctx) {
   if (event.httpMethod !== "POST") {
     return { statusCode: 405, body: "Method Not Allowed" };
   }
@@ -256,7 +254,7 @@ export async function handler (event) {
     const [last, next, news] = await Promise.allSettled([
       fetchCalendarSlice(windows.lastStart, windows.lastEnd),
       fetchCalendarSlice(windows.nextStart, windows.nextEnd),
-      fetchHeadlines(),
+      fetchHeadlines(ctx),
     ]);
     lastEvents = last.status === "fulfilled" ? last.value.filter((e) => e.actual !== null && e.actual !== undefined) : null;
     nextEvents = next.status === "fulfilled" ? next.value : null;
@@ -278,7 +276,7 @@ export async function handler (event) {
         : "RECENT HEADLINES: none available in the cache right now."
     );
   } else if (marketRelevant && wantsDrivers) {
-    headlines = await fetchHeadlines().catch(() => null);
+    headlines = await fetchHeadlines(ctx).catch(() => null);
     if (headlines && headlines.length) {
       contextBlocks.push(`RECENT HEADLINES (last 72h, high/medium impact):\n${headlines.slice(0, 6).join("\n")}`);
     }
