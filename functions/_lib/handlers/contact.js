@@ -24,26 +24,25 @@ function clean(value) {
   return typeof value === "string" ? value.trim().slice(0, MAX_FIELD) : "";
 }
 
-async function storeInSupabase(fields) {
-  const supabaseUrl = supabaseBase();
-  const serviceKey = process.env.SUPABASE_SERVICE_KEY;
-  if (!supabaseUrl || !serviceKey) throw new Error("Supabase credentials not configured");
-
-  const res = await fetch(`${supabaseUrl}/rest/v1/contact_messages`, {
-    method: "POST",
-    headers: {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
-      "Content-Type": "application/json",
-      Prefer: "return=minimal",
-    },
-    body: JSON.stringify(fields),
-  });
-
-  if (!res.ok) {
-    const detail = await res.text();
-    throw new Error(`Supabase insert failed (${res.status}): ${detail.slice(0, 300)}`);
-  }
+async function storeInD1(context, fields) {
+  // D1 contact_messages (2026-12-26): Supabase insert fails while the
+  // project is restricted, which could 500 the form when email is also
+  // unavailable. Table is created lazily; no schema deploy needed.
+  const db = context && context.env && context.env.DB;
+  if (!db) throw new Error("D1 binding DB is not configured");
+  await db.prepare(
+    "CREATE TABLE IF NOT EXISTS contact_messages (" +
+    "id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, email TEXT, " +
+    "phone TEXT, country TEXT, message TEXT, page_url TEXT, " +
+    "user_agent TEXT, ip_address TEXT, created_at TEXT)"
+  ).run();
+  await db.prepare(
+    "INSERT INTO contact_messages " +
+    "(name,email,phone,country,message,page_url,user_agent,ip_address,created_at) " +
+    "VALUES (?,?,?,?,?,?,?,?,?)"
+  ).bind(fields.name, fields.email, fields.phone, fields.country,
+    fields.message, fields.page_url, fields.user_agent,
+    fields.ip_address, fields.created_at).run();
 }
 
 async function sendEmailAlert(fields) {
@@ -88,9 +87,8 @@ async function sendEmailAlert(fields) {
   return { sent: true };
 }
 
-import { supabaseBase } from "../supabase.js";
 
-export async function handler(event) {
+export async function handler(event, context) {
   if (event.httpMethod !== "POST") {
     return { statusCode: 405, body: JSON.stringify({ error: "Method not allowed" }) };
   }
@@ -125,7 +123,7 @@ export async function handler(event) {
   const errors = [];
 
   try {
-    await storeInSupabase(fields);
+    await storeInD1(context, fields);
   } catch (err) {
     errors.push(err.message);
   }
